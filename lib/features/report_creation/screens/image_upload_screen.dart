@@ -1,13 +1,13 @@
-import 'package:latlong2/latlong.dart';
-
-
-
-
-import 'problem_description_screen.dart';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:latlong2/latlong.dart';
+
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import 'problem_description_screen.dart';
 
 class ImageUploadScreen extends StatefulWidget {
   final LatLng location;
@@ -22,191 +22,98 @@ class ImageUploadScreen extends StatefulWidget {
   });
 
   @override
-  State<ImageUploadScreen> createState() =>
-      _ImageUploadScreenState();
+  State<ImageUploadScreen> createState() => _ImageUploadScreenState();
 }
 
 class _ImageUploadScreenState extends State<ImageUploadScreen> {
-  final ImagePicker picker = ImagePicker();
+  final _imagePicker = ImagePicker();
+  XFile? _photo;
 
-  XFile? selectedImage;
-  bool isLoading = false;
-
-  Future<void> pickImage(ImageSource source) async {
+  Future<void> _choosePhoto(ImageSource source) async {
     try {
-      setState(() {
-        isLoading = true;
-      });
-
-      final XFile? image = await picker.pickImage(
-        source: source,
-        imageQuality: 80,
-      );
-
+      final image = await _imagePicker.pickImage(source: source, imageQuality: 80, maxWidth: 1600);
+      if (mounted && image != null) setState(() => _photo = image);
+    } catch (_) {
       if (!mounted) return;
-
-      setState(() {
-        selectedImage = image;
-        isLoading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        isLoading = false;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('حدث خطأ أثناء اختيار الصورة: $e'),
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذّر فتح الصور. تحقق من أذونات التطبيق.')));
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('صورة المشكلة'),
-          centerTitle: true,
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'إضافة صورة المشكلة',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.navy,
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              const Text(
-                'قم بتصوير المشكلة أو اختيار صورة من المعرض.',
-                style: TextStyle(fontSize: 16),
-              ),
-
-              const SizedBox(height: 20),
-
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFDCEBEA),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: isLoading
-                      ? const Center(
-                          child: CircularProgressIndicator(),
-                        )
-                      : selectedImage == null
-                          ? const Column(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.add_a_photo,
-                                  size: 65,
-                                  color: AppColors.primary,
-                                ),
-                                SizedBox(height: 12),
-                                Text('لم يتم اختيار صورة بعد'),
-                              ],
-                            )
-                          : ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(16),
-                              child: Image.file(
-                                File(selectedImage!.path),
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () =>
-                          pickImage(ImageSource.camera),
-                      icon: const Icon(Icons.camera_alt),
-                      label: const Text('الكاميرا'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () =>
-                          pickImage(ImageSource.gallery),
-                      icon: const Icon(Icons.photo_library),
-                      label: const Text('المعرض'),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 16),
-
-              if (selectedImage != null)
-                const Card(
-                  child: ListTile(
-                    leading: Icon(
-                      Icons.smart_toy_outlined,
-                      color: AppColors.primary,
-                    ),
-                    title: Text('تحليل الصورة بالذكاء الاصطناعي'),
-                    subtitle: Text(
-                      'سيتم ربط تحليل AI لاحقاً',
-                    ),
-                  ),
-                ),
-
-              const SizedBox(height: 16),
-
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  
-onPressed: () {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => ProblemDescriptionScreen(
-        location: widget.location,
-        selectedDepartment: widget.selectedDepartment,
-        selectedIssue: widget.selectedIssue,
-        imagePath: selectedImage?.path,
-      ),
-    ),
-  );
-},
-
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                  ),
-                  child: const Text('التالي'),
-                ),
-              ),
-            ],
-          ),
+  void _next() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProblemDescriptionScreen(
+          location: widget.location,
+          selectedDepartment: widget.selectedDepartment,
+          selectedIssue: widget.selectedIssue,
+          imagePath: _photo?.path,
         ),
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('صورة المشكلة'),
+        centerTitle: true,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(child: _photoStep()),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 20),
+              child: Row(
+                children: [
+                  Expanded(child: AppButton(label: 'السابق', outlined: true, onPressed: () => Navigator.pop(context))),
+                  const SizedBox(width: 10),
+                  Expanded(child: AppButton(label: 'التالي', onPressed: _next)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _photoStep() => ListView(
+    padding: const EdgeInsets.all(20),
+    children: [
+      const Text('أرفق صورة توضّح المشكلة', style: TextStyle(color: AppColors.navy, fontSize: 20, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      const Text('تساعد الصورة الجهة المختصة على فهم المشكلة والتحقق منها بشكل أسرع.', style: TextStyle(color: AppColors.text, height: 1.6)),
+      const SizedBox(height: 20),
+      AppCard(
+        padding: const EdgeInsets.all(14),
+        child: Column(children: [
+          if (_photo == null)
+            Container(
+              height: 190,
+              width: double.infinity,
+              decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
+              child: const Icon(Icons.add_a_photo_outlined, size: 72, color: AppColors.primary),
+            )
+          else
+            ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(_photo!.path), height: 220, width: double.infinity, fit: BoxFit.cover)),
+          const SizedBox(height: 16),
+          Text(_photo == null ? 'لم يتم اختيار صورة بعد' : 'تم اختيار الصورة بنجاح', style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          AppButton(label: 'اختيار صورة من الجهاز', icon: Icons.photo_library_outlined, onPressed: () => _choosePhoto(ImageSource.gallery)),
+          const SizedBox(height: 8),
+          AppButton(label: 'التقاط صورة بالكاميرا', outlined: true, icon: Icons.camera_alt_outlined, onPressed: () => _choosePhoto(ImageSource.camera)),
+          if (_photo != null) TextButton(onPressed: () => setState(() => _photo = null), child: const Text('إزالة الصورة')),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      const Text('يمكنك المتابعة دون صورة في هذه النسخة التجريبية.', style: TextStyle(color: AppColors.text, fontSize: 12)),
+    ],
+  );
+
 }
-//رفع صورة المشكلة
