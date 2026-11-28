@@ -1,141 +1,87 @@
-import 'package:latlong2/latlong.dart';
-import 'issue_type_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
+import '../../../core/network/report_repository.dart';
 import '../../../core/theme/app_colors.dart';
+import 'issue_type_screen.dart';
 
 class DepartmentSelectionScreen extends StatefulWidget {
   final LatLng location;
-
   const DepartmentSelectionScreen({super.key, required this.location});
-
   @override
-  State<DepartmentSelectionScreen> createState() =>
-      _DepartmentSelectionScreenState();
+  State<DepartmentSelectionScreen> createState() => _DepartmentSelectionScreenState();
 }
 
-class _DepartmentSelectionScreenState
-    extends State<DepartmentSelectionScreen> {
-  String? selectedDepartment;
+class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
+  late Future<CreationOptions> _options;
+  OrganizationOption? _selected;
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
 
-  final List<Map<String, String>> departments = [
-    {
-      'name': 'صيانة الطرق',
-      'description': 'الحفر وتلف الشوارع والأرصفة',
-    },
-    {
-      'name': 'الكهرباء والإنارة',
-      'description': 'أعطال الإنارة والكهرباء العامة',
-    },
-    {
-      'name': 'النظافة',
-      'description': 'تراكم النفايات ومشاكل النظافة',
-    },
-    {
-      'name': 'المياه والصرف الصحي',
-      'description': 'تسرب المياه ومشاكل الصرف الصحي',
-    },
-  ];
+  void _reload() {
+    setState(() => _options = const ReportRepository()
+        .getCreationOptions(widget.location));
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('إنشاء بلاغ جديد'),
-          centerTitle: true,
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.surface,
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'اختيار القسم المسؤول',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.navy,
-                ),
-              ),
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(title: const Text('إنشاء بلاغ جديد'),
+        backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+      body: Padding(padding: const EdgeInsets.all(20),
+        child: FutureBuilder<CreationOptions>(
+          future: _options,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) return Center(child: Column(
+              mainAxisSize: MainAxisSize.min, children: [
+                Text(snapshot.error.toString(), textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                ElevatedButton(onPressed: _reload, child: const Text('إعادة المحاولة')),
+              ]));
+            if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+            final options = snapshot.data!;
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('اختيار القسم المسؤول',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold,
+                  color: AppColors.navy)),
               const SizedBox(height: 8),
-              const Text(
-                'اختر القسم المسؤول عن المشكلة التي تريد الإبلاغ عنها.',
-                style: TextStyle(fontSize: 16),
-              ),
+              const Text('الجهات المتاحة في الموقع المحدد.',
+                style: TextStyle(fontSize: 16)),
               const SizedBox(height: 24),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: departments.length,
-                  itemBuilder: (context, index) {
-                    final department = departments[index];
-                    final isSelected =
-                        selectedDepartment == department['name'];
-
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      color: AppColors.surface,
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(16),
-                        title: Text(
-                          department['name']!,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        subtitle: Text(department['description']!),
-                        trailing: Icon(
-                          isSelected
-                              ? Icons.check_circle
-                              : Icons.circle_outlined,
-                          color: isSelected
-                              ? AppColors.primary
-                              : Colors.grey,
-                        ),
-                        onTap: () {
-                          setState(() {
-                            selectedDepartment = department['name'];
-                          });
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
+              Expanded(child: options.organizations.isEmpty
+                ? const Center(child: Text('لا توجد جهات متاحة لهذه المنطقة.'))
+                : ListView.builder(
+                    itemCount: options.organizations.length,
+                    itemBuilder: (context, index) {
+                      final department = options.organizations[index];
+                      final selected = department.id == _selected?.id;
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        color: AppColors.surface,
+                        child: ListTile(
+                          title: Text(department.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold)),
+                          trailing: Icon(selected ? Icons.check_circle
+                            : Icons.circle_outlined,
+                            color: selected ? AppColors.primary : Colors.grey),
+                          onTap: () => setState(() => _selected = department),
+                        ));
+                    },
+                  )),
+              SizedBox(width: double.infinity, height: 52,
                 child: ElevatedButton(
-                 
-                      onPressed: selectedDepartment == null
-                             ? null
-                             : () {
-                             Navigator.push(
-                              context,
-                             MaterialPageRoute(
-                              builder: (context) => IssueTypeScreen(
-                             location: widget.location,
-                             selectedDepartment: selectedDepartment!,
-                             ),
-                             ),
-                             );
-                             },
-         
-
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.surface,
-                  ),
-                  child: const Text('التالي'),
-                ),
-              ),
-            ],
-          ),
+                  onPressed: _selected == null ? null : () =>
+                    Navigator.push(context, MaterialPageRoute(
+                      builder: (_) => IssueTypeScreen(location: widget.location,
+                        organization: _selected!, options: options))),
+                  child: const Text('التالي'))),
+            ]);
+          },
         ),
       ),
-    );
-  }
+    ),
+  );
 }
-//اختيار القسم المسؤول

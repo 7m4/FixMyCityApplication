@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/auth_repository.dart';
+import '../../../authentication/presentation/screens/login_screen.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/admin_models.dart';
 import '../widgets/admin_widgets.dart';
@@ -101,7 +103,12 @@ class _AdminShellState extends State<AdminShell> {
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('تسجيل الخروج')),
       ],
     ));
-    if (confirmed == true && mounted) Navigator.pop(context);
+    if (confirmed == true) {
+      await AuthSession.instance.logout();
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
+    }
   }
 
   @override

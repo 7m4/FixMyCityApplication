@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/account_actions.dart';
 import '../../data/employee_reports_data.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'manager_dashboard_screen.dart';
@@ -60,7 +61,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
       ),
       const _EmployeeTabPlaceholder(
         title: 'حسابي',
-        message: 'ستظهر معلومات حساب الموظف هنا.',
+        message: 'معلومات الحساب والجلسة.',
         icon: Icons.person_outline,
       ),
     ];
@@ -272,6 +273,8 @@ class _EmployeeTabPlaceholder extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.text),
             ),
+            const SizedBox(height: 16),
+            const AccountActions(),
           ],
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/auth_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -8,59 +9,58 @@ import '../../../home/presentation/screens/app_shell.dart';
 
 class PortalScreen extends StatefulWidget {
   const PortalScreen({super.key});
-
   @override
   State<PortalScreen> createState() => _PortalScreenState();
 }
 
 class _PortalScreenState extends State<PortalScreen> {
   int _selectedPortal = 0;
+  final _session = AuthSession.instance;
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Padding(
+  Widget build(BuildContext context) {
+    final entries = <(int, IconData, String, String)>[
+      (0, Icons.person, 'بوابة المواطن', 'قدّم بلاغاتك وتابع حالتها في مدينتك.'),
+      if (_session.canUseEmployee)
+        (1, Icons.work, 'بوابة الموظف', 'إدارة بلاغات مؤسستك.'),
+      if (_session.canUseAdmin)
+        (2, Icons.admin_panel_settings_outlined, 'بوابة المسؤول العام',
+          'إدارة الجهات وأنواع البلاغات.'),
+    ];
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 18),
-              const Text('اختر بوابتك', style: AppTextStyles.heading),
-              const SizedBox(height: 8),
-              const Text('تم تسجيل الدخول تجريبياً. سيتم تحديد البوابات المتاحة حسب الصلاحيات بعد ربط الخادم.', style: TextStyle(color: AppColors.text)),
-              const SizedBox(height: 18),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(children: [
-                    _portalCard(0, Icons.person, 'بوابة المواطن', 'قدّم بلاغاتك وتابع حالتها في مدينتك.'),
-                    const SizedBox(height: 12),
-                    _portalCard(1, Icons.work, 'بوابة الموظف', 'تابع مهامك وقم بإدارتها داخل مؤسستك.'),
-                    const SizedBox(height: 12),
-                    _portalCard(2, Icons.admin_panel_settings_outlined, 'بوابة المسؤول العام', 'إدارة البلاغات والأقسام وأنواع البلاغات.'),
-                  ]),
-                ),
-              ),
-              const SizedBox(height: 14),
-              AppButton(
-                label: 'دخول',
-                onPressed: () {
-                  final destination = switch (_selectedPortal) {
-                    1 => const EmployeeShell(),
-                    2 => const AdminShell(),
-                    _ => const AppShell(),
-                  };
-                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => destination));
-                },
-              ),
-            ],
-          ),
-        ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const SizedBox(height: 18),
+            const Text('اختر بوابتك', style: AppTextStyles.heading),
+            const SizedBox(height: 8),
+            const Text('تظهر البوابات الإدارية وفق الأدوار التي يمنحها الخادم.',
+              style: TextStyle(color: AppColors.text)),
+            const SizedBox(height: 18),
+            Expanded(child: SingleChildScrollView(child: Column(children: [
+              for (final entry in entries) ...[
+                _portalCard(entry.$1, entry.$2, entry.$3, entry.$4),
+                const SizedBox(height: 12),
+              ]
+            ]))),
+            const SizedBox(height: 14),
+            AppButton(label: 'دخول', onPressed: () {
+              final destination = switch (_selectedPortal) {
+                1 when _session.canUseEmployee => const EmployeeShell(),
+                2 when _session.canUseAdmin => const AdminShell(),
+                _ => const AppShell(),
+              };
+              Navigator.pushReplacement(context,
+                MaterialPageRoute(builder: (_) => destination));
+            }),
+          ]),
+        )),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _portalCard(int index, IconData icon, String title, String subtitle) {
     final selected = _selectedPortal == index;
@@ -69,7 +69,7 @@ class _PortalScreenState extends State<PortalScreen> {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 142),
+        constraints: const BoxConstraints(minHeight: 126),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -80,29 +80,21 @@ class _PortalScreenState extends State<PortalScreen> {
           ),
         ),
         child: Row(children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15),
-              color: AppColors.primaryLight,
-            ),
-            child: Icon(icon, color: AppColors.primary, size: 31),
-          ),
+          Container(width: 54, height: 54,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(15),
+              color: AppColors.primaryLight),
+            child: Icon(icon, color: AppColors.primary, size: 31)),
           const SizedBox(width: 14),
-          Expanded(child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(title, style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.bold, fontSize: 16)),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(title, style: const TextStyle(color: AppColors.navy,
+                fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 4),
-              Text(subtitle, style: const TextStyle(color: AppColors.text, fontSize: 12)),
-            ],
-          )),
-          Icon(
-            selected ? Icons.radio_button_checked : Icons.radio_button_off,
-            color: selected ? AppColors.primary : AppColors.hint,
-          ),
+              Text(subtitle, style: const TextStyle(color: AppColors.text,
+                fontSize: 12)),
+            ])),
+          Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off,
+            color: selected ? AppColors.primary : AppColors.hint),
         ]),
       ),
     );
