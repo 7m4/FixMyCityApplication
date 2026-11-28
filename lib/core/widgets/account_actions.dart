@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/network/auth_repository.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../authentication/presentation/screens/login_screen.dart';
+import '../network/auth_repository.dart';
+import '../theme/app_colors.dart';
+import '../../features/authentication/presentation/screens/login_screen.dart';
 
 class AccountActions extends StatefulWidget {
   const AccountActions({super.key});

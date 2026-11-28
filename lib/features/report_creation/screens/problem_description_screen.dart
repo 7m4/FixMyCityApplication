@@ -47,7 +47,7 @@ class _ProblemDescriptionScreenState extends State<ProblemDescriptionScreen> {
                   organization: widget.organization, issue: widget.issue,
                   imagePath: widget.imagePath,
                   description: _description.text.trim()))),
-              child: const Text('التالي')),
+              child: const Text('التالي'))),
         ]),
       ),
     ),
