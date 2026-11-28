@@ -17,11 +17,12 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
   @override
   void initState() {
     super.initState();
-    _reload();
+    _options = const ReportRepository().getCreationOptions(widget.location);
   }
 
   void _reload() {
     setState(() {
+      _selected = null;
       _options = const ReportRepository()
           .getCreationOptions(widget.location);
     });
@@ -37,13 +38,37 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
         child: FutureBuilder<CreationOptions>(
           future: _options,
           builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(color: AppColors.primary),
+                    SizedBox(height: 24),
+                    Text('جاري تحميل الجهات المسؤولة...',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold,
+                        color: AppColors.navy)),
+                    SizedBox(height: 12),
+                    Text('يتم تحديد الجهات والمشاكل المتاحة بناءً على الموقع المختار.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 16)),
+                  ],
+                ),
+              );
+            }
             if (snapshot.hasError) return Center(child: Column(
               mainAxisSize: MainAxisSize.min, children: [
                 Text(snapshot.error.toString(), textAlign: TextAlign.center),
                 const SizedBox(height: 12),
                 ElevatedButton(onPressed: _reload, child: const Text('إعادة المحاولة')),
               ]));
-            if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+            if (!snapshot.hasData) return Center(child: Column(
+              mainAxisSize: MainAxisSize.min, children: [
+                const Text('لم يتم استرجاع الجهات المتاحة.'),
+                const SizedBox(height: 12),
+                ElevatedButton(onPressed: _reload, child: const Text('إعادة المحاولة')),
+              ]));
             final options = snapshot.data!;
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('اختيار القسم المسؤول',
