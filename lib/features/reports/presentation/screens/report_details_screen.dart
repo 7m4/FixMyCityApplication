@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:fix_my_city_application/core/widgets/status_box.dart';
 import 'package:flutter/material.dart';
 
@@ -82,19 +85,7 @@ class ReportDetailsScreen extends StatelessWidget {
               report['description']?.toString() ?? 'لا توجد ملاحظات',
             ),
 
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text("صورة المشكلة"),
-                  SizedBox(height: 7),
-                  Image.asset('images/splash_logo.png', height: 50),
-                  SizedBox(height: 7),
-                  Divider(color: Color(0x17151515)),
-                  Text("معاينة الصورة"),
-                ],
-              ),
-            ),
+            _photoCard(context),
             const SizedBox(height: 14),
             // here the image of problem will be added
             Padding(
@@ -148,8 +139,6 @@ class ReportDetailsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Image.asset('images/logo.png', height: 20),
-                    SizedBox(height: 15),
                     Text(
                       "العنوان",
                       style: const TextStyle(
@@ -165,6 +154,8 @@ class ReportDetailsScreen extends StatelessWidget {
                         height: 1.6,
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    _locationMap(),
                     Divider(color: Color(0xFFD9E3E7)),
                     Text(
                       "معلم قريب",
@@ -174,7 +165,7 @@ class ReportDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      report['location']?.toString() ?? '-',
+                      report['landmark']?.toString() ?? '-',
                       style: const TextStyle(
                         color: AppColors.navy,
                         fontWeight: FontWeight.w600,
@@ -238,6 +229,80 @@ class ReportDetailsScreen extends StatelessWidget {
               icon: const Icon(Icons.timeline),
               label: const Text('عرض سجل حالة البلاغ'),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _photoCard(BuildContext context) {
+    final path = report['photoPath']?.toString();
+    final file = path == null || path.isEmpty ? null : File(path);
+    final available = file != null && file.existsSync();
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('صورة المشكلة'),
+          const SizedBox(height: 8),
+          if (available) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.file(file!, width: double.infinity, height: 180,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const Text('تعذر تحميل الصورة'),
+              ),
+            ),
+            const Divider(),
+            TextButton.icon(
+              icon: const Icon(Icons.zoom_in),
+              label: const Text('معاينة الصورة'),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(
+                builder: (_) => Scaffold(
+                  backgroundColor: Colors.black,
+                  appBar: AppBar(title: const Text('معاينة الصورة'),
+                    backgroundColor: Colors.black, foregroundColor: Colors.white),
+                  body: SafeArea(child: Center(child: InteractiveViewer(
+                    minScale: 1, maxScale: 5,
+                    child: Image.file(file!, fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Text('تعذر تحميل الصورة',
+                        style: TextStyle(color: Colors.white))),
+                  ))),
+                ),
+              )),
+            ),
+          ] else
+            const Text('لا توجد صورة متاحة لهذا البلاغ'),
+        ],
+      ),
+    );
+  }
+
+  Widget _locationMap() {
+    final lat = double.tryParse(report['latitude']?.toString() ?? '');
+    final lng = double.tryParse(report['longitude']?.toString() ?? '');
+    if (lat == null || lng == null || !lat.isFinite || !lng.isFinite ||
+        lat.abs() > 90 || lng.abs() > 180) {
+      return const Text('لا توجد إحداثيات متاحة لهذا البلاغ');
+    }
+    final point = LatLng(lat, lng);
+    return SizedBox(
+      height: 220,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: FlutterMap(
+          options: MapOptions(initialCenter: point, initialZoom: 16),
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.example.fix_my_city',
+            ),
+            MarkerLayer(markers: [
+              Marker(point: point, width: 48, height: 48,
+                alignment: Alignment.topCenter,
+                child: const Icon(Icons.location_on, color: Colors.red, size: 44)),
+            ]),
+            const SimpleAttributionWidget(source: Text('OpenStreetMap contributors')),
           ],
         ),
       ),

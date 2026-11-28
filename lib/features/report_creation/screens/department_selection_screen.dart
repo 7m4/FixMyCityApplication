@@ -1,7 +1,7 @@
 import 'package:latlong2/latlong.dart';
 import 'issue_type_screen.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
 
 class DepartmentSelectionScreen extends StatefulWidget {
   final LatLng location;

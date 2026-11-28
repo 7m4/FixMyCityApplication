@@ -1,7 +1,7 @@
 import 'package:latlong2/latlong.dart';
 import 'report_summary_screen.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
 
 class ProblemDescriptionScreen extends StatefulWidget {
   final LatLng location;

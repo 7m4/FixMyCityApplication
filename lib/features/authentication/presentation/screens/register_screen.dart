@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../home/presentation/screens/app_shell.dart';
+import 'portal_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -24,7 +24,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _next() {
     if (!_formKey.currentState!.validate()) return;
     if (_step < 2) { setState(() => _step++); return; }
-    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const AppShell()), (route) => false);
+    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const PortalScreen()), (route) => false);
   }
   @override
   Widget build(BuildContext context) {

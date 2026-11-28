@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../home/presentation/screens/app_shell.dart';
+import 'portal_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -17,8 +17,8 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() { _identityController.dispose(); _passwordController.dispose(); super.dispose(); }
   void _login() {
     if (!_formKey.currentState!.validate()) return;
-    // Local prototype only: a real authentication API is not connected yet.
-    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const AppShell()), (route) => false);
+    // Prototype only. Replace this with the authentication API before production.
+    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const PortalScreen()), (route) => false);
   }
   @override
   Widget build(BuildContext context) => Directionality(textDirection: TextDirection.rtl, child: Scaffold(

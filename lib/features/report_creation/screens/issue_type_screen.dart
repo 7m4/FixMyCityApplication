@@ -1,7 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
 import 'image_upload_screen.dart';
 
 class IssueTypeScreen extends StatefulWidget {

@@ -1,0 +1,571 @@
+diff --git a/android/app/src/main/res/drawable-v21/launch_background.xml b/android/app/src/main/res/drawable-v21/launch_background.xml
+index 3cc4948..4045f60 100644
+--- a/android/app/src/main/res/drawable-v21/launch_background.xml
++++ b/android/app/src/main/res/drawable-v21/launch_background.xml
+@@ -1,9 +1,4 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <bitmap android:gravity="fill" android:src="@drawable/background"/>
+-    </item>
+-    <item>
+-        <bitmap android:gravity="center" android:src="@drawable/splash"/>
+-    </item>
++    <item android:drawable="@android:color/white"/>
+ </layer-list>
+diff --git a/android/app/src/main/res/drawable/launch_background.xml b/android/app/src/main/res/drawable/launch_background.xml
+index 3cc4948..4045f60 100644
+--- a/android/app/src/main/res/drawable/launch_background.xml
++++ b/android/app/src/main/res/drawable/launch_background.xml
+@@ -1,9 +1,4 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <bitmap android:gravity="fill" android:src="@drawable/background"/>
+-    </item>
+-    <item>
+-        <bitmap android:gravity="center" android:src="@drawable/splash"/>
+-    </item>
++    <item android:drawable="@android:color/white"/>
+ </layer-list>
+diff --git a/android/app/src/main/res/values-night-v31/styles.xml b/android/app/src/main/res/values-night-v31/styles.xml
+index d06beca..66dd4d3 100644
+--- a/android/app/src/main/res/values-night-v31/styles.xml
++++ b/android/app/src/main/res/values-night-v31/styles.xml
+@@ -6,8 +6,8 @@
+         <item name="android:windowFullscreen">false</item>
+         <item name="android:windowDrawsSystemBarBackgrounds">false</item>
+         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+-        <item name="android:windowSplashScreenBackground">#087F78</item>
+-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/android12splash</item>
++        <item name="android:windowSplashScreenBackground">#FFFFFF</item>
++        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+     </style>
+     <!-- Theme applied to the Android Window as soon as the process has started.
+          This theme determines the color of the Android Window while your
+diff --git a/android/app/src/main/res/values-v31/styles.xml b/android/app/src/main/res/values-v31/styles.xml
+index 31992e7..7f9df08 100644
+--- a/android/app/src/main/res/values-v31/styles.xml
++++ b/android/app/src/main/res/values-v31/styles.xml
+@@ -6,8 +6,8 @@
+         <item name="android:windowFullscreen">false</item>
+         <item name="android:windowDrawsSystemBarBackgrounds">false</item>
+         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+-        <item name="android:windowSplashScreenBackground">#087F78</item>
+-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/android12splash</item>
++        <item name="android:windowSplashScreenBackground">#FFFFFF</item>
++        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+     </style>
+     <!-- Theme applied to the Android Window as soon as the process has started.
+          This theme determines the color of the Android Window while your
+diff --git a/ios/Runner/Base.lproj/LaunchScreen.storyboard b/ios/Runner/Base.lproj/LaunchScreen.storyboard
+index 2c8c2cb..c51efd9 100644
+--- a/ios/Runner/Base.lproj/LaunchScreen.storyboard
++++ b/ios/Runner/Base.lproj/LaunchScreen.storyboard
+@@ -15,21 +15,8 @@
+                     </layoutGuides>
+                     <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
+                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+-                        <subviews>
+-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" image="LaunchBackground" translatesAutoresizingMaskIntoConstraints="NO" id="tWc-Dq-wcI"/>
+-                            <imageView opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" image="LaunchImage" translatesAutoresizingMaskIntoConstraints="NO" id="YRO-k0-Ey4"></imageView>
+-                        </subviews>
++                        <!-- Neutral system launch surface; no custom splash artwork. -->
+                         <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+-                        <constraints>
+-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="3T2-ad-Qdv"/>
+-                            <constraint firstItem="tWc-Dq-wcI" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="RPx-PI-7Xg"/>
+-                            <constraint firstItem="tWc-Dq-wcI" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="SdS-ul-q2q"/>
+-                            <constraint firstAttribute="trailing" secondItem="tWc-Dq-wcI" secondAttribute="trailing" id="Swv-Gf-Rwn"/>
+-                            <constraint firstAttribute="trailing" secondItem="YRO-k0-Ey4" secondAttribute="trailing" id="TQA-XW-tRk"/>
+-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="duK-uY-Gun"/>
+-                            <constraint firstItem="tWc-Dq-wcI" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="kV7-tw-vXt"/>
+-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="xPn-NY-SIU"/>
+-                        </constraints>
+                     </view>
+                 </viewController>
+                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
+@@ -37,8 +24,4 @@
+             <point key="canvasLocation" x="53" y="375"/>
+         </scene>
+     </scenes>
+-    <resources>
+-        <image name="LaunchImage" width="326" height="346"/>
+-        <image name="LaunchBackground" width="1" height="1"/>
+-    </resources>
+ </document>
+diff --git a/lib/core/services/secure_token_storage.dart b/lib/core/services/secure_token_storage.dart
+new file mode 100644
+index 0000000..c277035
+--- /dev/null
++++ b/lib/core/services/secure_token_storage.dart
+@@ -0,0 +1,26 @@
++import 'package:flutter_secure_storage/flutter_secure_storage.dart';
++
++/// Storage reserved for access and refresh tokens once API authentication exists.
++/// Do not store a placeholder/demo token here.
++class SecureTokenStorage {
++  const SecureTokenStorage();
++
++  static const _storage = FlutterSecureStorage();
++  static const _accessKey = 'fixmycity_access_token';
++  static const _refreshKey = 'fixmycity_refresh_token';
++
++  Future<void> saveAccessToken(String token) =>
++      _storage.write(key: _accessKey, value: token);
++
++  Future<String?> readAccessToken() => _storage.read(key: _accessKey);
++
++  Future<void> saveRefreshToken(String token) =>
++      _storage.write(key: _refreshKey, value: token);
++
++  Future<String?> readRefreshToken() => _storage.read(key: _refreshKey);
++
++  Future<void> clearTokens() async {
++    await _storage.delete(key: _accessKey);
++    await _storage.delete(key: _refreshKey);
++  }
++}
+diff --git a/lib/features/admin/presentation/screens/admin_login_screen.dart b/lib/features/admin/presentation/screens/admin_login_screen.dart
+deleted file mode 100644
+index e785da0..0000000
+--- a/lib/features/admin/presentation/screens/admin_login_screen.dart
++++ /dev/null
+@@ -1,58 +0,0 @@
+-import 'package:flutter/material.dart';
+-import '../../../../core/theme/app_colors.dart';
+-import 'admin_shell.dart';
+-
+-class AdminLoginScreen extends StatefulWidget {
+-  const AdminLoginScreen({super.key});
+-  @override
+-  State<AdminLoginScreen> createState() => _AdminLoginScreenState();
+-}
+-
+-class _AdminLoginScreenState extends State<AdminLoginScreen> {
+-  final _formKey = GlobalKey<FormState>();
+-  final _email = TextEditingController(text: 'admin@fixmycity.example');
+-  final _password = TextEditingController();
+-
+-  @override
+-  void dispose() {
+-    _email.dispose();
+-    _password.dispose();
+-    super.dispose();
+-  }
+-
+-  void _login() {
+-    if (!_formKey.currentState!.validate()) return;
+-    // Prototype only: connect this action to the admin authentication API later.
+-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const AdminShell()));
+-  }
+-
+-  @override
+-  Widget build(BuildContext context) => Directionality(
+-    textDirection: TextDirection.rtl,
+-    child: Scaffold(
+-      appBar: AppBar(title: const Text('دخول المسؤول العام')),
+-      body: Center(child: SingleChildScrollView(
+-        padding: const EdgeInsets.all(24),
+-        child: ConstrainedBox(
+-          constraints: const BoxConstraints(maxWidth: 480),
+-          child: Card(color: Colors.white, child: Padding(
+-            padding: const EdgeInsets.all(22),
+-            child: Form(key: _formKey, child: Column(mainAxisSize: MainAxisSize.min, children: [
+-              const Icon(Icons.admin_panel_settings_outlined, size: 58, color: AppColors.primary),
+-              const SizedBox(height: 12),
+-              const Text('تسجيل الدخول إلى FixMyCity', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: AppColors.navy)),
+-              const SizedBox(height: 20),
+-              TextFormField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'البريد الإلكتروني'), validator: (v) => v == null || !v.contains('@') ? 'أدخل بريداً إلكترونياً صحيحاً' : null),
+-              const SizedBox(height: 12),
+-              TextFormField(controller: _password, obscureText: true, decoration: const InputDecoration(labelText: 'كلمة المرور'), validator: (v) => v == null || v.isEmpty ? 'أدخل كلمة المرور' : null),
+-              const SizedBox(height: 18),
+-              SizedBox(width: double.infinity, child: FilledButton(onPressed: _login, child: const Text('دخول'))),
+-              const SizedBox(height: 8),
+-              const Text('وضع تجريبي: لا يوجد تحقق من حساب على الخادم حالياً.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.text, fontSize: 12)),
+-            ])),
+-          )),
+-        ),
+-      )),
+-    ),
+-  );
+-}
+diff --git a/lib/features/authentication/presentation/screens/login_screen.dart b/lib/features/authentication/presentation/screens/login_screen.dart
+index a70d30b..a7f3d4d 100644
+--- a/lib/features/authentication/presentation/screens/login_screen.dart
++++ b/lib/features/authentication/presentation/screens/login_screen.dart
+@@ -1,7 +1,7 @@
+ import 'package:flutter/material.dart';
+ import '../../../../core/theme/app_colors.dart';
+ import '../../../../core/widgets/app_button.dart';
+-import '../../../home/presentation/screens/app_shell.dart';
++import 'portal_screen.dart';
+ import 'register_screen.dart';
+ 
+ class LoginScreen extends StatefulWidget {
+@@ -17,8 +17,8 @@ class _LoginScreenState extends State<LoginScreen> {
+   void dispose() { _identityController.dispose(); _passwordController.dispose(); super.dispose(); }
+   void _login() {
+     if (!_formKey.currentState!.validate()) return;
+-    // Local prototype only: a real authentication API is not connected yet.
+-    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const AppShell()), (route) => false);
++    // Prototype only. Replace this with the authentication API before production.
++    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const PortalScreen()), (route) => false);
+   }
+   @override
+   Widget build(BuildContext context) => Directionality(textDirection: TextDirection.rtl, child: Scaffold(
+diff --git a/lib/features/authentication/presentation/screens/portal_screen.dart b/lib/features/authentication/presentation/screens/portal_screen.dart
+index 5d67486..2cc719a 100644
+--- a/lib/features/authentication/presentation/screens/portal_screen.dart
++++ b/lib/features/authentication/presentation/screens/portal_screen.dart
+@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
+ import '../../../../core/theme/app_colors.dart';
+ import '../../../../core/theme/app_text_styles.dart';
+ import '../../../../core/widgets/app_button.dart';
+-import '../../../admin/presentation/screens/admin_login_screen.dart';
++import '../../../admin/presentation/screens/admin_shell.dart';
+ import '../../../employee/presentation/screens/employee_shell.dart';
+-import 'login_screen.dart';
++import '../../../home/presentation/screens/app_shell.dart';
+ 
+ class PortalScreen extends StatefulWidget {
+   const PortalScreen({super.key});
+@@ -28,9 +28,9 @@ class _PortalScreenState extends State<PortalScreen> {
+             crossAxisAlignment: CrossAxisAlignment.stretch,
+             children: [
+               const SizedBox(height: 18),
+-              const Text('اختر بوابة الدخول', style: AppTextStyles.heading),
++              const Text('اختر بوابتك', style: AppTextStyles.heading),
+               const SizedBox(height: 8),
+-              const Text('اختر البوابة المناسبة للمتابعة', style: TextStyle(color: AppColors.text)),
++              const Text('تم تسجيل الدخول تجريبياً. سيتم تحديد البوابات المتاحة حسب الصلاحيات بعد ربط الخادم.', style: TextStyle(color: AppColors.text)),
+               const SizedBox(height: 18),
+               Expanded(
+                 child: SingleChildScrollView(
+@@ -47,16 +47,12 @@ class _PortalScreenState extends State<PortalScreen> {
+               AppButton(
+                 label: 'دخول',
+                 onPressed: () {
+-                  if (_selectedPortal == 1) {
+-                    Navigator.push(
+-                      context,
+-                      MaterialPageRoute(builder: (_) => const EmployeeShell()),
+-                    );
+-                  } else if (_selectedPortal == 2) {
+-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminLoginScreen()));
+-                  } else {
+-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+-                  }
++                  final destination = switch (_selectedPortal) {
++                    1 => const EmployeeShell(),
++                    2 => const AdminShell(),
++                    _ => const AppShell(),
++                  };
++                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => destination));
+                 },
+               ),
+             ],
+diff --git a/lib/features/authentication/presentation/screens/register_screen.dart b/lib/features/authentication/presentation/screens/register_screen.dart
+index 9ff1a96..087b3a8 100644
+--- a/lib/features/authentication/presentation/screens/register_screen.dart
++++ b/lib/features/authentication/presentation/screens/register_screen.dart
+@@ -1,7 +1,7 @@
+ import 'package:flutter/material.dart';
+ import '../../../../core/theme/app_colors.dart';
+ import '../../../../core/widgets/app_button.dart';
+-import '../../../home/presentation/screens/app_shell.dart';
++import 'portal_screen.dart';
+ 
+ class RegisterScreen extends StatefulWidget {
+   const RegisterScreen({super.key});
+@@ -24,7 +24,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
+   void _next() {
+     if (!_formKey.currentState!.validate()) return;
+     if (_step < 2) { setState(() => _step++); return; }
+-    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const AppShell()), (route) => false);
++    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const PortalScreen()), (route) => false);
+   }
+   @override
+   Widget build(BuildContext context) {
+diff --git a/lib/features/onboarding/presentation/screens/onboarding_screen.dart b/lib/features/onboarding/presentation/screens/onboarding_screen.dart
+index 05a4b0e..57a27ef 100644
+--- a/lib/features/onboarding/presentation/screens/onboarding_screen.dart
++++ b/lib/features/onboarding/presentation/screens/onboarding_screen.dart
+@@ -1,7 +1,7 @@
+ import 'package:flutter/material.dart';
+ import '../../../../core/theme/app_colors.dart';
+ import '../../../../core/widgets/app_button.dart';
+-import '../../../authentication/presentation/screens/portal_screen.dart';
++import '../../../authentication/presentation/screens/login_screen.dart';
+ 
+ class OnboardingScreen extends StatefulWidget {
+   const OnboardingScreen({super.key});
+@@ -13,7 +13,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
+   int _currentPage = 0;
+   final List<(String, String, IconData)> _pages = const [
+     ('التعرّف على التطبيق', 'أرسل بلاغاً عن مشاكل الحي مثل الحفر وتراكم النفايات وانقطاع الإنارة وتلف الأرصفة.', Icons.location_city_outlined),
+-    ('القسم والموقع', 'اختر القسم الإداري المسؤول ثم حدّد مكان المشكلة بدقة على الخريطة.', Icons.map_outlined),
++    ('الموقع والقسم', 'حدّد مكان المشكلة بدقة على الخريطة ثم اختر القسم الإداري المسؤول.', Icons.map_outlined),
+     ('نوع المشكلة وتفاصيلها', 'اختر فئة المشكلة وأرفق صورة واضحة واكتب وصفاً مختصراً.', Icons.photo_camera_outlined),
+     ('مراجعة البلاغ وإرساله', 'راجع تفاصيل البلاغ قبل الإرسال واحتفظ برقم التتبع بعد نجاح العملية.', Icons.fact_check_outlined),
+     ('المتابعة والإشعارات', 'تابع حالة البلاغ وسجل التحديثات، وستصلك إشعارات عند حدوث تغيير.', Icons.notifications_active_outlined),
+@@ -22,7 +22,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
+   void dispose() { _pageController.dispose(); super.dispose(); }
+   void _continue() {
+     if (_currentPage == _pages.length - 1) {
+-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const PortalScreen()));
++      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+     } else {
+       _pageController.nextPage(duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+     }
+@@ -34,7 +34,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
+       body: SafeArea(child: Padding(padding: const EdgeInsets.all(24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+           Text('الخطوة ${_currentPage + 1} من ${_pages.length}', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+-          TextButton(onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const PortalScreen())), child: const Text('تخطّي')),
++          TextButton(onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen())), child: const Text('تخطّي')),
+         ]),
+         const SizedBox(height: 8),
+         LinearProgressIndicator(value: (_currentPage + 1) / _pages.length, color: AppColors.primary, backgroundColor: AppColors.border),
+diff --git a/lib/features/report_creation/screens/department_selection_screen.dart b/lib/features/report_creation/screens/department_selection_screen.dart
+index bca191b..de09ad9 100644
+--- a/lib/features/report_creation/screens/department_selection_screen.dart
++++ b/lib/features/report_creation/screens/department_selection_screen.dart
+@@ -1,7 +1,7 @@
+ import 'package:latlong2/latlong.dart';
+ import 'issue_type_screen.dart';
+ import 'package:flutter/material.dart';
+-import '../../../../core/theme/app_colors.dart';
++import '../../../core/theme/app_colors.dart';
+ 
+ class DepartmentSelectionScreen extends StatefulWidget {
+   final LatLng location;
+diff --git a/lib/features/report_creation/screens/image_upload_screen.dart b/lib/features/report_creation/screens/image_upload_screen.dart
+index dd40509..9e11472 100644
+--- a/lib/features/report_creation/screens/image_upload_screen.dart
++++ b/lib/features/report_creation/screens/image_upload_screen.dart
+@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
+ import 'package:image_picker/image_picker.dart';
+ import 'package:latlong2/latlong.dart';
+ 
+-import '../../../../core/theme/app_colors.dart';
+-import '../../../../core/widgets/app_button.dart';
+-import '../../../../core/widgets/app_card.dart';
++import '../../../core/theme/app_colors.dart';
++import '../../../core/widgets/app_button.dart';
++import '../../../core/widgets/app_card.dart';
+ import 'problem_description_screen.dart';
+ 
+ class ImageUploadScreen extends StatefulWidget {
+diff --git a/lib/features/report_creation/screens/issue_type_screen.dart b/lib/features/report_creation/screens/issue_type_screen.dart
+index 80ba0b5..7869150 100644
+--- a/lib/features/report_creation/screens/issue_type_screen.dart
++++ b/lib/features/report_creation/screens/issue_type_screen.dart
+@@ -1,7 +1,7 @@
+ import 'package:latlong2/latlong.dart';
+ 
+ import 'package:flutter/material.dart';
+-import '../../../../core/theme/app_colors.dart';
++import '../../../core/theme/app_colors.dart';
+ import 'image_upload_screen.dart';
+ 
+ class IssueTypeScreen extends StatefulWidget {
+diff --git a/lib/features/report_creation/screens/location_confirmation_screen.dart b/lib/features/report_creation/screens/location_confirmation_screen.dart
+index f9a12f4..56bad54 100644
+--- a/lib/features/report_creation/screens/location_confirmation_screen.dart
++++ b/lib/features/report_creation/screens/location_confirmation_screen.dart
+@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
+ import 'package:geolocator/geolocator.dart';
+ import 'package:flutter_map/flutter_map.dart';
+ import 'package:latlong2/latlong.dart';
+-import '../../../../core/theme/app_colors.dart';
++import '../../../core/theme/app_colors.dart';
+ import 'department_selection_screen.dart';
+ 
+ class LocationConfirmationScreen extends StatefulWidget {
+diff --git a/lib/features/report_creation/screens/problem_description_screen.dart b/lib/features/report_creation/screens/problem_description_screen.dart
+index b0e825f..9a1fc8d 100644
+--- a/lib/features/report_creation/screens/problem_description_screen.dart
++++ b/lib/features/report_creation/screens/problem_description_screen.dart
+@@ -1,7 +1,7 @@
+ import 'package:latlong2/latlong.dart';
+ import 'report_summary_screen.dart';
+ import 'package:flutter/material.dart';
+-import '../../../../core/theme/app_colors.dart';
++import '../../../core/theme/app_colors.dart';
+ 
+ class ProblemDescriptionScreen extends StatefulWidget {
+   final LatLng location;
+diff --git a/lib/features/report_creation/screens/report_summary_screen.dart b/lib/features/report_creation/screens/report_summary_screen.dart
+index 493ae7a..b956847 100644
+--- a/lib/features/report_creation/screens/report_summary_screen.dart
++++ b/lib/features/report_creation/screens/report_summary_screen.dart
+@@ -1,9 +1,9 @@
+ import 'package:latlong2/latlong.dart';
+ import 'submission_success_screen.dart';
+-import '../../../../core/testing/local_report_store.dart';
++import '../../../core/testing/local_report_store.dart';
+ import 'dart:io';
+ import 'package:flutter/material.dart';
+-import '../../../../core/theme/app_colors.dart';
++import '../../../core/theme/app_colors.dart';
+ 
+ class ReportSummaryScreen extends StatelessWidget {
+   final LatLng location;
+@@ -21,6 +21,19 @@ class ReportSummaryScreen extends StatelessWidget {
+     required this.description,
+   });
+ 
++  void _previewImage(BuildContext context) {
++    if (imagePath == null) return;
++    Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
++      backgroundColor: Colors.black,
++      appBar: AppBar(title: const Text('معاينة الصورة')),
++      body: Center(child: InteractiveViewer(
++        minScale: 1,
++        maxScale: 5,
++        child: Image.file(File(imagePath!), fit: BoxFit.contain),
++      )),
++    )));
++  }
++
+   Widget buildInfoCard(String title, String value) {
+     return Card(
+       color: Colors.white,
+@@ -110,14 +123,26 @@ class ReportSummaryScreen extends StatelessWidget {
+                     const SizedBox(height: 12),
+ 
+                     if (imagePath != null)
+-                      ClipRRect(
+-                        borderRadius: BorderRadius.circular(12),
+-                        child: Image.file(
+-                          File(imagePath!),
+-                          height: 180,
+-                          fit: BoxFit.contain,
++                      Column(children: [
++                        InkWell(
++                          onTap: () => _previewImage(context),
++                          borderRadius: BorderRadius.circular(12),
++                          child: ClipRRect(
++                            borderRadius: BorderRadius.circular(12),
++                            child: Image.file(
++                              File(imagePath!),
++                              height: 180,
++                              width: double.infinity,
++                              fit: BoxFit.contain,
++                            ),
++                          ),
++                        ),
++                        TextButton.icon(
++                          onPressed: () => _previewImage(context),
++                          icon: const Icon(Icons.zoom_in),
++                          label: const Text('معاينة الصورة'),
+                         ),
+-                      )
++                      ])
+                     else
+                       const Card(
+                         child: Padding(
+diff --git a/lib/features/report_creation/screens/submission_success_screen.dart b/lib/features/report_creation/screens/submission_success_screen.dart
+index d347a5d..8b747b2 100644
+--- a/lib/features/report_creation/screens/submission_success_screen.dart
++++ b/lib/features/report_creation/screens/submission_success_screen.dart
+@@ -1,6 +1,6 @@
+ 
+ import 'package:flutter/material.dart';
+-import '../../../../core/theme/app_colors.dart';
++import '../../../core/theme/app_colors.dart';
+ import 'location_confirmation_screen.dart';
+ 
+ class SubmissionSuccessScreen extends StatelessWidget {
+diff --git a/lib/features/splash/presentation/screens/splash_screen.dart b/lib/features/splash/presentation/screens/splash_screen.dart
+deleted file mode 100644
+index 6f7662b..0000000
+--- a/lib/features/splash/presentation/screens/splash_screen.dart
++++ /dev/null
+@@ -1,33 +0,0 @@
+-import 'package:flutter/material.dart';
+-import '../../../../core/theme/app_colors.dart';
+-import '../../../onboarding/presentation/screens/welcome_screen.dart';
+-
+-class SplashScreen extends StatefulWidget {
+-  const SplashScreen({super.key});
+-  @override
+-  State<SplashScreen> createState() => _SplashScreenState();
+-}
+-class _SplashScreenState extends State<SplashScreen> {
+-  @override
+-  void initState() {
+-    super.initState();
+-    Future.delayed(const Duration(milliseconds: 1300), () {
+-      if (!mounted) return;
+-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const WelcomeScreen()));
+-    });
+-  }
+-  @override
+-  Widget build(BuildContext context) => const Directionality(
+-    textDirection: TextDirection.rtl,
+-    child: Scaffold(
+-      backgroundColor: AppColors.primary,
+-      body: SafeArea(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+-        Icon(Icons.location_city, color: Colors.white, size: 76),
+-        SizedBox(height: 18),
+-        Text('FixMyCity', style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)),
+-        SizedBox(height: 8),
+-        Text('معًا لحيّ أفضل', style: TextStyle(color: Color(0xFFB8D8CE), fontSize: 16)),
+-      ]))),
+-    ),
+-  );
+-}
+\ No newline at end of file
+diff --git a/lib/main.dart b/lib/main.dart
+index e3eb3a9..75a3b83 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'core/theme/app_theme.dart';
+-import 'features/splash/presentation/screens/splash_screen.dart';
++import 'features/onboarding/presentation/screens/welcome_screen.dart';
+ 
+ void main() {
+   WidgetsFlutterBinding.ensureInitialized();
+@@ -16,7 +16,7 @@ class FixMyCityApp extends StatelessWidget {
+       title: 'FixMyCity',
+       debugShowCheckedModeBanner: false,
+       theme: AppTheme.lightTheme,
+-      home: const SplashScreen(),
++      home: const WelcomeScreen(),
+     );
+   }
+ }
+\ No newline at end of file
+diff --git a/pubspec.yaml b/pubspec.yaml
+index c1e0367..751a429 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -17,6 +17,7 @@ dependencies:
+   geolocator: ^14.1.2
+   flutter_map: ^8.3.2
+   latlong2: ^0.10.1
++  flutter_secure_storage: ^9.2.4
+ 
+ dev_dependencies:
+   flutter_test:
+diff --git a/test/widget_test.dart b/test/widget_test.dart
+index 38bb22e..1be9802 100644
+--- a/test/widget_test.dart
++++ b/test/widget_test.dart
+@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
+ import 'package:fix_my_city_application/main.dart';
+ 
+ void main() {
+-  testWidgets('app opens on the FixMyCity splash screen', (tester) async {
++  testWidgets('app opens on the FixMyCity welcome screen', (tester) async {
+     await tester.pumpWidget(const FixMyCityApp());
+ 
+     expect(find.text('FixMyCity'), findsOneWidget);
+-    expect(find.text('معًا لحيّ أفضل'), findsOneWidget);
++    expect(find.text('صوتك خطوة نحو مدينة أفضل'), findsOneWidget);
+   });
+ }

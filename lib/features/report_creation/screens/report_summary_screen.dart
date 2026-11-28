@@ -1,9 +1,9 @@
 import 'package:latlong2/latlong.dart';
 import 'submission_success_screen.dart';
-import '../../../../core/testing/local_report_store.dart';
+import '../../../core/testing/local_report_store.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
 
 class ReportSummaryScreen extends StatelessWidget {
   final LatLng location;
@@ -20,6 +20,19 @@ class ReportSummaryScreen extends StatelessWidget {
     this.imagePath,
     required this.description,
   });
+
+  void _previewImage(BuildContext context) {
+    if (imagePath == null) return;
+    Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(title: const Text('معاينة الصورة')),
+      body: Center(child: InteractiveViewer(
+        minScale: 1,
+        maxScale: 5,
+        child: Image.file(File(imagePath!), fit: BoxFit.contain),
+      )),
+    )));
+  }
 
   Widget buildInfoCard(String title, String value) {
     return Card(
@@ -110,14 +123,26 @@ class ReportSummaryScreen extends StatelessWidget {
                     const SizedBox(height: 12),
 
                     if (imagePath != null)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.file(
-                          File(imagePath!),
-                          height: 180,
-                          fit: BoxFit.contain,
+                      Column(children: [
+                        InkWell(
+                          onTap: () => _previewImage(context),
+                          borderRadius: BorderRadius.circular(12),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.file(
+                              File(imagePath!),
+                              height: 180,
+                              width: double.infinity,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
                         ),
-                      )
+                        TextButton.icon(
+                          onPressed: () => _previewImage(context),
+                          icon: const Icon(Icons.zoom_in),
+                          label: const Text('معاينة الصورة'),
+                        ),
+                      ])
                     else
                       const Card(
                         child: Padding(

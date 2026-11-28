@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../admin/presentation/screens/admin_login_screen.dart';
+import '../../../admin/presentation/screens/admin_shell.dart';
 import '../../../employee/presentation/screens/employee_shell.dart';
-import 'login_screen.dart';
+import '../../../home/presentation/screens/app_shell.dart';
 
 class PortalScreen extends StatefulWidget {
   const PortalScreen({super.key});
@@ -28,9 +28,9 @@ class _PortalScreenState extends State<PortalScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 18),
-              const Text('اختر بوابة الدخول', style: AppTextStyles.heading),
+              const Text('اختر بوابتك', style: AppTextStyles.heading),
               const SizedBox(height: 8),
-              const Text('اختر البوابة المناسبة للمتابعة', style: TextStyle(color: AppColors.text)),
+              const Text('تم تسجيل الدخول تجريبياً. سيتم تحديد البوابات المتاحة حسب الصلاحيات بعد ربط الخادم.', style: TextStyle(color: AppColors.text)),
               const SizedBox(height: 18),
               Expanded(
                 child: SingleChildScrollView(
@@ -47,16 +47,12 @@ class _PortalScreenState extends State<PortalScreen> {
               AppButton(
                 label: 'دخول',
                 onPressed: () {
-                  if (_selectedPortal == 1) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const EmployeeShell()),
-                    );
-                  } else if (_selectedPortal == 2) {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminLoginScreen()));
-                  } else {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
-                  }
+                  final destination = switch (_selectedPortal) {
+                    1 => const EmployeeShell(),
+                    2 => const AdminShell(),
+                    _ => const AppShell(),
+                  };
+                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => destination));
                 },
               ),
             ],
