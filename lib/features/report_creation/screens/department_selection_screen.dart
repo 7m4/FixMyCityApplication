@@ -21,8 +21,10 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
   }
 
   void _reload() {
-    setState(() => _options = const ReportRepository()
-        .getCreationOptions(widget.location));
+    setState(() {
+      _options = const ReportRepository()
+          .getCreationOptions(widget.location);
+    });
   }
 
   @override
