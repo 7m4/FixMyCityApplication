@@ -4,15 +4,10 @@ import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../../core/theme/app_colors.dart';
-import 'issue_type_screen.dart';
+import 'department_selection_screen.dart';
 
 class LocationConfirmationScreen extends StatefulWidget {
-  final String selectedDepartment;
-
-  const LocationConfirmationScreen({
-    super.key,
-    required this.selectedDepartment,
-  });
+  const LocationConfirmationScreen({super.key});
 
   @override
   State<LocationConfirmationScreen> createState() =>
@@ -325,9 +320,8 @@ class _LocationConfirmationScreenState
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      IssueTypeScreen(
-                                    selectedDepartment:
-                                        widget.selectedDepartment,
+                                      DepartmentSelectionScreen(
+                                    location: selectedLocation!,
                                   ),
                                 ),
                               );

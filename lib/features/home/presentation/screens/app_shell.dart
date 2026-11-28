@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_bottom_navigation.dart';
-import '../../../create_report/presentation/screens/create_report_screen.dart';
+import '../../../report_creation/screens/location_confirmation_screen.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../reports/presentation/screens/reports_screen.dart';
 import 'home_screen.dart';
@@ -39,8 +39,12 @@ class _AppShellState extends State<AppShell> {
     ));
   }
 
-  void _createReport() {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateReportScreen()));
+  Future<void> _createReport() async {
+    await Navigator.push(context, MaterialPageRoute(
+      settings: const RouteSettings(name: '/report-creation'),
+      builder: (_) => const LocationConfirmationScreen(),
+    ));
+    if (mounted) setState(() {});
   }
 }
 

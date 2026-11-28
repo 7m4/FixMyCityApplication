@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 	<dict>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>نحتاج إلى موقعك لتحديد موقع المشكلة المبلغ عنها.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>نحتاج إلى الكاميرا لالتقاط صورة للمشكلة التي تريد الإبلاغ عنها.</string>
 		<key>NSPhotoLibraryUsageDescription</key>

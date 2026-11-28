@@ -1,9 +1,12 @@
+import 'package:latlong2/latlong.dart';
 import 'submission_success_screen.dart';
+import '../../../../core/testing/local_report_store.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class ReportSummaryScreen extends StatelessWidget {
+  final LatLng location;
   final String selectedDepartment;
   final String selectedIssue;
   final String? imagePath;
@@ -11,6 +14,7 @@ class ReportSummaryScreen extends StatelessWidget {
 
   const ReportSummaryScreen({
     super.key,
+    required this.location,
     required this.selectedDepartment,
     required this.selectedIssue,
     this.imagePath,
@@ -84,7 +88,7 @@ class ReportSummaryScreen extends StatelessWidget {
                     ),
                     buildInfoCard(
                       'الموقع',
-                      'موقع تجريبي - لم يتم تحديد GPS بعد',
+                      '${location.latitude.toStringAsFixed(6)}, ${location.longitude.toStringAsFixed(6)}',
                     ),
                     buildInfoCard(
                       'وصف المشكلة',
@@ -133,19 +137,38 @@ class ReportSummaryScreen extends StatelessWidget {
                 child: ElevatedButton(
                  
 onPressed: () {
-  final reportNumber =
-      'DEMO-${DateTime.now().millisecondsSinceEpoch}';
+  final now = DateTime.now();
+  final reportNumber = 'FMC-${now.year}-${now.millisecondsSinceEpoch}';
+  LocalReportStore.add({
+    'id': reportNumber,
+    'title': selectedIssue,
+    'category': selectedIssue,
+    'department': selectedDepartment,
+    'location': '${location.latitude.toStringAsFixed(6)}, ${location.longitude.toStringAsFixed(6)}',
+    'latitude': location.latitude,
+    'longitude': location.longitude,
+    'date': '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+    'status': 'قيد المراجعة',
+    'description': description.isEmpty ? 'لم تتم إضافة وصف.' : description,
+    'photoPath': imagePath,
+  });
 
-  Navigator.push(
+  var reachedEntry = false;
+  Navigator.pushAndRemoveUntil(
     context,
     MaterialPageRoute(
       builder: (context) => SubmissionSuccessScreen(
         reportNumber: reportNumber,
       ),
     ),
+    (route) {
+      if (reachedEntry || route.isFirst) return true;
+      if (route.settings.name == '/report-creation') reachedEntry = true;
+      return false;
+    },
   );
 },
-//هذا الكود بيعمل رقم بلاغ تجريبي، وبنقلك لشاشة النجاح. ما بحفظ البلاغ بقاعدة بيانات ولا برسل طلب للـ API حالياً.
+// حفظ محلي تجريبي فقط، دون إرسال إلى الخادم.
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,

@@ -1,3 +1,4 @@
+import 'package:latlong2/latlong.dart';
 
 
 
@@ -9,11 +10,13 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class ImageUploadScreen extends StatefulWidget {
+  final LatLng location;
   final String selectedDepartment;
   final String selectedIssue;
 
   const ImageUploadScreen({
     super.key,
+    required this.location,
     required this.selectedDepartment,
     required this.selectedIssue,
   });
@@ -183,6 +186,7 @@ onPressed: () {
     context,
     MaterialPageRoute(
       builder: (context) => ProblemDescriptionScreen(
+        location: widget.location,
         selectedDepartment: widget.selectedDepartment,
         selectedIssue: widget.selectedIssue,
         imagePath: selectedImage?.path,

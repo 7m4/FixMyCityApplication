@@ -1,14 +1,17 @@
+import 'package:latlong2/latlong.dart';
 import 'report_summary_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class ProblemDescriptionScreen extends StatefulWidget {
+  final LatLng location;
   final String selectedDepartment;
   final String selectedIssue;
   final String? imagePath;
 
   const ProblemDescriptionScreen({
     super.key,
+    required this.location,
     required this.selectedDepartment,
     required this.selectedIssue,
     this.imagePath,
@@ -89,6 +92,7 @@ onPressed: () {
     context,
     MaterialPageRoute(
       builder: (context) => ReportSummaryScreen(
+        location: widget.location,
         selectedDepartment: widget.selectedDepartment,
         selectedIssue: widget.selectedIssue,
         imagePath: widget.imagePath,

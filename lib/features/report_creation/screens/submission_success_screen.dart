@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
-import 'department_selection_screen.dart';
+import 'location_confirmation_screen.dart';
 
 class SubmissionSuccessScreen extends StatelessWidget {
   final String reportNumber;
@@ -84,13 +84,13 @@ class SubmissionSuccessScreen extends StatelessWidget {
                 height: 52,
                 child: ElevatedButton.icon(
                   onPressed: () {
-                    Navigator.pushAndRemoveUntil(
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
+                        settings: const RouteSettings(name: '/report-creation'),
                         builder: (context) =>
-                            const DepartmentSelectionScreen(),
+                            const LocationConfirmationScreen(),
                       ),
-                      (route) => false,
                     );
                   },
                   icon: const Icon(Icons.add_circle_outline),
@@ -100,6 +100,10 @@ class SubmissionSuccessScreen extends StatelessWidget {
                     foregroundColor: Colors.white,
                   ),
                 ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('العودة إلى الرئيسية'),
               ),
             ],
           ),

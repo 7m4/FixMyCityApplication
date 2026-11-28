@@ -1,13 +1,16 @@
+import 'package:latlong2/latlong.dart';
 
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'image_upload_screen.dart';
 
 class IssueTypeScreen extends StatefulWidget {
+  final LatLng location;
   final String selectedDepartment;
 
   const IssueTypeScreen({
     super.key,
+    required this.location,
     required this.selectedDepartment,
   });
 
@@ -118,6 +121,7 @@ class _IssueTypeScreenState extends State<IssueTypeScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (context) => ImageUploadScreen(
+        location: widget.location,
                                 selectedDepartment:
                                     widget.selectedDepartment,
                                 selectedIssue: selectedIssue!,

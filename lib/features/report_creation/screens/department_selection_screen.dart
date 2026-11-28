@@ -1,9 +1,12 @@
-import 'location_confirmation_screen.dart';
+import 'package:latlong2/latlong.dart';
+import 'issue_type_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class DepartmentSelectionScreen extends StatefulWidget {
-  const DepartmentSelectionScreen({super.key});
+  final LatLng location;
+
+  const DepartmentSelectionScreen({super.key, required this.location});
 
   @override
   State<DepartmentSelectionScreen> createState() =>
@@ -112,7 +115,8 @@ class _DepartmentSelectionScreenState
                              Navigator.push(
                               context,
                              MaterialPageRoute(
-                              builder: (context) => LocationConfirmationScreen(
+                              builder: (context) => IssueTypeScreen(
+                             location: widget.location,
                              selectedDepartment: selectedDepartment!,
                              ),
                              ),
