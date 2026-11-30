@@ -44,6 +44,7 @@ class AppTheme {
       ),
       // توحيد شكل حقول الإدخال في كامل التطبيق تلقائياً
       inputDecorationTheme: InputDecorationThemeData(
+        hintStyle: const TextStyle(color: AppColors.hint, fontSize: 13),
         filled: true,
         fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(
