@@ -83,8 +83,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final titles = ['البيانات الشخصية', 'معلومات التواصل', 'كلمة المرور'];
-    return Directionality(textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         appBar: const AppHeader(title: 'إنشاء حساب جديد'),
         body: SafeArea(child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -127,12 +126,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ] else if (_step == 1) ...[
                 TextFormField(controller: _phone,
                   keyboardType: TextInputType.phone,
+                  textDirection: TextDirection.ltr,
                   decoration: const InputDecoration(labelText: 'رقم الهاتف'),
                   validator: (v) => v == null || !RegExp(r'^\+?[0-9]{9,15}$').hasMatch(v.trim())
                     ? 'أدخل رقم هاتف من 9 إلى 15 رقماً' : null),
                 const SizedBox(height: 16),
                 TextFormField(controller: _email,
                   keyboardType: TextInputType.emailAddress,
+                  textDirection: TextDirection.ltr,
                   decoration: const InputDecoration(labelText: 'البريد الإلكتروني'),
                   validator: (v) => v == null || !v.contains('@')
                     ? 'أدخل بريداً إلكترونياً صحيحاً' : null),
@@ -154,18 +155,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   style: TextStyle(color: AppColors.text)),
               ],
               const SizedBox(height: 28),
-              if (_loading)
-                const Center(child: CircularProgressIndicator())
-              else
-                AppButton(label: _step == 2 ? 'إنشاء الحساب' : 'التالي',
-                  onPressed: _next),
+              AppButton(label: _step == 2 ? 'إنشاء الحساب' : 'التالي',
+                  onPressed: _next, isLoading: _loading),
               if (_step > 0) TextButton(
                 onPressed: _loading ? null : () => setState(() => _step--),
                 child: const Text('رجوع')),
             ],
           )),
         )),
-      ),
     );
   }
 }
