@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/widgets/status_chip.dart';
-import '../../../../core/widgets/app_card.dart';
+import '../widgets/update_report_status_card.dart';
+import '../widgets/report_action_fields.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../logic/controllers/report_action_rules.dart';
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
@@ -39,7 +41,7 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
 
   bool _showRejectionError = false;
 
-  bool get _requiresRejectionReason => _selectedStatus == 'مرفوض';
+  bool get _requiresRejectionReason => ReportActionRules.requiresRejectionReason(_selectedStatus);
 
   @override
   void initState() {
@@ -60,7 +62,7 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
   }
 
   void _save() {
-    if (_requiresRejectionReason && _rejectionController.text.trim().isEmpty) {
+    if (!ReportActionRules.validStatusReason(_selectedStatus, _rejectionController.text)) {
       setState(() => _showRejectionError = true);
       return;
     }
@@ -98,14 +100,14 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
                 style: TextStyle(color: AppColors.text, fontSize: 13),
               ),
               const SizedBox(height: 20),
-              _reportCard(),
+              StatusReportCard(report: widget.report),
               const SizedBox(height: 20),
-              _fieldLabel('الحالة الجديدة'),
+              ReportActionLabel('الحالة الجديدة'),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: _selectedStatus,
                 isExpanded: true,
-                decoration: _inputDecoration(),
+                decoration: reportActionDecoration(),
                 items: _statuses
                     .map(
                       (status) => DropdownMenuItem(
@@ -129,20 +131,20 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
                 style: TextStyle(color: AppColors.hint, fontSize: 12),
               ),
               const SizedBox(height: 20),
-              _fieldLabel('ملاحظات المعالجة'),
+              ReportActionLabel('ملاحظات المعالجة'),
               const SizedBox(height: 8),
               TextField(
                 controller: _notesController,
                 minLines: 3,
                 maxLines: 4,
                 textAlign: TextAlign.right,
-                decoration: _inputDecoration(
+                decoration: reportActionDecoration(
                   hint: 'أضف ملاحظات حول معالجة البلاغ...',
                 ),
               ),
               if (_requiresRejectionReason) ...[
                 const SizedBox(height: 20),
-                _fieldLabel('سبب الرفض *', color: AppColors.error),
+                ReportActionLabel('سبب الرفض *', color: AppColors.error),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _rejectionController,
@@ -154,7 +156,7 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
                       setState(() => _showRejectionError = false);
                     }
                   },
-                  decoration: _inputDecoration(
+                  decoration: reportActionDecoration(
                     hint: 'اكتب سبب رفض البلاغ...',
                     error: _showRejectionError,
                   ),
@@ -182,37 +184,11 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
                 color: AppColors.primary,
               ),
               const SizedBox(height: 22),
-              SizedBox(
-                height: 50,
-                child: FilledButton(
-                  onPressed: _save,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'حفظ تحديث الحالة',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
+              AppButton(label: 'حفظ تحديث الحالة',
+                height: 50, onPressed: _save),
               const SizedBox(height: 8),
-              SizedBox(
-                height: 48,
-                child: OutlinedButton(
-                  onPressed: widget.onCancel,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.border),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text('إلغاء'),
-                ),
-              ),
+              AppButton(label: 'إلغاء', height: 48, outlined: true,
+                onPressed: widget.onCancel),
             ],
           ),
         ),
@@ -221,62 +197,6 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
   }
 
   Widget _buildHeader() => const PortalHeader(subtitle: 'بوابة مدير القسم');
-
-  Widget _reportCard() {
-    return AppCard(
-      radius: 16,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.report.title,
-            textAlign: TextAlign.start,
-            style: const TextStyle(
-              color: AppColors.navy,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            widget.report.id,
-            textDirection: TextDirection.ltr,
-            style: const TextStyle(color: AppColors.hint, fontSize: 12),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              const Text(
-                'الحالة الحالية: ',
-                style: TextStyle(color: AppColors.text, fontSize: 12),
-              ),
-              _statusChip(widget.report.status),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _fieldLabel(String label, {Color color = AppColors.navy}) {
-    return Text(
-      label,
-      textAlign: TextAlign.right,
-      style: TextStyle(
-        color: color,
-        fontSize: 14,
-        fontWeight: FontWeight.bold,
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration({String? hint, bool error = false}) =>
-      InputDecoration(hintText: hint,
-        enabledBorder: error ? OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
-        ) : null);
 
   Widget _notice(
     String message, {
@@ -307,5 +227,4 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
     );
   }
 
-  Widget _statusChip(String status) => StatusChip(status: status);
 }

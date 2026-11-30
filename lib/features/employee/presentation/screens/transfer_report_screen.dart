@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/widgets/app_card.dart';
+import '../widgets/transfer_report_card.dart';
+import '../widgets/report_action_fields.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../logic/controllers/report_action_rules.dart';
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
@@ -52,7 +55,7 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
 
   void _confirmTransfer() {
     final reason = _reasonController.text.trim();
-    if (reason.isEmpty) {
+    if (!ReportActionRules.validTransferReason(reason)) {
       setState(() => _showReasonError = true);
       return;
     }
@@ -91,14 +94,14 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
                 style: TextStyle(color: AppColors.text, fontSize: 13),
               ),
               const SizedBox(height: 20),
-              _reportCard(),
+              TransferReportCard(report: widget.report),
               const SizedBox(height: 20),
-              _fieldLabel('القسم المستلم *'),
+              ReportActionLabel('القسم المستلم *'),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: _selectedDepartment,
                 isExpanded: true,
-                decoration: _inputDecoration(),
+                decoration: reportActionDecoration(),
                 items: _departments
                     .map(
                       (department) => DropdownMenuItem(
@@ -120,7 +123,7 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
                 style: TextStyle(color: AppColors.hint, fontSize: 12),
               ),
               const SizedBox(height: 20),
-              _fieldLabel('سبب التحويل *'),
+              ReportActionLabel('سبب التحويل *'),
               const SizedBox(height: 8),
               TextField(
                 controller: _reasonController,
@@ -132,7 +135,7 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
                     setState(() => _showReasonError = false);
                   }
                 },
-                decoration: _inputDecoration(
+                decoration: reportActionDecoration(
                   hint: 'اكتب سبب تحويل البلاغ...',
                   error: _showReasonError,
                 ),
@@ -147,14 +150,14 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
                   ),
                 ),
               const SizedBox(height: 20),
-              _fieldLabel('ملاحظات إضافية (اختياري)'),
+              ReportActionLabel('ملاحظات إضافية (اختياري)'),
               const SizedBox(height: 8),
               TextField(
                 controller: _notesController,
                 minLines: 2,
                 maxLines: 3,
                 textAlign: TextAlign.right,
-                decoration: _inputDecoration(
+                decoration: reportActionDecoration(
                   hint: 'أضف أي ملاحظات للقسم المستلم...',
                 ),
               ),
@@ -163,37 +166,11 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
                 'سينتقل البلاغ إلى قائمة القسم المستلم، مع الاحتفاظ بسجل الإجراءات السابقة.',
               ),
               const SizedBox(height: 22),
-              SizedBox(
-                height: 50,
-                child: FilledButton(
-                  onPressed: _confirmTransfer,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'تأكيد تحويل البلاغ',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
+              AppButton(label: 'تأكيد تحويل البلاغ',
+                height: 50, onPressed: _confirmTransfer),
               const SizedBox(height: 8),
-              SizedBox(
-                height: 48,
-                child: OutlinedButton(
-                  onPressed: widget.onCancel,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text('إلغاء'),
-                ),
-              ),
+              AppButton(label: 'إلغاء', height: 48, outlined: true,
+                onPressed: widget.onCancel),
             ],
           ),
         ),
@@ -202,72 +179,6 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
   }
 
   Widget _buildHeader() => const PortalHeader(subtitle: 'بوابة مدير القسم');
-
-  Widget _reportCard() {
-    return AppCard(
-      radius: 16,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.report.title,
-            textAlign: TextAlign.start,
-            style: const TextStyle(
-              color: AppColors.navy,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            widget.report.id,
-            textDirection: TextDirection.ltr,
-            style: const TextStyle(color: AppColors.hint, fontSize: 12),
-          ),
-          const Divider(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  widget.report.department,
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(
-                    color: AppColors.navy,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              const Text(
-                'القسم الحالي',
-                style: TextStyle(color: AppColors.hint, fontSize: 12),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _fieldLabel(String label) {
-    return Text(
-      label,
-      textAlign: TextAlign.right,
-      style: const TextStyle(
-        color: AppColors.navy,
-        fontSize: 14,
-        fontWeight: FontWeight.bold,
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration({String? hint, bool error = false}) =>
-      InputDecoration(hintText: hint,
-        enabledBorder: error ? OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
-        ) : null);
 
   Widget _notice(String message) {
     return Container(
