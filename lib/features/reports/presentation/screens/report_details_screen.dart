@@ -16,9 +16,7 @@ class ReportDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         appBar: const AppHeader(title: 'FixMyCity', titleDirection: TextDirection.ltr),
 
         body: ListView(
@@ -220,8 +218,7 @@ class ReportDetailsScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _photoCard(BuildContext context) {
