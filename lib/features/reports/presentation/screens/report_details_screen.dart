@@ -24,7 +24,7 @@ class ReportDetailsScreen extends StatelessWidget {
               padding: const EdgeInsets.all(8.0),
               child: const Text(
                 'تفاصيل البلاغ',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.navy,
                   fontSize: 22,
                   fontWeight: FontWeight.bold,

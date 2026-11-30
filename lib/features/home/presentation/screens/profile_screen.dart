@@ -57,8 +57,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SnackBar(content: Text('تم حفظ التغيير بنجاح')));
         }
       } catch (error) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())));
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(error.toString())));
+        }
       } finally {
         if (mounted) setState(() => busy = false);
       }

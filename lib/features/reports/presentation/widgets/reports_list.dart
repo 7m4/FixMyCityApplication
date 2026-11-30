@@ -50,22 +50,28 @@ class ReportsList extends StatelessWidget {
   );
 
   Widget _footer() {
-    if (isLoadingMore) return const Padding(
-      padding: EdgeInsets.all(20),
-      child: Center(child: CircularProgressIndicator()),
-    );
-    if (loadMoreError != null) return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Column(children: [
-        Text(loadMoreError!, textAlign: TextAlign.center),
-        TextButton(onPressed: onLoadMore, child: const Text('إعادة المحاولة')),
-      ]),
-    );
-    if (!hasMore) return const Padding(
-      padding: EdgeInsets.all(16),
-      child: Center(child: Text('تم عرض جميع البلاغات',
-        style: TextStyle(color: AppColors.text))),
-    );
+    if (isLoadingMore) {
+      return const Padding(
+        padding: EdgeInsets.all(20),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (loadMoreError != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(children: [
+          Text(loadMoreError!, textAlign: TextAlign.center),
+          TextButton(onPressed: onLoadMore, child: const Text('إعادة المحاولة')),
+        ]),
+      );
+    }
+    if (!hasMore) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(child: Text('تم عرض جميع البلاغات',
+          style: TextStyle(color: AppColors.text))),
+      );
+    }
     return const SizedBox(height: 24);
   }
 }

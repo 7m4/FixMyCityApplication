@@ -29,8 +29,10 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
         setState(() => _photo = image);
       }
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر فتح الصور. تحقق من الأذونات.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر فتح الصور. تحقق من الأذونات.')));
+      }
     }
   }
 

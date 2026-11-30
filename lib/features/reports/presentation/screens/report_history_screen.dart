@@ -62,8 +62,8 @@ Widget _historyRecord(Map<String, dynamic> report) {
                       color: Color(0x17FF0000),
                       borderRadius: BorderRadius.all(Radius.circular(7)),
                     ),
-                    child: Padding(padding: EdgeInsets.all(4)),
                     width: double.infinity,
+                    child: Padding(padding: EdgeInsets.all(4)),
                   )
                 : Text("data"),
           ],

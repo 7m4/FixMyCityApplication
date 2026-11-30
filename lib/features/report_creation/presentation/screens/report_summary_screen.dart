@@ -44,8 +44,10 @@ class _ReportSummaryScreenState extends State<ReportSummaryScreen> {
           return false;
         });
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())));
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }

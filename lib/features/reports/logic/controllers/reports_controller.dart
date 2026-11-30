@@ -59,7 +59,9 @@ class ReportsController extends ChangeNotifier {
 
   Future<void> loadMore() async {
     if (_disposed || isInitialLoading || isLoadingMore || !hasMore ||
-        initialError != null || loadMoreError != null) return;
+        initialError != null || loadMoreError != null) {
+      return;
+    }
     final generation = _generation;
     final pageNumber = _nextPage;
     isLoadingMore = true;

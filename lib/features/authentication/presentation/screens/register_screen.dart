@@ -62,8 +62,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       Navigator.pushAndRemoveUntil(context,
         MaterialPageRoute(builder: (_) => const PortalScreen()), (_) => false);
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())));
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
