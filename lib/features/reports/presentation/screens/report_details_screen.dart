@@ -237,7 +237,7 @@ class ReportDetailsScreen extends StatelessWidget {
           if (available) ...[
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.file(file!, width: double.infinity, height: 180,
+              child: Image.file(file, width: double.infinity, height: 180,
                 fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => const Text('تعذر تحميل الصورة'),
               ),
@@ -253,7 +253,7 @@ class ReportDetailsScreen extends StatelessWidget {
                     backgroundColor: Colors.black, foregroundColor: Colors.white),
                   body: SafeArea(child: Center(child: InteractiveViewer(
                     minScale: 1, maxScale: 5,
-                    child: Image.file(file!, fit: BoxFit.contain,
+                    child: Image.file(file, fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => const Text('تعذر تحميل الصورة',
                         style: TextStyle(color: Colors.white))),
                   ))),
