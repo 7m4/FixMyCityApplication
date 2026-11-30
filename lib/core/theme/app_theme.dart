@@ -16,6 +16,32 @@ class AppTheme {
         primary: AppColors.primary,
         surface: AppColors.surface,
       ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.surface,
+        elevation: 0,
+        titleTextStyle: TextStyle(fontFamily: 'Cairo', fontSize: 20,
+          fontWeight: FontWeight.bold, color: AppColors.surface),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary, foregroundColor: AppColors.surface,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          side: const BorderSide(color: AppColors.primary),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+        height: 68, backgroundColor: AppColors.surface,
+        indicatorColor: AppColors.primaryLight,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      ),
       // توحيد شكل حقول الإدخال في كامل التطبيق تلقائياً
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
