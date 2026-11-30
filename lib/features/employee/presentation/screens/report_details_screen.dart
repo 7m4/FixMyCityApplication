@@ -21,12 +21,6 @@ class ReportDetailsScreen extends StatelessWidget {
   final VoidCallback onTransferReport;
   final VoidCallback onReviewDuplicates;
 
-  void _showComingSoon(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListView(
