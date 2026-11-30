@@ -4,6 +4,10 @@ import 'package:latlong2/latlong.dart';
 import '../../../core/network/report_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import 'issue_type_screen.dart';
+import '../logic/controllers/creation_options_controller.dart';
+import '../widgets/department_option_tile.dart';
+import '../../../core/widgets/app_message_state.dart';
+import '../../../core/widgets/app_button.dart';
 
 class DepartmentSelectionScreen extends StatefulWidget {
   final LatLng location;
@@ -18,14 +22,13 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
   @override
   void initState() {
     super.initState();
-    _options = const ReportRepository().getCreationOptions(widget.location);
+    _options = const CreationOptionsController().load(widget.location);
   }
 
   void _reload() {
     setState(() {
       _selected = null;
-      _options = const ReportRepository()
-          .getCreationOptions(widget.location);
+      _options = const CreationOptionsController().load(widget.location);
     });
   }
 
@@ -55,18 +58,14 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
                 ),
               );
             }
-            if (snapshot.hasError) return Center(child: Column(
-              mainAxisSize: MainAxisSize.min, children: [
-                Text(snapshot.error.toString(), textAlign: TextAlign.center),
-                const SizedBox(height: 12),
-                ElevatedButton(onPressed: _reload, child: const Text('إعادة المحاولة')),
-              ]));
-            if (!snapshot.hasData) return Center(child: Column(
-              mainAxisSize: MainAxisSize.min, children: [
-                const Text('لم يتم استرجاع الجهات المتاحة.'),
-                const SizedBox(height: 12),
-                ElevatedButton(onPressed: _reload, child: const Text('إعادة المحاولة')),
-              ]));
+            if (snapshot.hasError || !snapshot.hasData) {
+              return AppMessageState(
+                icon: Icons.wifi_off_outlined,
+                title: 'تعذر تحميل الجهات المتاحة',
+                description: snapshot.error?.toString() ?? 'لم يتم استرجاع الجهات المتاحة.',
+                actionLabel: 'إعادة المحاولة', onAction: _reload,
+              );
+            }
             final options = snapshot.data!;
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('اختيار القسم المسؤول',
@@ -83,26 +82,18 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
                     itemBuilder: (context, index) {
                       final department = options.organizations[index];
                       final selected = department.id == _selected?.id;
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        color: AppColors.surface,
-                        child: ListTile(
-                          title: Text(department.name,
-                            style: const TextStyle(fontWeight: FontWeight.bold)),
-                          trailing: Icon(selected ? Icons.check_circle
-                            : Icons.circle_outlined,
-                            color: selected ? AppColors.primary : Colors.grey),
-                          onTap: () => setState(() => _selected = department),
-                        ));
+                      return DepartmentOptionTile(
+                        department: department, selected: selected,
+                        onTap: () => setState(() => _selected = department),
+                      );
                     },
                   )),
-              SizedBox(width: double.infinity, height: 52,
-                child: ElevatedButton(
+              AppButton(label: 'التالي', height: 52,
                   onPressed: _selected == null ? null : () =>
                     Navigator.push(context, MaterialPageRoute(
                       builder: (_) => IssueTypeScreen(location: widget.location,
                         organization: _selected!, options: options))),
-                  child: const Text('التالي'))),
+              ),
             ]);
           },
         ),

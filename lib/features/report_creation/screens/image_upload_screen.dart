@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../../core/widgets/app_bar.dart';
 import 'package:image_picker/image_picker.dart';
@@ -6,7 +5,8 @@ import 'package:latlong2/latlong.dart';
 import '../../../core/network/report_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_card.dart';
+import '../widgets/report_photo_card.dart';
+import '../logic/controllers/report_photo_controller.dart';
 import 'problem_description_screen.dart';
 
 class ImageUploadScreen extends StatefulWidget {
@@ -20,12 +20,11 @@ class ImageUploadScreen extends StatefulWidget {
 }
 
 class _ImageUploadScreenState extends State<ImageUploadScreen> {
-  final _picker = ImagePicker();
+  final _picker = ReportPhotoController();
   XFile? _photo;
   Future<void> _choosePhoto(ImageSource source) async {
     try {
-      final image = await _picker.pickImage(source: source, imageQuality: 70,
-        maxWidth: 1400);
+      final image = await _picker.pick(source);
       if (image != null && mounted) {
         setState(() => _photo = image);
       }
@@ -54,31 +53,9 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
           const Text('الصورة مطلوبة لإرسال البلاغ والتحقق منه.',
             style: TextStyle(color: AppColors.text)),
           const SizedBox(height: 20),
-          AppCard(padding: const EdgeInsets.all(14),
-            child: Column(children: [
-              if (_photo == null)
-                Container(height: 190, width: double.infinity,
-                  decoration: BoxDecoration(color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(12)),
-                  child: const Icon(Icons.add_a_photo_outlined, size: 72,
-                    color: AppColors.primary))
-              else
-                ClipRRect(borderRadius: BorderRadius.circular(12),
-                  child: Image.file(File(_photo!.path), height: 220,
-                    width: double.infinity, fit: BoxFit.cover)),
-              const SizedBox(height: 16),
-              Text(_photo == null ? 'لم يتم اختيار صورة' : 'تم اختيار الصورة'),
-              const SizedBox(height: 12),
-              AppButton(label: 'اختيار صورة', icon: Icons.photo_library_outlined,
-                onPressed: () => _choosePhoto(ImageSource.gallery)),
-              const SizedBox(height: 8),
-              AppButton(label: 'التقاط صورة', outlined: true,
-                icon: Icons.camera_alt_outlined,
-                onPressed: () => _choosePhoto(ImageSource.camera)),
-              if (_photo != null) TextButton(
-                onPressed: () => setState(() => _photo = null),
-                child: const Text('إزالة الصورة')),
-            ])),
+          ReportPhotoCard(photo: _photo, onChoosePhoto: _choosePhoto,
+            onRemove: () => setState(() => _photo = null)),
+        ])),
         ])),
         Padding(padding: const EdgeInsets.fromLTRB(24, 10, 24, 20),
           child: Row(children: [
