@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/network/auth_repository.dart';
+import '../../logic/login_controller.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import 'portal_screen.dart';
@@ -28,8 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate() || _loading) return;
     setState(() => _loading = true);
     try {
-      await AuthSession.instance.login(
-        _identityController.text.trim(), _passwordController.text);
+      await const LoginController().submit(_identityController.text, _passwordController.text);
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(context,
         MaterialPageRoute(builder: (_) => const PortalScreen()), (_) => false);

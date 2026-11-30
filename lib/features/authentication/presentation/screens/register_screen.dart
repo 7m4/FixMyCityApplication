@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/app_bar.dart';
-import '../../../../core/network/auth_repository.dart';
+import '../../logic/register_controller.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import 'portal_screen.dart';
@@ -49,7 +49,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
     setState(() => _loading = true);
     try {
-      await AuthSession.instance.register(
+      await const RegisterController().submit(
         firstName: _firstName.text.trim(),
         middleName: _middleName.text.trim(),
         lastName: _lastName.text.trim(),
