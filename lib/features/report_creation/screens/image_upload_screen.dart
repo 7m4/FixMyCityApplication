@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_bar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../core/network/report_repository.dart';
@@ -43,11 +44,8 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
-      appBar: AppBar(title: const Text('صورة المشكلة'),
-        backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+  Widget build(BuildContext context) => Scaffold(
+      appBar: const AppHeader(title: 'صورة المشكلة'),
       body: SafeArea(child: Column(children: [
         Expanded(child: ListView(padding: const EdgeInsets.all(20), children: [
           const Text('أرفق صورة توضّح المشكلة', style: TextStyle(
@@ -91,6 +89,5 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
               onPressed: _photo == null ? null : _next)),
           ])),
       ])),
-    ),
-  );
+    );
 }
