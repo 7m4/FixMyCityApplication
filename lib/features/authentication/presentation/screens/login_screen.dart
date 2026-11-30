@@ -42,9 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -87,10 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
               validator: (v) => v == null || v.isEmpty
                   ? 'أدخل كلمة المرور' : null),
             const SizedBox(height: 24),
-            if (_loading)
-              const Center(child: CircularProgressIndicator())
-            else
-              AppButton(label: 'تسجيل الدخول', onPressed: _login),
+            AppButton(label: 'تسجيل الدخول', onPressed: _login, isLoading: _loading),
             const SizedBox(height: 12),
             AppButton(label: 'إنشاء حساب جديد', outlined: true,
               onPressed: _loading ? null : () => Navigator.push(context,
@@ -98,6 +93,5 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
         )),
       )),
-    ),
   );
 }
