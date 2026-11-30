@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -275,41 +276,7 @@ class ReportDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _statusChip(String status) {
-    final isPending = status == 'بانتظار الموافقة';
-    final isInProgress = status == 'قيد العمل';
-    final isRejected = status == 'مرفوض';
-    final background = isPending
-        ? const Color(0xFFF8F0E2)
-        : isInProgress
-            ? AppColors.primaryLight
-            : isRejected
-                ? const Color(0xFFFCEDEC)
-                : const Color(0xFFEAF3EE);
-    final foreground = isPending
-        ? AppColors.warning
-        : isInProgress
-            ? AppColors.primary
-            : isRejected
-                ? AppColors.error
-                : AppColors.success;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(
-          color: foreground,
-          fontWeight: FontWeight.bold,
-          fontSize: 12,
-        ),
-      ),
-    );
-  }
+  Widget _statusChip(String status) => StatusChip(status: status);
 
   Widget _actionButton(
     BuildContext context,
