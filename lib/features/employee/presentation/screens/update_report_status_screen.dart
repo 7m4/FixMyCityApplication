@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -327,38 +328,5 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
     );
   }
 
-  Widget _statusChip(String status) {
-    final isRejected = status == 'مرفوض';
-    final isPending = status == 'بانتظار الموافقة';
-    final color = isRejected
-        ? AppColors.error
-        : isPending
-            ? AppColors.warning
-            : status == 'تم الحل'
-                ? AppColors.success
-                : AppColors.primary;
-    final background = isRejected
-        ? const Color(0xFFFCEDEC)
-        : isPending
-            ? const Color(0xFFF8F0E2)
-            : status == 'تم الحل'
-                ? const Color(0xFFEAF3EE)
-                : AppColors.primaryLight;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
+  Widget _statusChip(String status) => StatusChip(status: status);
 }
