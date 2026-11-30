@@ -18,7 +18,7 @@ class ReportPhotoCard extends StatelessWidget {
                 Container(height: 190, width: double.infinity,
                   decoration: BoxDecoration(color: AppColors.primaryLight,
                     borderRadius: BorderRadius.circular(12)),
-                  child: const Icon(Icons.add_aphoto_outlined, size: 72,
+                  child: const Icon(Icons.add_a_photo_outlined, size: 72,
                     color: AppColors.primary))
               else
                 ClipRRect(borderRadius: BorderRadius.circular(12),
@@ -35,5 +35,6 @@ class ReportPhotoCard extends StatelessWidget {
                 onPressed: () => onChoosePhoto(ImageSource.camera)),
               if (photo != null) TextButton(
                 onPressed: onRemove,
-                child: const Text('إزالة الصورة'));
+                child: const Text('إزالة الصورة')),
+            ]));
 }
