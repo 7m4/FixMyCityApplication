@@ -1,45 +1,54 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
+/// Shared button for all feature screens. Prefer this to custom button styles.
 class AppButton extends StatelessWidget {
-  const AppButton({required this.label, required this.onPressed, this.outlined = false, this.icon, super.key});
+  const AppButton({
+    required this.label,
+    required this.onPressed,
+    this.outlined = false,
+    this.icon,
+    this.loading = false,
+    this.height = 54,
+    super.key,
+  });
 
   final String label;
   final VoidCallback? onPressed;
   final bool outlined;
   final IconData? icon;
+  final bool loading;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
-    final child = Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-      ],
-    );
+    final content = loading
+        ? const SizedBox(
+            height: 22, width: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          )
+        : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            if (icon != null) ...[
+              Icon(icon, size: 18),
+              const SizedBox(width: 8),
+            ],
+            Flexible(child: Text(label, textAlign: TextAlign.center)),
+          ]);
+
     return SizedBox(
       width: double.infinity,
-      height: 54,
+      height: height,
       child: outlined
           ? OutlinedButton(
-              onPressed: onPressed,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: child,
+              onPressed: loading ? null : onPressed,
+              child: content,
             )
           : ElevatedButton(
-              onPressed: onPressed,
+              onPressed: loading ? null : onPressed,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                disabledBackgroundColor: AppColors.primaryLight,
               ),
-              child: child,
+              child: content,
             ),
     );
   }
