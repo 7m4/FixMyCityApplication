@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_bar.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../core/network/report_repository.dart';
 import '../../../core/theme/app_colors.dart';
@@ -29,11 +30,8 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
-      appBar: AppBar(title: const Text('إنشاء بلاغ جديد'),
-        backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+  Widget build(BuildContext context) => Scaffold(
+      appBar: const AppHeader(title: 'إنشاء بلاغ جديد'),
       body: Padding(padding: const EdgeInsets.all(20),
         child: FutureBuilder<CreationOptions>(
           future: _options,
@@ -109,6 +107,5 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
           },
         ),
       ),
-    ),
-  );
+    );
 }
