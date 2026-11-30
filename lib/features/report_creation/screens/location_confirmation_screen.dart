@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_bar.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -134,12 +135,7 @@ class _LocationConfirmationScreenState
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('تحديد موقع المشكلة'),
-          centerTitle: true,
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-        ),
+        appBar: const AppHeader(title: 'تحديد موقع المشكلة'),
 
         body: Padding(
           padding: const EdgeInsets.all(20),
