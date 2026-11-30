@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/widgets/app_button.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/app_bar.dart';
 import 'package:latlong2/latlong.dart';
@@ -87,12 +88,8 @@ class _ReportSummaryScreenState extends State<ReportSummaryScreen> {
               label: const Text('معاينة الصورة')),
           ])),
           const SizedBox(height: 16),
-          SizedBox(width: double.infinity, height: 52,
-            child: ElevatedButton(
-              onPressed: _sending ? null : _send,
-              child: _sending
-                ? const CircularProgressIndicator(color: Colors.white)
-                : const Text('إرسال البلاغ'))),
+          AppButton(label: 'إرسال البلاغ', height: 52, loading: _sending,
+            onPressed: _sending ? null : _send),
         ]),
       ),
     ),

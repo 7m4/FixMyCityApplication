@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
 class ManagerReportCard extends StatelessWidget {
@@ -50,55 +51,11 @@ class ManagerReportCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            _buildStatusChip(report.status),
+            StatusChip(status: report.status),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildStatusChip(String status) {
-    final Color background;
-    final Color foreground;
-
-    switch (status) {
-      case 'بانتظار الموافقة':
-        background = const Color(0xFFF8F0E2);
-        foreground = AppColors.warning;
-        break;
-      case 'قيد العمل':
-        background = AppColors.primaryLight;
-        foreground = AppColors.primary;
-        break;
-      case 'مرفوض':
-        background = const Color(0xFFFCEDEC);
-        foreground = AppColors.error;
-        break;
-      case 'تم الحل':
-        background = const Color(0xFFEAF3EE);
-        foreground = AppColors.success;
-        break;
-      default:
-        background = AppColors.primaryLight;
-        foreground = AppColors.primary;
-    }
-
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 115),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        status,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: foreground,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
 }

@@ -40,23 +40,7 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
           future: _options,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(color: AppColors.primary),
-                    SizedBox(height: 24),
-                    Text('جاري تحميل الجهات المسؤولة...',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold,
-                        color: AppColors.navy)),
-                    SizedBox(height: 12),
-                    Text('يتم تحديد الجهات والمشاكل المتاحة بناءً على الموقع المختار.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 16)),
-                  ],
-                ),
-              );
+              return const AppLoadingState(message: 'جاري تحميل الجهات المسؤولة...');
             }
             if (snapshot.hasError || !snapshot.hasData) {
               return AppMessageState(
@@ -76,7 +60,7 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
                 style: TextStyle(fontSize: 16)),
               const SizedBox(height: 24),
               Expanded(child: options.organizations.isEmpty
-                ? const Center(child: Text('لا توجد جهات متاحة لهذه المنطقة.'))
+                ? const AppMessageState(icon: Icons.location_off_outlined, title: 'لا توجد جهات متاحة', description: 'لا توجد جهات متاحة لهذه المنطقة.')
                 : ListView.builder(
                     itemCount: options.organizations.length,
                     itemBuilder: (context, index) {

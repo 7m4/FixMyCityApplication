@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_bar.dart';
 import '../../logic/controllers/location_controller.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -271,7 +272,7 @@ class _LocationConfirmationScreenState
               SizedBox(
                 width: double.infinity,
                 height: 52,
-                child: ElevatedButton(
+                child: AppButton(label: 'التالي',
                   onPressed:
                       isLocationConfirmed &&
                       selectedLocation != null &&
@@ -289,12 +290,6 @@ class _LocationConfirmationScreenState
                             }
                           : null,
 
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                  ),
-
-                  child: const Text('التالي'),
                 ),
               ),
             ],

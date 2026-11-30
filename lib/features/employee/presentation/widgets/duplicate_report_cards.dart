@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
 class PrimaryDuplicateReportCard extends StatelessWidget {
@@ -19,7 +20,7 @@ class PrimaryDuplicateReportCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _statusChip(primaryReport.status),
+              StatusChip(status: primaryReport.status),
               const Text(
                 'البلاغ الأساسي',
                 style: TextStyle(color: AppColors.hint, fontSize: 11),
@@ -92,7 +93,7 @@ class CandidateDuplicateReportCard extends StatelessWidget {
                   ),
                 ),
               ),
-              _statusChip(report.status),
+              StatusChip(status: report.status),
             ],
           ),
           const SizedBox(height: 12),
@@ -157,39 +158,3 @@ class CandidateDuplicateReportCard extends StatelessWidget {
     );
   }
 
-  Widget _statusChip(String status) {
-    final Color foreground;
-    final Color background;
-    switch (status) {
-      case 'تم الحل':
-        foreground = AppColors.success;
-        background = const Color(0xFFEAF3EE);
-        break;
-      case 'بانتظار الموافقة':
-        foreground = AppColors.warning;
-        background = const Color(0xFFF8F0E2);
-        break;
-      case 'مرفوض':
-        foreground = AppColors.error;
-        background = const Color(0xFFFCEDEC);
-        break;
-      default:
-        foreground = AppColors.primary;
-        background = AppColors.primaryLight;
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(
-          color: foreground,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
