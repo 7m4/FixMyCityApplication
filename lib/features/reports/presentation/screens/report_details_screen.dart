@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:fix_my_city_application/core/widgets/status_box.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_bar.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -18,20 +19,7 @@ class ReportDetailsScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            'FixMyCity',
-            textDirection: TextDirection.ltr,
-            style: TextStyle(
-              fontFamily:
-                  'Cairo', // Make sure Cairo is registered in pubspec.yaml
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 22,
-            ),
-          ),
-          backgroundColor: AppColors.primary,
-        ),
+        appBar: const AppHeader(title: 'FixMyCity', titleDirection: TextDirection.ltr),
 
         body: ListView(
           padding: const EdgeInsets.all(20),
