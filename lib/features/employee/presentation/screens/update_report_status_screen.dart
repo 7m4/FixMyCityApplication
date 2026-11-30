@@ -271,33 +271,12 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
     );
   }
 
-  InputDecoration _inputDecoration({
-    String? hint,
-    bool error = false,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(color: AppColors.hint, fontSize: 13),
-      filled: true,
-      fillColor: AppColors.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: error ? AppColors.error : AppColors.border,
-          width: error ? 1.4 : 1,
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-      ),
-    );
-  }
+  InputDecoration _inputDecoration({String? hint, bool error = false}) =>
+      InputDecoration(hintText: hint,
+        enabledBorder: error ? OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
+        ) : null);
 
   Widget _notice(
     String message, {
