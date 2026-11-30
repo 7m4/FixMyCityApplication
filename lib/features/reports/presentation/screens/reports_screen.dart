@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/network/report_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../widgets/report_card.dart';
+import '../widgets/reports_states.dart';
 import '../../../../core/widgets/app_bar.dart';
 
 class ReportsScreen extends StatefulWidget {
@@ -177,50 +178,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
   );
 
-  Widget _messageState(IconData icon, String title, String description) {
-    return Center(child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, color: AppColors.primary, size: 58),
-        const SizedBox(height: 16),
-        Text(title, textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold,
-            color: AppColors.navy)),
-        const SizedBox(height: 8),
-        Text(description, textAlign: TextAlign.center),
-        const SizedBox(height: 16),
-        ElevatedButton.icon(
-          onPressed: _refresh,
-          icon: const Icon(Icons.refresh),
-          label: const Text('إعادة المحاولة / تحديث'),
-        ),
-      ]),
-    ));
-  }
+  Widget _messageState(IconData icon, String title, String description) =>
+      ReportsMessage(icon: icon, title: title, description: description,
+        onRefresh: _refresh);
 
-  Widget _footer() {
-    if (_loadingMore) {
-      return const Padding(
-        padding: EdgeInsets.all(20),
-        child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
-      );
-    }
-    if (_loadMoreError != null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Column(children: [
-          Text(_loadMoreError!, textAlign: TextAlign.center),
-          TextButton(onPressed: _loadMore, child: const Text('إعادة المحاولة')),
-        ]),
-      );
-    }
-    if (!_hasMore) {
-      return const Padding(
-        padding: EdgeInsets.all(16),
-        child: Center(child: Text('تم عرض جميع البلاغات',
-          style: TextStyle(color: AppColors.text))),
-      );
-    }
-    return const SizedBox(height: 24);
-  }
+  Widget _footer() => ReportsFooter(loading: _loadingMore,
+    hasMore: _hasMore, error: _loadMoreError, onRetry: _loadMore);
 }
