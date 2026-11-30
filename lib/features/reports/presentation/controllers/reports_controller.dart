@@ -52,6 +52,11 @@ class ReportsController extends ChangeNotifier {
     }
   }
 
+  Future<void> retryLoadMore() async {
+    loadMoreError = null;
+    await loadMore();
+  }
+
   Future<void> loadMore() async {
     if (_disposed || isInitialLoading || isLoadingMore || !hasMore ||
         initialError != null || loadMoreError != null) return;
