@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/status_chip.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
 
@@ -100,7 +103,7 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
               _fieldLabel('الحالة الجديدة'),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: _selectedStatus,
+                initialValue: _selectedStatus,
                 isExpanded: true,
                 decoration: _inputDecoration(),
                 items: _statuses
@@ -217,45 +220,17 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      color: AppColors.primary,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'FixMyCity',
-            textDirection: TextDirection.ltr,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            'بوابة مدير القسم',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildHeader() => const PortalHeader(subtitle: 'بوابة مدير القسم');
 
   Widget _reportCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+    return AppCard(
+      radius: 16,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             widget.report.title,
-            textAlign: TextAlign.right,
+            textAlign: TextAlign.start,
             style: const TextStyle(
               color: AppColors.navy,
               fontSize: 16,
@@ -270,7 +245,7 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
           ),
           const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               const Text(
                 'الحالة الحالية: ',
@@ -296,33 +271,12 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
     );
   }
 
-  InputDecoration _inputDecoration({
-    String? hint,
-    bool error = false,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(color: AppColors.hint, fontSize: 13),
-      filled: true,
-      fillColor: AppColors.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: error ? AppColors.error : AppColors.border,
-          width: error ? 1.4 : 1,
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-      ),
-    );
-  }
+  InputDecoration _inputDecoration({String? hint, bool error = false}) =>
+      InputDecoration(hintText: hint,
+        enabledBorder: error ? OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
+        ) : null);
 
   Widget _notice(
     String message, {
@@ -353,38 +307,5 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
     );
   }
 
-  Widget _statusChip(String status) {
-    final isRejected = status == 'مرفوض';
-    final isPending = status == 'بانتظار الموافقة';
-    final color = isRejected
-        ? AppColors.error
-        : isPending
-            ? AppColors.warning
-            : status == 'تم الحل'
-                ? AppColors.success
-                : AppColors.primary;
-    final background = isRejected
-        ? const Color(0xFFFCEDEC)
-        : isPending
-            ? const Color(0xFFF8F0E2)
-            : status == 'تم الحل'
-                ? const Color(0xFFEAF3EE)
-                : AppColors.primaryLight;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
+  Widget _statusChip(String status) => StatusChip(status: status);
 }

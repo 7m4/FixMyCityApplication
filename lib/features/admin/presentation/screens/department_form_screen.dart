@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/admin_models.dart';
 
@@ -37,10 +38,8 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
-      appBar: AppBar(title: Text(widget.existing == null ? 'إضافة قسم جديد' : 'تعديل القسم')),
+  Widget build(BuildContext context) => Scaffold(
+      appBar: AppHeader(title: widget.existing == null ? 'إضافة قسم جديد' : 'تعديل القسم'),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(18), children: [
         Text(widget.existing == null ? 'أضف قسماً وحدد نطاق عمله ومسؤوله' : 'حدّث بيانات القسم ومسؤوله وأنواع البلاغات', style: const TextStyle(color: AppColors.text)),
         const SizedBox(height: 18),
@@ -48,9 +47,9 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
         const SizedBox(height: 14),
         TextFormField(controller: _description, maxLines: 3, decoration: const InputDecoration(labelText: 'وصف القسم'), validator: _required),
         const SizedBox(height: 14),
-        DropdownButtonFormField<String>(value: _institution, decoration: const InputDecoration(labelText: 'موقع المؤسسة'), items: ['بلدية الزرقاء', 'مؤسسة خدمات المياه'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(), onChanged: (v) => setState(() => _institution = v ?? _institution)),
+        DropdownButtonFormField<String>(initialValue: _institution, decoration: const InputDecoration(labelText: 'موقع المؤسسة'), items: ['بلدية الزرقاء', 'مؤسسة خدمات المياه'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(), onChanged: (v) => setState(() => _institution = v ?? _institution)),
         const SizedBox(height: 14),
-        DropdownButtonFormField<String>(value: _manager, decoration: const InputDecoration(labelText: 'حساب المواطن المسؤول عن القسم'), items: ['سارة الخطيب', 'أحمد العلي', 'ريم حسن', 'عمر محمود', 'ليلى خالد'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(), onChanged: (v) => setState(() => _manager = v ?? _manager)),
+        DropdownButtonFormField<String>(initialValue: _manager, decoration: const InputDecoration(labelText: 'حساب المواطن المسؤول عن القسم'), items: ['سارة الخطيب', 'أحمد العلي', 'ريم حسن', 'عمر محمود', 'ليلى خالد'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(), onChanged: (v) => setState(() => _manager = v ?? _manager)),
         const SizedBox(height: 18),
         const Text('أنواع البلاغات التابعة للقسم', style: TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
@@ -58,8 +57,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
         const SizedBox(height: 24),
         SizedBox(width: double.infinity, child: FilledButton(onPressed: _save, child: Text(widget.existing == null ? 'إضافة القسم' : 'حفظ التعديلات'))),
       ])),
-    ),
-  );
+    );
 
   String? _required(String? value) => value == null || value.trim().isEmpty ? 'هذا الحقل مطلوب' : null;
 

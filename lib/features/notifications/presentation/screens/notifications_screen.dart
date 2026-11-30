@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('الإشعارات')),
+    appBar: const AppHeader(title: 'الإشعارات'),
     body: const Center(child: Padding(
       padding: EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [

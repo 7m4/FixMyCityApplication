@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/status_chip.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
 
@@ -17,12 +20,6 @@ class ReportDetailsScreen extends StatelessWidget {
   final VoidCallback onEditStatus;
   final VoidCallback onTransferReport;
   final VoidCallback onReviewDuplicates;
-
-  void _showComingSoon(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -230,39 +227,11 @@ class ReportDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      color: AppColors.primary,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'FixMyCity',
-            textDirection: TextDirection.ltr,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            'بوابة مدير القسم',
-            style: TextStyle(color: Colors.white),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildHeader() => const PortalHeader(subtitle: 'بوابة مدير القسم');
 
   Widget _sectionCard({required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-      ),
+    return AppCard(
+      radius: 18,
       child: child,
     );
   }
@@ -285,7 +254,7 @@ class ReportDetailsScreen extends StatelessWidget {
         Expanded(
           child: Text(
             value,
-            textAlign: TextAlign.left,
+            textAlign: TextAlign.end,
             style: const TextStyle(
               color: AppColors.navy,
               fontWeight: FontWeight.w600,
@@ -301,41 +270,7 @@ class ReportDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _statusChip(String status) {
-    final isPending = status == 'بانتظار الموافقة';
-    final isInProgress = status == 'قيد العمل';
-    final isRejected = status == 'مرفوض';
-    final background = isPending
-        ? const Color(0xFFF8F0E2)
-        : isInProgress
-            ? AppColors.primaryLight
-            : isRejected
-                ? const Color(0xFFFCEDEC)
-                : const Color(0xFFEAF3EE);
-    final foreground = isPending
-        ? AppColors.warning
-        : isInProgress
-            ? AppColors.primary
-            : isRejected
-                ? AppColors.error
-                : AppColors.success;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(
-          color: foreground,
-          fontWeight: FontWeight.bold,
-          fontSize: 12,
-        ),
-      ),
-    );
-  }
+  Widget _statusChip(String status) => StatusChip(status: status);
 
   Widget _actionButton(
     BuildContext context,

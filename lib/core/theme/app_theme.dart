@@ -22,7 +22,7 @@ class AppTheme {
       fontFamily: 'Cairo',
       scaffoldBackgroundColor: AppColors.background,
       colorScheme: scheme,
-      appBarTheme: const AppBarTheme(
+      appBarTheme: const AppBarThemeData(
         centerTitle: true,
         elevation: 0,
         backgroundColor: AppColors.primary,
@@ -46,7 +46,8 @@ class AppTheme {
         ),
         bodyMedium: TextStyle(fontSize: 14, color: AppColors.text),
       ),
-      inputDecorationTheme: const InputDecorationTheme(
+      inputDecorationTheme: const InputDecorationThemeData(
+        hintStyle: TextStyle(color: AppColors.hint, fontSize: 13),
         filled: true,
         fillColor: AppColors.surface,
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -100,6 +101,8 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: const NavigationBarThemeData(
+        height: 68,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.primaryLight,
       ),

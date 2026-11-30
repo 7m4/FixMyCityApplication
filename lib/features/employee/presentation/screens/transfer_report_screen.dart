@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
 
@@ -94,7 +96,7 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
               _fieldLabel('القسم المستلم *'),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: _selectedDepartment,
+                initialValue: _selectedDepartment,
                 isExpanded: true,
                 decoration: _inputDecoration(),
                 items: _departments
@@ -199,45 +201,17 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      color: AppColors.primary,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'FixMyCity',
-            textDirection: TextDirection.ltr,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            'بوابة مدير القسم',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildHeader() => const PortalHeader(subtitle: 'بوابة مدير القسم');
 
   Widget _reportCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+    return AppCard(
+      radius: 16,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             widget.report.title,
-            textAlign: TextAlign.right,
+            textAlign: TextAlign.start,
             style: const TextStyle(
               color: AppColors.navy,
               fontSize: 16,
@@ -257,7 +231,7 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
               Expanded(
                 child: Text(
                   widget.report.department,
-                  textAlign: TextAlign.left,
+                  textAlign: TextAlign.end,
                   style: const TextStyle(
                     color: AppColors.navy,
                     fontWeight: FontWeight.w600,
@@ -288,33 +262,12 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
     );
   }
 
-  InputDecoration _inputDecoration({
-    String? hint,
-    bool error = false,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(color: AppColors.hint, fontSize: 13),
-      filled: true,
-      fillColor: AppColors.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: error ? AppColors.error : AppColors.border,
-          width: error ? 1.4 : 1,
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-      ),
-    );
-  }
+  InputDecoration _inputDecoration({String? hint, bool error = false}) =>
+      InputDecoration(hintText: hint,
+        enabledBorder: error ? OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
+        ) : null);
 
   Widget _notice(String message) {
     return Container(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/widgets/app_message_state.dart';
 import '../controllers/reports_controller.dart';
 import '../widgets/reports_list.dart';
@@ -53,7 +54,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('بلاغاتي'), actions: [
+    appBar: AppHeader(title: 'بلاغاتي', showBackButton: false, actions: [
       IconButton(
         tooltip: 'تحديث البلاغات',
         onPressed: _controller.isInitialLoading ? null : _controller.refresh,

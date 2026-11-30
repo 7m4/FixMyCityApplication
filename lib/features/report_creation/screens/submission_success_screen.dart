@@ -8,9 +8,7 @@ class SubmissionSuccessScreen extends StatelessWidget {
   const SubmissionSuccessScreen({super.key, required this.reportNumber});
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(child: ListView(
         padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
@@ -61,6 +59,5 @@ class SubmissionSuccessScreen extends StatelessWidget {
             child: const Text('العودة')),
         ],
       )),
-    ),
-  );
+    );
 }

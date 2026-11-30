@@ -1,11 +1,14 @@
-
-name: Flutter CI
+name: Flutter CI - Refactor
 
 on:
   push:
     branches:
-      - main
+      - refactor/flutter-architecture
   workflow_dispatch:
+
+concurrency:
+  group: flutter-refactor-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -34,6 +37,12 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Analyze Dart code
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Run Flutter tests
+        run: flutter test
+
       - name: Build APK
         run: |
           for attempt in 1 2 3; do
@@ -51,7 +60,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: FixMyCity-APK
+          name: FixMyCity-Refactor-APK
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 30
           if-no-files-found: error

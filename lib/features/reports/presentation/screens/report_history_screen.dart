@@ -1,7 +1,7 @@
 import 'package:fix_my_city_application/core/widgets/status_box.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_bar.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 
 class ReportHistoryScreen extends StatelessWidget {
@@ -10,23 +10,8 @@ class ReportHistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            'سجل حالات البلاغ',
-            textDirection: TextDirection.ltr,
-            style: TextStyle(
-              fontFamily:
-                  'Cairo', // Make sure Cairo is registered in pubspec.yaml
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 22,
-            ),
-          ),
-          backgroundColor: AppColors.primary,
-        ),
+    return Scaffold(
+        appBar: const AppHeader(title: 'سجل حالات البلاغ'),
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -46,7 +31,6 @@ class ReportHistoryScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
@@ -59,7 +43,7 @@ Widget _historyRecord(Map<String, dynamic> report) {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(report['date']),
-            StatusBox(textStatus: report['status'?.toString() ?? '-']),
+            StatusBox(textStatus: report['status']?.toString() ?? '-'),
           ],
         ),
         SizedBox(height: 20),

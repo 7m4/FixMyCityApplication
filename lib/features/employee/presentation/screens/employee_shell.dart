@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/widgets/account_actions.dart';
+import '../widgets/employee_account_panel.dart';
 import '../../data/employee_reports_data.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'manager_dashboard_screen.dart';
@@ -59,20 +59,18 @@ class _EmployeeShellState extends State<EmployeeShell> {
           });
         },
       ),
-      const _EmployeeTabPlaceholder(
+      const EmployeeAccountPanel(
         title: 'حسابي',
         message: 'معلومات الحساب والجلسة.',
         icon: Icons.person_outline,
       ),
     ];
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: ColoredBox(
+    return ColoredBox(
         color: AppColors.background,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 393),
+            constraints: const BoxConstraints(maxWidth: 720),
             child: SizedBox(
               width: double.infinity,
               child: Scaffold(
@@ -191,11 +189,6 @@ class _EmployeeShellState extends State<EmployeeShell> {
                         ),
                 ),
                 bottomNavigationBar: NavigationBar(
-                  height: 68,
-                  labelBehavior:
-                      NavigationDestinationLabelBehavior.alwaysShow,
-                  backgroundColor: AppColors.surface,
-                  indicatorColor: AppColors.primaryLight,
                   selectedIndex: _tab,
                   onDestinationSelected: (index) {
                     setState(() {
@@ -233,51 +226,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
             ),
           ),
         ),
-      ),
     );
   }
 }
 
-class _EmployeeTabPlaceholder extends StatelessWidget {
-  const _EmployeeTabPlaceholder({
-    required this.title,
-    required this.message,
-    required this.icon,
-  });
-
-  final String title;
-  final String message;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: AppColors.primary),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: const TextStyle(
-                color: AppColors.navy,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.text),
-            ),
-            const SizedBox(height: 16),
-            const AccountActions(),
-          ],
-        ),
-      ),
-    );
-  }
-}

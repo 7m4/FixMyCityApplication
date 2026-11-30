@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_bar.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../core/network/report_repository.dart';
 import '../../../core/theme/app_colors.dart';
@@ -20,10 +21,8 @@ class _IssueTypeScreenState extends State<IssueTypeScreen> {
   Widget build(BuildContext context) {
     final issues = widget.options.issues
       .where((issue) => issue.organizationId == widget.organization.id).toList();
-    return Directionality(textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('نوع المشكلة'),
-          backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+    return Scaffold(
+        appBar: const AppHeader(title: 'نوع المشكلة'),
         body: Padding(padding: const EdgeInsets.all(20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('اختيار نوع المشكلة', style: TextStyle(
@@ -54,7 +53,6 @@ class _IssueTypeScreenState extends State<IssueTypeScreen> {
                 child: const Text('التالي'))),
           ]),
         ),
-      ),
     );
   }
 }

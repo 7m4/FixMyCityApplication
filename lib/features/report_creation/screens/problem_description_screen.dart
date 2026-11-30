@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_bar.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../core/network/report_repository.dart';
 import '../../../core/theme/app_colors.dart';
@@ -23,11 +24,8 @@ class _ProblemDescriptionScreenState extends State<ProblemDescriptionScreen> {
     super.dispose();
   }
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
-      appBar: AppBar(title: const Text('وصف المشكلة'),
-        backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+  Widget build(BuildContext context) => Scaffold(
+      appBar: const AppHeader(title: 'وصف المشكلة'),
       body: Padding(padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('إضافة وصف للمشكلة', style: TextStyle(fontSize: 24,
@@ -50,6 +48,5 @@ class _ProblemDescriptionScreenState extends State<ProblemDescriptionScreen> {
               child: const Text('التالي'))),
         ]),
       ),
-    ),
-  );
+    );
 }

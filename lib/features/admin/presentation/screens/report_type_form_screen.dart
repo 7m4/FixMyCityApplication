@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/admin_models.dart';
 
@@ -22,10 +23,8 @@ class _ReportTypeFormScreenState extends State<ReportTypeFormScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
-      appBar: AppBar(title: const Text('إضافة نوع بلاغ')),
+  Widget build(BuildContext context) => Scaffold(
+      appBar: const AppHeader(title: 'إضافة نوع بلاغ'),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(18), children: [
         const Text('أدخل بيانات نوع البلاغ الجديد', style: TextStyle(color: AppColors.text)),
         const SizedBox(height: 18),
@@ -44,8 +43,7 @@ class _ReportTypeFormScreenState extends State<ReportTypeFormScreen> {
         const SizedBox(height: 18),
         SizedBox(width: double.infinity, child: FilledButton(onPressed: _save, child: const Text('إضافة نوع البلاغ'))),
       ])),
-    ),
-  );
+    );
 
   String? _required(String? value) => value == null || value.trim().isEmpty ? 'هذا الحقل مطلوب' : null;
 

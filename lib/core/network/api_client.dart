@@ -51,7 +51,7 @@ class ApiClient {
       final responseText = await response.transform(utf8.decoder).join();
       final decoded = _decode(responseText);
       if (response.statusCode == 401 && authenticated && retry && await _refresh()) {
-        return _request(method, path, query: query, body: body,
+        return await _request(method, path, query: query, body: body,
             authenticated: authenticated, retry: false);
       }
       return _unwrap(decoded, response.statusCode);

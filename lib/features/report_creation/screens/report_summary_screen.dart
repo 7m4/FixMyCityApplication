@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_bar.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../core/network/report_repository.dart';
 import '../../../core/theme/app_colors.dart';
@@ -62,8 +63,7 @@ class _ReportSummaryScreenState extends State<ReportSummaryScreen> {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: const Text('مراجعة البلاغ'),
-        backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+      appBar: const AppHeader(title: 'مراجعة البلاغ'),
       body: Padding(padding: const EdgeInsets.all(20),
         child: Column(children: [
           Expanded(child: ListView(children: [
