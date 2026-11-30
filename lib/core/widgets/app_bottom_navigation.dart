@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 
 enum AppTab { home, reports, notifications, profile }
 
@@ -12,8 +11,6 @@ class AppBottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NavigationBar(
-      backgroundColor: Colors.white,
-      indicatorColor: AppColors.primaryLight,
       selectedIndex: AppTab.values.indexOf(selectedTab),
       onDestinationSelected: (index) => onSelected(AppTab.values[index]),
       destinations: const [
