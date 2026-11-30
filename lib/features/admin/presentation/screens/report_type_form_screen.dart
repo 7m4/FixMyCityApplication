@@ -23,9 +23,7 @@ class _ReportTypeFormScreenState extends State<ReportTypeFormScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       appBar: const AppHeader(title: 'إضافة نوع بلاغ'),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(18), children: [
         const Text('أدخل بيانات نوع البلاغ الجديد', style: TextStyle(color: AppColors.text)),
@@ -45,8 +43,7 @@ class _ReportTypeFormScreenState extends State<ReportTypeFormScreen> {
         const SizedBox(height: 18),
         SizedBox(width: double.infinity, child: FilledButton(onPressed: _save, child: const Text('إضافة نوع البلاغ'))),
       ])),
-    ),
-  );
+    );
 
   String? _required(String? value) => value == null || value.trim().isEmpty ? 'هذا الحقل مطلوب' : null;
 
