@@ -1,4 +1,4 @@
-import '../../../../core/network/auth_repository.dart';
+import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
 
 class ProfileController {
   final session = AuthSession.instance;

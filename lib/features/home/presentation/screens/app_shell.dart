@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_bottom_navigation.dart';
-import '../../../report_creation/screens/location_confirmation_screen.dart';
+import '../../../report_creation/presentation/screens/location_confirmation_screen.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../reports/presentation/screens/reports_screen.dart';
 import 'home_screen.dart';
