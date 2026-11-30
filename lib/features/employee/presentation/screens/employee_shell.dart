@@ -191,11 +191,6 @@ class _EmployeeShellState extends State<EmployeeShell> {
                         ),
                 ),
                 bottomNavigationBar: NavigationBar(
-                  height: 68,
-                  labelBehavior:
-                      NavigationDestinationLabelBehavior.alwaysShow,
-                  backgroundColor: AppColors.surface,
-                  indicatorColor: AppColors.primaryLight,
                   selectedIndex: _tab,
                   onDestinationSelected: (index) {
                     setState(() {
