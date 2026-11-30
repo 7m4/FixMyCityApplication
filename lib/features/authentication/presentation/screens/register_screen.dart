@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/network/auth_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -84,7 +85,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final titles = ['البيانات الشخصية', 'معلومات التواصل', 'كلمة المرور'];
     return Directionality(textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: const Text('إنشاء حساب جديد')),
+        appBar: const AppHeader(title: 'إنشاء حساب جديد'),
         body: SafeArea(child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Form(key: _formKey, child: Column(
