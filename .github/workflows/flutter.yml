@@ -3,7 +3,10 @@ name: Flutter CI - Refactor
 on:
   push:
     branches:
-      - refactor/flutter-architecture
+      - main
+      - 'refactor/**'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
