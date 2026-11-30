@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/presentation/screens/welcome_screen.dart';
 
@@ -16,10 +17,9 @@ class FixMyCityApp extends StatelessWidget {
       title: 'FixMyCity',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: child ?? const SizedBox.shrink(),
-      ),
+      locale: const Locale('ar', 'JO'),
+      supportedLocales: const [Locale('ar', 'JO')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: const WelcomeScreen(),
     );
   }
