@@ -1,15 +1,16 @@
+
 name: Flutter CI
 
 on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -27,13 +28,25 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Build APK
         run: |
-          flutter build apk --debug \
-            --dart-define=API_BASE_URL=http://192.168.1.5:5150
+          for attempt in 1 2 3; do
+            if flutter build apk --debug --dart-define=API_BASE_URL=http://192.168.1.5:5150; then
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build failed. Retrying in 120 seconds..."
+              sleep 120
+            fi
+          done
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
