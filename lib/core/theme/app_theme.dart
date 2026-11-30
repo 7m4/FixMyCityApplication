@@ -16,7 +16,7 @@ class AppTheme {
         primary: AppColors.primary,
         surface: AppColors.surface,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: const AppBarThemeData(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.surface,
         elevation: 0,
@@ -43,7 +43,7 @@ class AppTheme {
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
       // توحيد شكل حقول الإدخال في كامل التطبيق تلقائياً
-      inputDecorationTheme: InputDecorationTheme(
+      inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(
