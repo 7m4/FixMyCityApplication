@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_button.dart';
+import '../widgets/onboarding_layout.dart';
 import '../../../authentication/presentation/screens/login_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -29,17 +29,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
   @override
   Widget build(BuildContext context) {
-    return Directionality(textDirection: TextDirection.rtl, child: Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(child: Padding(padding: const EdgeInsets.all(24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('الخطوة ${_currentPage + 1} من ${_pages.length}', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
-          TextButton(onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen())), child: const Text('تخطّي')),
-        ]),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(value: (_currentPage + 1) / _pages.length, color: AppColors.primary, backgroundColor: AppColors.border),
-        const SizedBox(height: 24),
-        Expanded(child: PageView.builder(
+    return OnboardingLayout(
+      header: Text('الخطوة ${_currentPage + 1} من ${_pages.length}'),
+      onSkip: () => Navigator.pushReplacement(context,
+        MaterialPageRoute(builder: (_) => const LoginScreen())),
+      progress: (_currentPage + 1) / _pages.length,
+      buttonLabel: _currentPage == _pages.length - 1 ? 'ابدأ الآن' : 'التالي',
+      onContinue: _continue,
+      content: PageView.builder(
           controller: _pageController, itemCount: _pages.length,
           onPageChanged: (index) => setState(() => _currentPage = index),
           itemBuilder: (context, index) {
@@ -56,10 +53,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ]),
             );
           },
-        )),
-        const SizedBox(height: 24),
-        AppButton(label: _currentPage == _pages.length - 1 ? 'ابدأ الآن' : 'التالي', onPressed: _continue),
-      ]))),
-    ));
+      ),
+    );
   }
 }
