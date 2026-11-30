@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 
 class EmployeeAccountPanel extends StatelessWidget {
   const EmployeeAccountPanel({
+    super.key,
     required this.title,
     required this.message,
     required this.icon,

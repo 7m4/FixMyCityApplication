@@ -103,7 +103,7 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
               _fieldLabel('الحالة الجديدة'),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: _selectedStatus,
+                initialValue: _selectedStatus,
                 isExpanded: true,
                 decoration: _inputDecoration(),
                 items: _statuses

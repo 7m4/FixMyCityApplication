@@ -5,7 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../authentication/presentation/screens/login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen();
+  const ProfileScreen({super.key});
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }

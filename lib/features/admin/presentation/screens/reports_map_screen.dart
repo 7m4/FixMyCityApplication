@@ -27,13 +27,13 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
       const AdminPageHeader('خريطة البلاغات العامة', 'استعرض البلاغات حسب القسم والموقع'),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Row(children: [
         Expanded(child: DropdownButtonFormField<String>(
-          value: _department, isExpanded: true, decoration: const InputDecoration(filled: true, fillColor: Colors.white),
+          initialValue: _department, isExpanded: true, decoration: const InputDecoration(filled: true, fillColor: Colors.white),
           items: ['كل الأقسام', ...widget.departments.map((d) => d.name)].map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
           onChanged: (v) => setState(() => _department = v ?? 'كل الأقسام'),
         )),
         const SizedBox(width: 8),
         Expanded(child: DropdownButtonFormField<String>(
-          value: _status, isExpanded: true, decoration: const InputDecoration(filled: true, fillColor: Colors.white),
+          initialValue: _status, isExpanded: true, decoration: const InputDecoration(filled: true, fillColor: Colors.white),
           items: ['جميع الحالات', 'بانتظار الموافقة', 'قيد التنفيذ', 'تم الحل'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
           onChanged: (v) => setState(() => _status = v ?? 'جميع الحالات'),
         )),

@@ -96,7 +96,7 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
               _fieldLabel('القسم المستلم *'),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: _selectedDepartment,
+                initialValue: _selectedDepartment,
                 isExpanded: true,
                 decoration: _inputDecoration(),
                 items: _departments
