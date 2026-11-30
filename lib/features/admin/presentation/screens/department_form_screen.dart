@@ -38,9 +38,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       appBar: AppHeader(title: widget.existing == null ? 'إضافة قسم جديد' : 'تعديل القسم'),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(18), children: [
         Text(widget.existing == null ? 'أضف قسماً وحدد نطاق عمله ومسؤوله' : 'حدّث بيانات القسم ومسؤوله وأنواع البلاغات', style: const TextStyle(color: AppColors.text)),
@@ -59,8 +57,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
         const SizedBox(height: 24),
         SizedBox(width: double.infinity, child: FilledButton(onPressed: _save, child: Text(widget.existing == null ? 'إضافة القسم' : 'حفظ التعديلات'))),
       ])),
-    ),
-  );
+    );
 
   String? _required(String? value) => value == null || value.trim().isEmpty ? 'هذا الحقل مطلوب' : null;
 
