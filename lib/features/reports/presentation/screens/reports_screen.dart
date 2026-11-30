@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/widgets/app_message_state.dart';
-import '../controllers/reports_controller.dart';
+import '../../logic/controllers/reports_controller.dart';
 import '../widgets/reports_list.dart';
 
 class ReportsScreen extends StatefulWidget {

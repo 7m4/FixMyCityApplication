@@ -4,7 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import 'portal_screen.dart';
 import '../widgets/register_fields.dart';
-import '../controllers/register_controller.dart';
+import '../../logic/controllers/register_controller.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
