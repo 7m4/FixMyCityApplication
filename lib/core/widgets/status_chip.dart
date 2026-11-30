@@ -1,12 +1,24 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+
 class StatusChip extends StatelessWidget {
-  final String status; const StatusChip({super.key, required this.status});
+  const StatusChip({super.key, required this.status});
+  final String status;
+
   @override
   Widget build(BuildContext context) {
-    final color = switch (status) {'تم الحل' => AppColors.success, 'مرفوض' => AppColors.error, 'قيد التنفيذ' => AppColors.primary, _ => AppColors.warning};
-    return Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.09), borderRadius: BorderRadius.circular(8)),
-      child: Text(status, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold)));
+    final (color, background) = switch (status.trim()) {
+      'تم الحل' => (AppColors.success, const Color(0xFFEAF3EE)),
+      'مرفوض' => (AppColors.error, const Color(0xFFFCEDEC)),
+      'قيد التنفيذ' || 'قيد العمل' => (AppColors.primary, AppColors.primaryLight),
+      _ => (AppColors.warning, const Color(0xFFF8F0E2)),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: background,
+        borderRadius: BorderRadius.circular(9)),
+      child: Text(status, style: TextStyle(color: color, fontSize: 12,
+        fontWeight: FontWeight.bold)),
+    );
   }
 }
