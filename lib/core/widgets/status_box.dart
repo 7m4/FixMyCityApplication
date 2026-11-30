@@ -25,4 +25,11 @@ Status getStatusFromString(String statusString) {
       return Status.unknown;
   }
 }
-Widget StatusBox({required String textStatus}) => StatusChip(status: textStatus);
+class StatusBox extends StatelessWidget {
+  const StatusBox({super.key, required this.textStatus});
+
+  final String textStatus;
+
+  @override
+  Widget build(BuildContext context) => StatusChip(status: textStatus);
+}

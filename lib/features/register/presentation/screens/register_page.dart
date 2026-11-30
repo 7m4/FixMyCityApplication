@@ -24,7 +24,7 @@ class _RegisterPageState extends State<RegisterPage> {
     return Scaffold(
       body: PageView(
         controller: _registerController.pageController,
-        onPageChanged: _registerController.OnPageChanged,
+        onPageChanged: _registerController.onPageChanged,
         physics: const NeverScrollableScrollPhysics(),
         children:  [
           RegisterStep1(param: _registerController), // Pass the required parameter to RegisterStep1

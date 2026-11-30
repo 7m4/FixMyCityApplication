@@ -26,7 +26,6 @@ class _RegisterStep2State extends State<RegisterStep2> {
     return  ElevatedButton(onPressed: () {
             widget.param.previousPage(); // Call the previousPage
 
-      print('Previous Step pressed');
       }
       , child: Text('Previous Step'),);
   }

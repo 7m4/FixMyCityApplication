@@ -9,7 +9,7 @@ class RegisterController {
   final PageController pageController = PageController();
   final ValueNotifier<int> indexNotifier = ValueNotifier(0);
 
-  void OnPageChanged(int index) {
+  void onPageChanged(int index) {
     indexNotifier.value = index;
     
   }

@@ -25,7 +25,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
   Widget build(BuildContext context) {
     return Center(
       child: CustomPrimaryButton(text: "Next", onPressed: (){
-      print('Next Step pressed');
+
         widget.param.nextPage(); // Call the nextPage method from the controller
       
       }),
