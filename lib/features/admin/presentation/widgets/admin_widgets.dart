@@ -1,19 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/portal_header.dart';
 
 class AdminHeader extends StatelessWidget {
   const AdminHeader({super.key});
   @override
-  Widget build(BuildContext context) => Container(
-    color: AppColors.primary,
-    padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-    child: const Row(children: [
-      Icon(Icons.location_city, color: Colors.white, size: 27),
-      SizedBox(width: 10),
-      Text('FixMyCity', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.bold)),
-      Spacer(),
-      Text('بوابة المسؤول العام', style: TextStyle(color: Colors.white70)),
-    ]),
+  Widget build(BuildContext context) => const PortalHeader(
+    subtitle: 'بوابة المسؤول العام', icon: Icons.location_city,
   );
 }
 
