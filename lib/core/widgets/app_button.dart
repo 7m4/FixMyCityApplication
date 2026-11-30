@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AppButton extends StatelessWidget {
   const AppButton({required this.label, required this.onPressed,
     this.outlined = false, this.icon, this.height = 54,
-    this.isLoading = false, this.backgroundColor, this.textStyle, super.key});
+    this.isLoading = false, this.loading = false, this.backgroundColor, this.textStyle, super.key});
 
   final String label;
   final VoidCallback? onPressed;
@@ -11,12 +11,13 @@ class AppButton extends StatelessWidget {
   final IconData? icon;
   final double height;
   final bool isLoading;
+  final bool loading;
   final Color? backgroundColor;
   final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
-    final child = isLoading
+    final child = (isLoading || loading)
       ? const SizedBox(width: 24, height: 24,
           child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
       : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -24,7 +25,7 @@ class AppButton extends StatelessWidget {
           Flexible(child: Text(label, style: textStyle ??
             const TextStyle(fontWeight: FontWeight.bold))),
         ]);
-    final callback = isLoading ? null : onPressed;
+    final callback = (isLoading || loading) ? null : onPressed;
     return SizedBox(width: double.infinity, height: height,
       child: outlined
         ? OutlinedButton(onPressed: callback, child: child)

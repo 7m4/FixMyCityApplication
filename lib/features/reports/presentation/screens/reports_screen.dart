@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../logic/reports_controller.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../widgets/report_card.dart';
-import '../widgets/reports_states.dart';
 import '../../../../core/widgets/app_bar.dart';
+import '../../../../core/widgets/app_message_state.dart';
+import '../controllers/reports_controller.dart';
+import '../widgets/reports_list.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key, this.refreshRevision = 0});
-
-  /// Increment to refresh when returning from creating a report.
   final int refreshRevision;
 
   @override
@@ -16,14 +13,26 @@ class ReportsScreen extends StatefulWidget {
 }
 
 class _ReportsScreenState extends State<ReportsScreen> {
-  final _controller = ReportsController();
-  final _scrollController = ScrollController();
+  final ScrollController _scrollController = ScrollController();
+  final ReportsController _controller = ReportsController();
+
   @override
   void initState() {
     super.initState();
-    _controller.addListener(_onChanged);
+    _controller.addListener(_onStateChanged);
     _scrollController.addListener(_onScroll);
     _controller.refresh();
+  }
+
+  void _onStateChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _onScroll() {
+    if (_scrollController.hasClients &&
+        _scrollController.position.extentAfter < 300) {
+      _controller.loadMore();
+    }
   }
 
   @override
@@ -34,21 +43,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
   }
 
-  void _onChanged() { if (mounted) setState(() {}); }
-
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
-    if (_scrollController.position.extentAfter < 300 &&
-        !_controller.initialLoading && !_controller.loadingMore && _controller.hasMore &&
-        _controller.initialError == null && _controller.loadMoreError == null) {
-      _controller.loadMore();
-    }
-  }
-
   @override
   void dispose() {
-    _controller.dispose();
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _controller.removeListener(_onStateChanged);
+    _controller.dispose();
     super.dispose();
   }
 
@@ -57,65 +57,43 @@ class _ReportsScreenState extends State<ReportsScreen> {
     appBar: AppHeader(title: 'بلاغاتي', showBackButton: false, actions: [
       IconButton(
         tooltip: 'تحديث البلاغات',
-        onPressed: _controller.initialLoading ? null : _controller.refresh,
+        onPressed: _controller.isInitialLoading ? null : _controller.refresh,
         icon: const Icon(Icons.refresh),
       ),
     ]),
-    body: _controller.initialLoading
+    body: _controller.isInitialLoading
         ? const Center(child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(color: AppColors.primary),
+              CircularProgressIndicator(),
               SizedBox(height: 16),
               Text('جاري تحميل بلاغاتك...'),
             ],
           ))
         : _controller.initialError != null
-            ? _messageState(
-                Icons.wifi_off_outlined,
-                'تعذر تحميل البلاغات',
-                _controller.initialError!,
+            ? AppMessageState(
+                icon: Icons.wifi_off_outlined,
+                title: 'تعذر تحميل البلاغات',
+                description: _controller.initialError!,
+                actionLabel: 'إعادة المحاولة / تحديث',
+                onAction: _controller.refresh,
               )
             : _controller.reports.isEmpty
-                ? _messageState(
-                    Icons.assignment_outlined,
-                    'لا توجد بلاغات حتى الآن',
-                    'عندما ترسل بلاغاً جديداً سيظهر هنا.',
+                ? AppMessageState(
+                    icon: Icons.assignment_outlined,
+                    title: 'لا توجد بلاغات حتى الآن',
+                    description: 'عندما ترسل بلاغاً جديداً سيظهر هنا.',
+                    actionLabel: 'تحديث',
+                    onAction: _controller.refresh,
                   )
-                : RefreshIndicator(
+                : ReportsList(
+                    reports: _controller.reports,
+                    controller: _scrollController,
                     onRefresh: _controller.refresh,
-                    child: ListView.builder(
-                      controller: _scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
-                      itemCount: _controller.reports.length + 1,
-                      itemBuilder: (context, index) {
-                        if (index == _controller.reports.length) {
-                          return _footer();
-                        }
-                        final item = _controller.reports[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: ReportCard(
-                            report: {
-                              'title': 'بلاغ رقم ${item.trackingNumber}',
-                              'id': item.trackingNumber,
-                              'status': item.statusLabel,
-                              'issueType': 'نوع المشكلة: ${item.issueTypeId}',
-                              'location': 'الجهة المسؤولة: ${item.organizationId}',
-                              'date': item.formattedDate,
-                            },
-                          ),
-                        );
-                      },
-                    ),
+                    isLoadingMore: _controller.isLoadingMore,
+                    hasMore: _controller.hasMore,
+                    loadMoreError: _controller.loadMoreError,
+                    onLoadMore: _controller.retryLoadMore,
                   ),
   );
-
-  Widget _messageState(IconData icon, String title, String description) =>
-      ReportsMessage(icon: icon, title: title, description: description,
-        onRefresh: _controller.refresh);
-
-  Widget _footer() => ReportsFooter(loading: _controller.loadingMore,
-    hasMore: _controller.hasMore, error: _controller.loadMoreError, onRetry: _controller.loadMore);
 }

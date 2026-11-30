@@ -5,6 +5,8 @@ import 'package:latlong2/latlong.dart';
 import '../../../core/network/report_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import 'submission_success_screen.dart';
+import '../logic/report_submission.dart';
+import '../widgets/report_summary_item.dart';
 
 class ReportSummaryScreen extends StatefulWidget {
   final LatLng location;
@@ -26,7 +28,7 @@ class _ReportSummaryScreenState extends State<ReportSummaryScreen> {
     if (_sending) return;
     setState(() => _sending = true);
     try {
-      final tracking = await const ReportRepository().createReport(
+      final tracking = await const ReportSubmission().submit(
         organization: widget.organization, issue: widget.issue,
         location: widget.location, description: widget.description,
         imagePath: widget.imagePath);
@@ -57,15 +59,10 @@ class _ReportSummaryScreenState extends State<ReportSummaryScreen> {
     )));
   }
 
-  Widget _item(String title, String value) => Card(
-    child: ListTile(
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold,
-        color: AppColors.navy)),
-      subtitle: Text(value)),
-  );
-
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
       appBar: const AppHeader(title: 'مراجعة البلاغ'),
       body: Padding(padding: const EdgeInsets.all(20),
         child: Column(children: [
@@ -73,11 +70,11 @@ class _ReportSummaryScreenState extends State<ReportSummaryScreen> {
             const Text('مراجعة تفاصيل البلاغ', style: TextStyle(
               fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.navy)),
             const SizedBox(height: 18),
-            _item('القسم المسؤول', widget.organization.name),
-            _item('نوع المشكلة', widget.issue.name),
-            _item('الموقع', '${widget.location.latitude.toStringAsFixed(6)}, '
+            ReportSummaryItem('القسم المسؤول', widget.organization.name),
+            ReportSummaryItem('نوع المشكلة', widget.issue.name),
+            ReportSummaryItem('الموقع', '${widget.location.latitude.toStringAsFixed(6)}, '
               '${widget.location.longitude.toStringAsFixed(6)}'),
-            _item('وصف المشكلة', widget.description.isEmpty
+            ReportSummaryItem('وصف المشكلة', widget.description.isEmpty
               ? 'لم تتم إضافة وصف' : widget.description),
             const SizedBox(height: 12),
             const Text('صورة المشكلة', style: TextStyle(
@@ -98,5 +95,6 @@ class _ReportSummaryScreenState extends State<ReportSummaryScreen> {
                 : const Text('إرسال البلاغ'))),
         ]),
       ),
-    );
+    ),
+  );
 }
