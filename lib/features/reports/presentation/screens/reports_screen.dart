@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/network/report_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../widgets/report_card.dart';
+import '../../../../core/widgets/app_bar.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key, this.refreshRevision = 0});
@@ -118,7 +119,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('بلاغاتي'), actions: [
+    appBar: AppHeader(title: 'بلاغاتي', showBackButton: false, actions: [
       IconButton(
         tooltip: 'تحديث البلاغات',
         onPressed: _initialLoading ? null : _refresh,
