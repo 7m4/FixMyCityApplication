@@ -56,7 +56,6 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
           ReportPhotoCard(photo: _photo, onChoosePhoto: _choosePhoto,
             onRemove: () => setState(() => _photo = null)),
         ])),
-        ])),
         Padding(padding: const EdgeInsets.fromLTRB(24, 10, 24, 20),
           child: Row(children: [
             Expanded(child: AppButton(label: 'السابق', outlined: true,
