@@ -1,7 +1,5 @@
-import 'dart:io';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
+import '../widgets/report_details_photo.dart';
+import '../widgets/report_details_map.dart';
 import 'package:fix_my_city_application/core/widgets/status_box.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/app_bar.dart';
@@ -72,7 +70,7 @@ class ReportDetailsScreen extends StatelessWidget {
               report['description']?.toString() ?? 'لا توجد ملاحظات',
             ),
 
-            _photoCard(context),
+            ReportDetailsPhoto(report: report),
             const SizedBox(height: 14),
             // here the image of problem will be added
             Padding(
@@ -142,7 +140,7 @@ class ReportDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _locationMap(context),
+                    ReportDetailsMap(report: report),
                     Divider(color: Color(0xFFD9E3E7)),
                     Text(
                       "معلم قريب",
@@ -219,110 +217,6 @@ class ReportDetailsScreen extends StatelessWidget {
           ],
         ),
       );
-  }
-
-  Widget _photoCard(BuildContext context) {
-    final path = report['photoPath']?.toString();
-    final file = path == null || path.isEmpty ? null : File(path);
-    final available = file != null && file.existsSync();
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('صورة المشكلة'),
-          const SizedBox(height: 8),
-          if (available) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.file(file, width: double.infinity, height: 180,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Text('تعذر تحميل الصورة'),
-              ),
-            ),
-            const Divider(),
-            TextButton.icon(
-              icon: const Icon(Icons.zoom_in),
-              label: const Text('معاينة الصورة'),
-              onPressed: () => Navigator.push(context, MaterialPageRoute(
-                builder: (_) => Scaffold(
-                  backgroundColor: Colors.black,
-                  appBar: AppBar(title: const Text('معاينة الصورة'),
-                    backgroundColor: Colors.black, foregroundColor: Colors.white),
-                  body: SafeArea(child: Center(child: InteractiveViewer(
-                    minScale: 1, maxScale: 5,
-                    child: Image.file(file, fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Text('تعذر تحميل الصورة',
-                        style: TextStyle(color: Colors.white))),
-                  ))),
-                ),
-              )),
-            ),
-          ] else
-            const Text('لا توجد صورة متاحة لهذا البلاغ'),
-        ],
-      ),
-    );
-  }
-
-  Widget _locationMap(BuildContext context) {
-    final lat = double.tryParse(report['latitude']?.toString() ?? '');
-    final lng = double.tryParse(report['longitude']?.toString() ?? '');
-    if (lat == null || lng == null || !lat.isFinite || !lng.isFinite ||
-        lat.abs() > 90 || lng.abs() > 180) {
-      return const Text('لا توجد إحداثيات متاحة لهذا البلاغ');
-    }
-    final point = LatLng(lat, lng);
-    return Column(children: [
-      SizedBox(
-      height: 220,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: FlutterMap(
-          options: MapOptions(
-            initialCenter: point,
-            initialZoom: 17,
-            interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
-            onTap: (_, _) => _openNavigation(context, point),
-          ),
-          children: [
-            TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.example.fix_my_city',
-            ),
-            MarkerLayer(markers: [
-              Marker(point: point, width: 48, height: 48,
-                alignment: Alignment.topCenter,
-                child: const Icon(Icons.location_on, color: Colors.red, size: 44)),
-            ]),
-            const SimpleAttributionWidget(source: Text('OpenStreetMap contributors')),
-          ],
-        ),
-      ),
-    ),
-    TextButton.icon(
-      onPressed: () => _openNavigation(context, point),
-      icon: const Icon(Icons.directions),
-      label: const Text('الاتجاهات إلى موقع البلاغ'),
-    ),
-    ]);
-  }
-
-  Future<void> _openNavigation(BuildContext context, LatLng point) async {
-    final uri = Uri.https('www.google.com', '/maps/dir/', {
-      'api': '1',
-      'destination': '${point.latitude},${point.longitude}',
-      'travelmode': 'driving',
-      'dir_action': 'navigate',
-    });
-    try {
-      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
-    } catch (_) {
-      // Show a message if no external handler is available.
-    }
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تعذر فتح تطبيق الخرائط')),
-    );
   }
 
   Widget _detail(String title, String value) => Padding(

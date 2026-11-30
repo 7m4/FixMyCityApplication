@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../../../core/widgets/app_bar.dart';
-import 'package:geolocator/geolocator.dart';
+import '../logic/controllers/location_controller.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../core/theme/app_colors.dart';
@@ -53,47 +53,12 @@ class _LocationConfirmationScreenState
     });
 
     try {
-      bool serviceEnabled =
-          await Geolocator.isLocationServiceEnabled();
-
-      if (!serviceEnabled) {
-        showMessage('يرجى تشغيل خدمة الموقع GPS');
-        return;
-      }
-
-      LocationPermission permission =
-          await Geolocator.checkPermission();
-
-      if (permission == LocationPermission.denied) {
-        permission =
-            await Geolocator.requestPermission();
-      }
-
-      if (permission == LocationPermission.denied) {
-        showMessage('لم يتم السماح بالوصول إلى الموقع');
-        return;
-      }
-
-      if (permission == LocationPermission.deniedForever) {
-        showMessage('يرجى السماح بالموقع من إعدادات التطبيق');
-        return;
-      }
-
-      Position position =
-          await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 20),
-        ),
-      );
+      final position = await const LocationController().currentLocation();
 
       if (!mounted) return;
 
       setState(() {
-        selectedLocation = LatLng(
-          position.latitude,
-          position.longitude,
-        );
+        selectedLocation = position;
         isLocationConfirmed = false;
       });
 
@@ -101,6 +66,8 @@ class _LocationConfirmationScreenState
         mapController.move(selectedLocation!, 17);
       }
 
+    } on LocationAccessException catch (e) {
+      showMessage(e.message);
     } catch (e) {
       showMessage(
         'تعذر تحديد موقعك. حاول مرة أخرى أو اختر الموقع يدوياً.',

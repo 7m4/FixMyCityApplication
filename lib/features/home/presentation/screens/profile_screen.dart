@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/app_bar.dart';
+import '../../logic/controllers/profile_controller.dart';
 import '../../../../core/network/auth_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../authentication/presentation/screens/login_screen.dart';
@@ -11,7 +12,8 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final session = AuthSession.instance;
+  final _profile = ProfileController();
+  AuthSession get session => _profile.session;
   bool busy = false;
 
   Future<void> _edit(String type) async {
@@ -48,13 +50,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (submitted == true && mounted) {
       setState(() => busy = true);
       try {
-        if (isPassword) {
-          await session.changePassword(old.text, next.text);
-        } else if (type == 'phone') {
-          await session.changePhone(controller.text.trim());
-        } else {
-          await session.changeEmail(controller.text.trim());
-        }
+        await _profile.update(type, controller.text, old.text, next.text);
         if (mounted) {
           setState(() {});
           ScaffoldMessenger.of(context).showSnackBar(
@@ -75,7 +71,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _logout() async {
     if (busy) return;
     setState(() => busy = true);
-    await session.logout();
+    try {
+      await _profile.logout();
+    } catch (error) {
+      if (mounted) {
+        setState(() => busy = false);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
+      return;
+    }
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(context,
       MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
