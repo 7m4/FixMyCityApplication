@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
@@ -234,13 +235,8 @@ class ReportDetailsScreen extends StatelessWidget {
   Widget _buildHeader() => const PortalHeader(subtitle: 'بوابة مدير القسم');
 
   Widget _sectionCard({required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-      ),
+    return AppCard(
+      radius: 18,
       child: child,
     );
   }
@@ -263,7 +259,7 @@ class ReportDetailsScreen extends StatelessWidget {
         Expanded(
           child: Text(
             value,
-            textAlign: TextAlign.left,
+            textAlign: TextAlign.end,
             style: const TextStyle(
               color: AppColors.navy,
               fontWeight: FontWeight.w600,
