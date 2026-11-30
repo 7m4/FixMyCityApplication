@@ -16,7 +16,7 @@ class ApiClient {
   ApiClient._();
   static final ApiClient instance = ApiClient._();
   static const String baseUrl = String.fromEnvironment(
-    'API_BASE_URL', defaultValue: 'http://10.0.2.2:5150',
+    'API_BASE_URL', defaultValue: 'http://192.168.1.5:5150',
   );
   final SecureTokenStorage _storage = const SecureTokenStorage();
 

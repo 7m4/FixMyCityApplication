@@ -3,9 +3,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 
 class ReportCard extends StatelessWidget {
-  const ReportCard({required this.report, required this.onTap, super.key});
+  const ReportCard({required this.report, this.onTap, super.key});
   final Map<String, dynamic> report;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   Color get _statusColor {
     switch (report['status']) {
@@ -35,9 +35,14 @@ class ReportCard extends StatelessWidget {
             ]),
             const SizedBox(height: 8),
             Text('رقم البلاغ: ${report['id'] ?? '-'}', textDirection: TextDirection.ltr, style: const TextStyle(color: AppColors.text, fontSize: 11)),
+            if (report['issueType'] != null) ...[
+              const SizedBox(height: 8),
+              Text(report['issueType'].toString(),
+                style: const TextStyle(color: AppColors.text, fontSize: 12)),
+            ],
             const SizedBox(height: 8),
             Row(children: [
-              const Icon(Icons.location_on_outlined, size: 16, color: AppColors.text),
+              const Icon(Icons.business_outlined, size: 16, color: AppColors.text),
               const SizedBox(width: 4),
               Expanded(child: Text(report['location']?.toString() ?? '', style: const TextStyle(color: AppColors.text, fontSize: 12))),
             ]),

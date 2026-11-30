@@ -15,14 +15,20 @@ class AppShell extends StatefulWidget {
 }
 class _AppShellState extends State<AppShell> {
   AppTab _selectedTab = AppTab.home;
+  int _reportsRefreshRevision = 0;
 
-  void _selectTab(AppTab tab) => setState(() => _selectedTab = tab);
+  void _selectTab(AppTab tab) => setState(() {
+    if (tab == AppTab.reports && _selectedTab != AppTab.reports) {
+      _reportsRefreshRevision++;
+    }
+    _selectedTab = tab;
+  });
 
   @override
   Widget build(BuildContext context) {
     final pages = [
       HomeScreen(onOpenReports: () => _selectTab(AppTab.reports)),
-      const ReportsScreen(),
+      ReportsScreen(refreshRevision: _reportsRefreshRevision),
       const NotificationsScreen(),
       const _ProfileScreen(),
     ];
@@ -46,7 +52,7 @@ class _AppShellState extends State<AppShell> {
       settings: const RouteSettings(name: '/report-creation'),
       builder: (_) => const LocationConfirmationScreen(),
     ));
-    if (mounted) setState(() {});
+    if (mounted) setState(() => _reportsRefreshRevision++);
   }
 }
 
