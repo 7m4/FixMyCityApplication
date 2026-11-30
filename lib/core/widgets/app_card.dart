@@ -6,10 +6,12 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.backgroundColor = AppColors.surface,
+    this.radius = 14,
     super.key,
   });
 
   final Widget child;
+  final double radius;
   final EdgeInsetsGeometry padding;
   final Color backgroundColor;
 
@@ -21,7 +23,7 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor,
         border: Border.all(color: backgroundColor == AppColors.surface ? AppColors.border : backgroundColor),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(radius),
       ),
       child: child,
     );
