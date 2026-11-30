@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/admin_models.dart';
 
@@ -25,7 +26,7 @@ class _ReportTypeFormScreenState extends State<ReportTypeFormScreen> {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: const Text('إضافة نوع بلاغ')),
+      appBar: const AppHeader(title: 'إضافة نوع بلاغ'),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(18), children: [
         const Text('أدخل بيانات نوع البلاغ الجديد', style: TextStyle(color: AppColors.text)),
         const SizedBox(height: 18),
