@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/network/auth_repository.dart';
 import '../../../authentication/presentation/screens/login_screen.dart';
 import '../../data/models/admin_models.dart';
+import '../../logic/controllers/admin_controller.dart';
 import '../widgets/admin_report_details_sheet.dart';
 import 'admin_account_screen.dart';
 import 'dashboard_screen.dart';
@@ -18,26 +19,19 @@ class AdminShell extends StatefulWidget {
 
 class _AdminShellState extends State<AdminShell> {
   int _tab = 0;
-  late final List<Department> _departments = sampleDepartments();
-  late final List<ReportType> _types = sampleReportTypes();
-  late final List<CityReport> _reports = sampleCityReports();
-
-  int get _total => _departments.fold(0, (sum, item) => sum + item.reports);
-  int get _solved => _departments.fold(0, (sum, item) => sum + item.solved);
+  final _controller = AdminController();
+  List<Department> get _departments => _controller.departments;
+  List<ReportType> get _types => _controller.types;
+  List<CityReport> get _reports => _controller.reports;
+  int get _total => _controller.total;
+  int get _solved => _controller.solved;
 
   Future<void> _openDepartmentForm({Department? existing}) async {
     final result = await Navigator.push<Department>(context, MaterialPageRoute(
       builder: (_) => DepartmentFormScreen(existing: existing, allTypes: _types),
     ));
     if (result == null || !mounted) return;
-    setState(() {
-      if (existing == null) {
-        _departments.add(result);
-      } else {
-        final index = _departments.indexOf(existing);
-        if (index >= 0) _departments[index] = result;
-      }
-    });
+    setState(() => _controller.saveDepartment(result, existing: existing));
     _message(existing == null ? 'تمت إضافة القسم بنجاح' : 'تم حفظ تعديلات القسم');
   }
 
@@ -46,7 +40,7 @@ class _AdminShellState extends State<AdminShell> {
       builder: (_) => ReportTypeFormScreen(existingCodes: _types.map((e) => e.code).toSet()),
     ));
     if (result == null || !mounted) return;
-    setState(() => _types.add(result));
+    setState(() => _controller.addType(result));
     _message('تمت إضافة نوع البلاغ بنجاح');
   }
 
@@ -59,7 +53,7 @@ class _AdminShellState extends State<AdminShell> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
         FilledButton(onPressed: () {
-          setState(() => _departments.remove(department));
+          setState(() => _controller.deleteDepartment(department));
           Navigator.pop(dialogContext);
           _message('تم حذف القسم');
         }, child: const Text('حذف')),
