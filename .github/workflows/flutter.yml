@@ -1,10 +1,9 @@
-
-name: Flutter CI
+name: Flutter CI - Refactor
 
 on:
   push:
     branches:
-      - main
+      - refactor/flutter-architecture
   workflow_dispatch:
 
 jobs:
@@ -51,7 +50,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: FixMyCity-APK
+          name: FixMyCity-Refactor-APK
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 30
           if-no-files-found: error
