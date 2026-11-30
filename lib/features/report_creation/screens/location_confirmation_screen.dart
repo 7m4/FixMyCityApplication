@@ -132,9 +132,7 @@ class _LocationConfirmationScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return Scaffold(
         appBar: const AppHeader(title: 'تحديد موقع المشكلة'),
 
         body: Padding(
@@ -335,8 +333,7 @@ class _LocationConfirmationScreenState
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }
 
