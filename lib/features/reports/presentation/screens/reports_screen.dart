@@ -92,7 +92,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     isLoadingMore: _controller.isLoadingMore,
                     hasMore: _controller.hasMore,
                     loadMoreError: _controller.loadMoreError,
-                    onLoadMore: _controller.loadMore,
+                    onLoadMore: _controller.retryLoadMore,
                   ),
   );
 }

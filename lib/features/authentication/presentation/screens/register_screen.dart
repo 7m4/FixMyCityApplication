@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../../core/network/auth_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import 'portal_screen.dart';
+import '../widgets/register_fields.dart';
+import '../controllers/register_controller.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -32,8 +33,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  String? _required(String? value) =>
-      value == null || value.trim().isEmpty ? 'هذا الحقل مطلوب' : null;
 
   Future<void> _next() async {
     if (!_formKey.currentState!.validate() || _loading) return;
@@ -48,7 +47,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
     setState(() => _loading = true);
     try {
-      await AuthSession.instance.register(
+      await const RegisterController().register(
         firstName: _firstName.text.trim(),
         middleName: _middleName.text.trim(),
         lastName: _lastName.text.trim(),
@@ -100,58 +99,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Text(titles[_step], style: const TextStyle(color: AppColors.navy,
                 fontSize: 22, fontWeight: FontWeight.bold)),
               const SizedBox(height: 20),
-              if (_step == 0) ...[
-                TextFormField(controller: _firstName,
-                  decoration: const InputDecoration(labelText: 'الاسم الأول'),
-                  validator: _required),
-                const SizedBox(height: 12),
-                TextFormField(controller: _middleName,
-                  decoration: const InputDecoration(labelText: 'اسم الأب')),
-                const SizedBox(height: 12),
-                TextFormField(controller: _lastName,
-                  decoration: const InputDecoration(labelText: 'اسم العائلة'),
-                  validator: _required),
-                const SizedBox(height: 12),
-                TextFormField(controller: _identity,
-                  keyboardType: TextInputType.number,
-                  textDirection: TextDirection.ltr,
-                  decoration: const InputDecoration(labelText: 'رقم الهوية'),
-                  validator: (v) => v == null || v.trim().length != 9
-                    ? 'يجب أن يتكون رقم الهوية من 9 أرقام' : null),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(onPressed: _chooseBirthDate,
-                  icon: const Icon(Icons.calendar_today),
-                  label: Text(_birthDate == null ? 'اختر تاريخ الميلاد'
-                    : '${_birthDate!.year}-${_birthDate!.month.toString().padLeft(2, '0')}-${_birthDate!.day.toString().padLeft(2, '0')}')),
-              ] else if (_step == 1) ...[
-                TextFormField(controller: _phone,
-                  keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'رقم الهاتف'),
-                  validator: (v) => v == null || !RegExp(r'^\+?[0-9]{9,15}$').hasMatch(v.trim())
-                    ? 'أدخل رقم هاتف من 9 إلى 15 رقماً' : null),
-                const SizedBox(height: 16),
-                TextFormField(controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'البريد الإلكتروني'),
-                  validator: (v) => v == null || !v.contains('@')
-                    ? 'أدخل بريداً إلكترونياً صحيحاً' : null),
-              ] else ...[
-                TextFormField(controller: _password,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'كلمة المرور'),
-                  validator: (v) {
-                    if (v == null || v.length < 8) return 'استخدم 8 أحرف على الأقل';
-                    if (!RegExp(r'[A-Z]').hasMatch(v) ||
-                        !RegExp(r'[a-z]').hasMatch(v) ||
-                        !RegExp(r'[0-9]').hasMatch(v)) {
-                      return 'أضف حرفاً كبيراً وحرفاً صغيراً ورقماً';
-                    }
-                    return null;
-                  }),
-                const SizedBox(height: 12),
-                const Text('سيتم إنشاء حساب حقيقي على الخادم.',
-                  style: TextStyle(color: AppColors.text)),
-              ],
+              RegisterFields(step: _step, firstName: _firstName,
+                middleName: _middleName, lastName: _lastName, identity: _identity,
+                phone: _phone, email: _email, password: _password,
+                birthDate: _birthDate, onChooseBirthDate: _chooseBirthDate),
               const SizedBox(height: 28),
               if (_loading)
                 const Center(child: CircularProgressIndicator())

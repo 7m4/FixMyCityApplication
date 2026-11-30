@@ -8,17 +8,24 @@ class LoginController extends ChangeNotifier {
 
   final AuthSession _session;
   bool _loading = false;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
   bool get isLoading => _loading;
 
   Future<void> login(String nationalId, String password) async {
     if (_loading) return;
     _loading = true;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
     try {
       await _session.login(nationalId.trim(), password);
     } finally {
       _loading = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 }
