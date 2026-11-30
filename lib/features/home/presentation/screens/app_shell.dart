@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/network/auth_repository.dart';
 import '../../../authentication/presentation/screens/login_screen.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -135,7 +136,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('حسابي')),
+    appBar: const AppHeader(title: 'حسابي'),
     body: ListView(padding: const EdgeInsets.all(20), children: [
       const CircleAvatar(radius: 42,
         backgroundColor: AppColors.primaryLight,
