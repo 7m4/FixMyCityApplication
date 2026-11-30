@@ -16,6 +16,10 @@ class FixMyCityApp extends StatelessWidget {
       title: 'FixMyCity',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      builder: (context, child) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: const WelcomeScreen(),
     );
   }
