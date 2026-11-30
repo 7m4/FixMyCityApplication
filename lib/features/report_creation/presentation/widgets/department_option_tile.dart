@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/network/report_repository.dart';
+import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class DepartmentOptionTile extends StatelessWidget {

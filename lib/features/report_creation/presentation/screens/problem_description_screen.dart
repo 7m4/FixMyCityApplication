@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/widgets/app_bar.dart';
 import 'package:latlong2/latlong.dart';
-import '../../../../core/network/report_repository.dart';
+import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'report_summary_screen.dart';
 

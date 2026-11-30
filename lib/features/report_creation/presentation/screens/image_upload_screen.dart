@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/widgets/app_bar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
-import '../../../../core/network/report_repository.dart';
+import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../widgets/report_photo_card.dart';

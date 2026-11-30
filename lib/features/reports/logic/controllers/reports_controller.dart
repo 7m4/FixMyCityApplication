@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import '../../../../core/network/report_repository.dart';
+import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
 
 /// Owns pagination, refresh, error and loading state, independently of widgets.
 class ReportsController extends ChangeNotifier {
