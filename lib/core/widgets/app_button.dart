@@ -1,46 +1,37 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 
 class AppButton extends StatelessWidget {
-  const AppButton({required this.label, required this.onPressed, this.outlined = false, this.icon, super.key});
+  const AppButton({required this.label, required this.onPressed,
+    this.outlined = false, this.icon, this.height = 54,
+    this.isLoading = false, this.backgroundColor, this.textStyle, super.key});
 
   final String label;
   final VoidCallback? onPressed;
   final bool outlined;
   final IconData? icon;
+  final double height;
+  final bool isLoading;
+  final Color? backgroundColor;
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
-    final child = Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-      ],
-    );
-    return SizedBox(
-      width: double.infinity,
-      height: 54,
+    final child = isLoading
+      ? const SizedBox(width: 24, height: 24,
+          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
+      : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
+          Flexible(child: Text(label, style: textStyle ??
+            const TextStyle(fontWeight: FontWeight.bold))),
+        ]);
+    final callback = isLoading ? null : onPressed;
+    return SizedBox(width: double.infinity, height: height,
       child: outlined
-          ? OutlinedButton(
-              onPressed: onPressed,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: child,
-            )
-          : ElevatedButton(
-              onPressed: onPressed,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: child,
-            ),
-    );
+        ? OutlinedButton(onPressed: callback, child: child)
+        : ElevatedButton(onPressed: callback,
+            style: backgroundColor == null ? null : ElevatedButton.styleFrom(
+              backgroundColor: backgroundColor,
+              disabledBackgroundColor: backgroundColor!.withValues(alpha: 0.6)),
+            child: child));
   }
 }
