@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/admin_models.dart';
 
@@ -40,7 +41,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: Text(widget.existing == null ? 'إضافة قسم جديد' : 'تعديل القسم')),
+      appBar: AppHeader(title: widget.existing == null ? 'إضافة قسم جديد' : 'تعديل القسم'),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(18), children: [
         Text(widget.existing == null ? 'أضف قسماً وحدد نطاق عمله ومسؤوله' : 'حدّث بيانات القسم ومسؤوله وأنواع البلاغات', style: const TextStyle(color: AppColors.text)),
         const SizedBox(height: 18),
