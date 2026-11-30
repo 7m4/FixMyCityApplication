@@ -128,10 +128,6 @@ class _AdminShellState extends State<AdminShell> {
       child: Scaffold(
         body: SafeArea(top: false, child: IndexedStack(index: _tab, children: pages)),
         bottomNavigationBar: NavigationBar(
-          height: 68,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          backgroundColor: Colors.white,
-          indicatorColor: AppColors.primaryLight,
           selectedIndex: _tab,
           onDestinationSelected: (index) => setState(() => _tab = index),
           destinations: const [
