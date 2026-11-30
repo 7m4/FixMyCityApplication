@@ -1,5 +1,5 @@
 import 'package:fix_my_city_application/core/widgets/status_box.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/widgets/app_bar.dart';
 
 import '../../../../core/widgets/app_card.dart';

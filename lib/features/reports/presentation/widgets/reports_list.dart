@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/network/report_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'report_card.dart';

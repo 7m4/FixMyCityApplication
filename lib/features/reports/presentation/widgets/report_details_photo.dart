@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/widgets/app_card.dart';
 
 class ReportDetailsPhoto extends StatelessWidget {
@@ -21,7 +21,7 @@ class ReportDetailsPhoto extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               child: Image.file(file, width: double.infinity, height: 180,
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Text('تعذر تحميل الصورة'),
+                errorBuilder: (_, _, _) => const Text('تعذر تحميل الصورة'),
               ),
             ),
             const Divider(),
@@ -36,7 +36,7 @@ class ReportDetailsPhoto extends StatelessWidget {
                   body: SafeArea(child: Center(child: InteractiveViewer(
                     minScale: 1, maxScale: 5,
                     child: Image.file(file, fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Text('تعذر تحميل الصورة',
+                      errorBuilder: (_, _, _) => const Text('تعذر تحميل الصورة',
                         style: TextStyle(color: Colors.white))),
                   ))),
                 ),
