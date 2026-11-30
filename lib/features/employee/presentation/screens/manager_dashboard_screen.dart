@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
+import '../../logic/employee_report_queries.dart';
+import '../widgets/dashboard_summary_card.dart';
+import '../widgets/manager_report_card.dart';
 
 class DashboardSampleData {
   DashboardSampleData._();
@@ -36,24 +39,8 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
     'مرفوض',
   ];
 
-  int _count(String status) =>
-      widget.reports.where((report) => report.status == status).length;
-
-  List<SampleReport> get _filteredReports {
-    if (_selectedFilter == 'الكل') {
-      return widget.reports;
-    }
-
-    if (_selectedFilter == 'المنتهية') {
-      return widget.reports
-          .where((report) => report.status == 'تم الحل')
-          .toList();
-    }
-
-    return widget.reports
-        .where((report) => report.status == _selectedFilter)
-        .toList();
-  }
+  List<SampleReport> get _filteredReports =>
+      EmployeeReportQueries.filter(widget.reports, _selectedFilter);
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +55,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
             children: [
               _buildWelcome(),
               const SizedBox(height: 18),
-              _buildSummaryCard(),
+              DashboardSummaryCard(reports: widget.reports),
               const SizedBox(height: 22),
               _buildReportsTitle(),
               const SizedBox(height: 12),
@@ -76,7 +63,8 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
               const SizedBox(height: 14),
               _buildReportsCount(),
               const SizedBox(height: 12),
-              ..._filteredReports.map(_buildReportCard),
+              ..._filteredReports.map((report) => ManagerReportCard(report: report,
+                onTap: () => widget.onReportTap?.call(report))),
               const SizedBox(height: 12),
               const Center(
                 child: Text(
@@ -115,99 +103,6 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
           style: const TextStyle(color: AppColors.text, fontSize: 13),
         ),
       ],
-    );
-  }
-
-  Widget _buildSummaryCard() {
-    final completed = _count('تم الحل');
-    final inProgress = _count('قيد العمل');
-    final pending = _count('بانتظار الموافقة');
-    final rejected = _count('مرفوض');
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'البلاغات المسندة للقسم',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${widget.reports.length}',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 38,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildSummaryItem(
-                  completed,
-                  'منتهية',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildSummaryItem(
-                  inProgress,
-                  'قيد العمل',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildSummaryItem(
-                  pending,
-                  'بانتظار الموافقة',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildSummaryItem(rejected, 'مرفوض'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSummaryItem(int count, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Text(
-            '$count',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontSize: 10),
-          ),
-        ],
-      ),
     );
   }
 
@@ -262,7 +157,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          '${widget.reports.length} بلاغاً',
+          '${_filteredReports.length} بلاغاً',
           style: const TextStyle(color: AppColors.hint, fontSize: 12),
         ),
         const Text(
@@ -277,99 +172,4 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
     );
   }
 
-  Widget _buildReportCard(SampleReport report) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: () => widget.onReportTap?.call(report),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    report.title,
-                    textAlign: TextAlign.right,
-                    style: const TextStyle(
-                      color: AppColors.navy,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-                  Text(
-                    report.id,
-                    textDirection: TextDirection.ltr,
-                    style: const TextStyle(color: AppColors.hint, fontSize: 12),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    '${report.location} · ${report.date}',
-                    textAlign: TextAlign.right,
-                    style: const TextStyle(color: AppColors.text, fontSize: 11),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            _buildStatusChip(report.status),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatusChip(String status) {
-    final Color background;
-    final Color foreground;
-
-    switch (status) {
-      case 'بانتظار الموافقة':
-        background = const Color(0xFFF8F0E2);
-        foreground = AppColors.warning;
-        break;
-      case 'قيد العمل':
-        background = AppColors.primaryLight;
-        foreground = AppColors.primary;
-        break;
-      case 'مرفوض':
-        background = const Color(0xFFFCEDEC);
-        foreground = AppColors.error;
-        break;
-      case 'تم الحل':
-        background = const Color(0xFFEAF3EE);
-        foreground = AppColors.success;
-        break;
-      default:
-        background = AppColors.primaryLight;
-        foreground = AppColors.primary;
-    }
-
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 115),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        status,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: foreground,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
 }

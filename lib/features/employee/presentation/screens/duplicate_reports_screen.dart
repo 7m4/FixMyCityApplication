@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
+import '../../logic/employee_report_queries.dart';
+import '../widgets/duplicate_report_cards.dart';
 
 class DuplicateReportsScreen extends StatelessWidget {
   const DuplicateReportsScreen({
@@ -20,15 +22,11 @@ class DuplicateReportsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primaryReport = reports.firstWhere(
-      (report) => report.id == primaryReportId,
-      orElse: () => reports.first,
-    );
-    final duplicateReports = primaryReport.possibleDuplicateIds
-        .map((id) => reports.where((report) => report.id == id))
-        .where((matches) => matches.isNotEmpty)
-        .map((matches) => matches.first)
-        .toList();
+    if (reports.isEmpty) {
+      return const Center(child: Text('لا توجد بلاغات للمراجعة.'));
+    }
+    final primaryReport = EmployeeReportQueries.primary(reports, primaryReportId);
+    final duplicateReports = EmployeeReportQueries.duplicates(reports, primaryReport);
     return ListView(
       padding: EdgeInsets.zero,
       children: [
@@ -70,7 +68,7 @@ class DuplicateReportsScreen extends StatelessWidget {
               const SizedBox(height: 16),
               _sectionHeading('البلاغ الأساسي', Icons.assignment_outlined),
               const SizedBox(height: 10),
-              _primaryCard(primaryReport),
+              PrimaryDuplicateReportCard(primaryReport: primaryReport),
               const SizedBox(height: 22),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -104,7 +102,8 @@ class DuplicateReportsScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              ...duplicateReports.map((report) => _candidateCard(report)),
+              ...duplicateReports.map((report) => CandidateDuplicateReportCard(
+                report: report, onReviewReport: onReviewReport)),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(13),
@@ -166,185 +165,4 @@ class DuplicateReportsScreen extends StatelessWidget {
     );
   }
 
-  Widget _primaryCard(SampleReport primaryReport) {
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: AppColors.primary, width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _statusChip(primaryReport.status),
-              const Text(
-                'البلاغ الأساسي',
-                style: TextStyle(color: AppColors.hint, fontSize: 11),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            primaryReport.title,
-            textAlign: TextAlign.right,
-            style: const TextStyle(
-              color: AppColors.navy,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            primaryReport.id,
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.right,
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 7),
-          _infoRow(Icons.location_on_outlined, primaryReport.location),
-          const SizedBox(height: 5),
-          _infoRow(Icons.calendar_today_outlined, primaryReport.date),
-        ],
-      ),
-    );
-  }
-
-  Widget _candidateCard(SampleReport report) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Text(
-                  report.duplicateDistance.isEmpty ? 'بلاغ مرتبط' : 'يبعد ${report.duplicateDistance}',
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              _statusChip(report.status),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            report.title,
-            textAlign: TextAlign.right,
-            style: const TextStyle(
-              color: AppColors.navy,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            report.id,
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.right,
-            style: const TextStyle(color: AppColors.hint, fontSize: 11),
-          ),
-          const SizedBox(height: 7),
-          _infoRow(Icons.location_on_outlined, report.location),
-          const SizedBox(height: 7),
-          Text(
-            report.duplicateSimilarity,
-            textAlign: TextAlign.right,
-            style: const TextStyle(color: AppColors.text, fontSize: 11),
-          ),
-          const SizedBox(height: 13),
-          OutlinedButton.icon(
-            onPressed: () => onReviewReport(report),
-            icon: const Icon(Icons.arrow_back, size: 17),
-            label: const Text('مراجعة البلاغ المحتمل تكراره'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(11),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _infoRow(IconData icon, String text) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Flexible(
-          child: Text(
-            text,
-            textAlign: TextAlign.right,
-            style: const TextStyle(color: AppColors.text, fontSize: 11),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Icon(icon, color: AppColors.hint, size: 15),
-      ],
-    );
-  }
-
-  Widget _statusChip(String status) {
-    final Color foreground;
-    final Color background;
-    switch (status) {
-      case 'تم الحل':
-        foreground = AppColors.success;
-        background = const Color(0xFFEAF3EE);
-        break;
-      case 'بانتظار الموافقة':
-        foreground = AppColors.warning;
-        background = const Color(0xFFF8F0E2);
-        break;
-      case 'مرفوض':
-        foreground = AppColors.error;
-        background = const Color(0xFFFCEDEC);
-        break;
-      default:
-        foreground = AppColors.primary;
-        background = AppColors.primaryLight;
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(
-          color: foreground,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
 }
