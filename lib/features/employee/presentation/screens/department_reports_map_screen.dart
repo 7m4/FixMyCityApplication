@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
+import '../widgets/department_map_canvas.dart';
+import '../../logic/employee_report_queries.dart';
 
 class DepartmentReportsMapScreen extends StatefulWidget {
   const DepartmentReportsMapScreen({
@@ -25,23 +27,11 @@ class _DepartmentReportsMapScreenState
   String? _selectedReportId;
   double _zoom = 1;
 
-  List<SampleReport> get _visibleReports => widget.reports.where((report) {
-        final statusMatches = _statusFilter == 'جميع الحالات' ||
-            report.status == _statusFilter;
-        final areaMatches =
-            _areaFilter == 'كل المناطق' || report.area == _areaFilter;
-        return statusMatches && areaMatches;
-      }).toList();
+  List<SampleReport> get _visibleReports =>
+      EmployeeReportQueries.mapFilter(widget.reports, _statusFilter, _areaFilter);
 
-  SampleReport get _selectedReport {
-    if (widget.reports.isEmpty) {
-      throw StateError('لا توجد بلاغات لعرضها على الخريطة');
-    }
-    return widget.reports.firstWhere(
-      (report) => report.id == _selectedReportId,
-      orElse: () => widget.reports.first,
-    );
-  }
+  SampleReport get _selectedReport =>
+      EmployeeReportQueries.primary(_visibleReports, _selectedReportId ?? '');
 
   @override
   void initState() {
@@ -143,7 +133,9 @@ class _DepartmentReportsMapScreenState
                 ],
               ),
               const SizedBox(height: 14),
-              _buildMap(visible),
+              DepartmentMapCanvas(visible: visible, selectedReportId: _selectedReportId,
+                zoom: _zoom, onSelect: (id) => setState(() => _selectedReportId = id),
+                onZoom: (zoom) => setState(() => _zoom = zoom)),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -203,97 +195,6 @@ class _DepartmentReportsMapScreenState
                   ))
               .toList(),
           onChanged: onChanged,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMap(List<SampleReport> visible) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: SizedBox(
-        height: 310,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return Stack(
-              clipBehavior: Clip.hardEdge,
-              children: [
-                Positioned.fill(
-                  child: Transform.scale(
-                    scale: _zoom,
-                    child: const CustomPaint(painter: _IllustratedMapPainter()),
-                  ),
-                ),
-                const Positioned(
-                  top: 82,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Text(
-                      'شارع الملك عبدالله',
-                      style: TextStyle(
-                        color: AppColors.text,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                ...visible.map((report) {
-                  final selected = _selectedReportId == report.id;
-                  return Positioned(
-                    left: report.mapX * constraints.maxWidth - (selected ? 14 : 11),
-                    top: report.mapY * constraints.maxHeight - (selected ? 14 : 11),
-                    child: GestureDetector(
-                      onTap: () => setState(() => _selectedReportId = report.id),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        width: selected ? 28 : 22,
-                        height: selected ? 28 : 22,
-                        decoration: BoxDecoration(
-                          color: _statusColor(report.status),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: .16),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-                Positioned(
-                  left: 12,
-                  bottom: 12,
-                  child: Material(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    child: Column(
-                      children: [
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => setState(
-                            () => _zoom = (_zoom + .15).clamp(1, 1.6).toDouble(),
-                          ),
-                          icon: const Icon(Icons.add, color: AppColors.navy),
-                        ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => setState(
-                            () => _zoom = (_zoom - .15).clamp(1, 1.6).toDouble(),
-                          ),
-                          icon: const Icon(Icons.remove, color: AppColors.navy),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
         ),
       ),
     );
@@ -402,48 +303,3 @@ class _DepartmentReportsMapScreenState
   }
 }
 
-class _IllustratedMapPainter extends CustomPainter {
-  const _IllustratedMapPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final background = Paint()..color = const Color(0xFFE5F0EC);
-    canvas.drawRect(Offset.zero & size, background);
-
-    final blocks = Paint()..color = const Color(0xFFD2E5DC);
-    final blockRects = [
-      Rect.fromLTWH(size.width * .04, size.height * .08, size.width * .20, size.height * .18),
-      Rect.fromLTWH(size.width * .42, size.height * .06, size.width * .16, size.height * .18),
-      Rect.fromLTWH(size.width * .70, size.height * .06, size.width * .24, size.height * .18),
-      Rect.fromLTWH(size.width * .06, size.height * .43, size.width * .20, size.height * .20),
-      Rect.fromLTWH(size.width * .69, size.height * .42, size.width * .23, size.height * .20),
-      Rect.fromLTWH(size.width * .06, size.height * .76, size.width * .22, size.height * .17),
-      Rect.fromLTWH(size.width * .38, size.height * .72, size.width * .20, size.height * .20),
-      Rect.fromLTWH(size.width * .73, size.height * .76, size.width * .21, size.height * .17),
-    ];
-    for (final rect in blockRects) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, const Radius.circular(9)),
-        blocks,
-      );
-    }
-
-    final road = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 17
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-    final roads = [
-      [Offset(-10, size.height * .33), Offset(size.width * 1.05, size.height * .39)],
-      [Offset(-10, size.height * .68), Offset(size.width * 1.05, size.height * .62)],
-      [Offset(size.width * .30, -10), Offset(size.width * .54, size.height * 1.05)],
-      [Offset(size.width * .67, -10), Offset(size.width * .48, size.height * 1.05)],
-    ];
-    for (final points in roads) {
-      canvas.drawLine(points[0], points[1], road);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}

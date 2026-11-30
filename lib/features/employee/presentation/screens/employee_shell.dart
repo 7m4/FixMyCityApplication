@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/employee_account_panel.dart';
 import '../../data/employee_reports_data.dart';
+import '../../logic/employee_report_actions.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'manager_dashboard_screen.dart';
 import 'department_reports_map_screen.dart';
@@ -96,21 +97,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
                               report: _selectedReport!,
                               onSave: (newStatus, notes, rejectionReason) {
                                 setState(() {
-                                  _selectedReport!.status = newStatus;
-                                  _selectedReport!.lastUpdated = 'تم التحديث الآن';
-                                  _selectedReport!.actionHistory.add(
-                                    'تم تحديث الحالة إلى: $newStatus',
-                                  );
-                                  if (notes.isNotEmpty) {
-                                    _selectedReport!.actionHistory.add(
-                                      'ملاحظات المعالجة: $notes',
-                                    );
-                                  }
-                                  if (rejectionReason.isNotEmpty) {
-                                    _selectedReport!.actionHistory.add(
-                                      'سبب الرفض: $rejectionReason',
-                                    );
-                                  }
+                                  EmployeeReportActions.updateStatus(_selectedReport!, newStatus, notes, rejectionReason);
                                   _isUpdatingStatus = false;
                                 });
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -128,16 +115,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
                                   report: _selectedReport!,
                                   onTransfer: (department, reason, notes) {
                                     setState(() {
-                                      _selectedReport!.department = department;
-                                      _selectedReport!.lastUpdated = 'تم التحويل الآن';
-                                      _selectedReport!.actionHistory.add(
-                                        'تم تحويل البلاغ إلى $department. السبب: $reason',
-                                      );
-                                      if (notes.isNotEmpty) {
-                                        _selectedReport!.actionHistory.add(
-                                          'ملاحظات التحويل: $notes',
-                                        );
-                                      }
+                                      EmployeeReportActions.transfer(_selectedReport!, department, reason, notes);
                                       _isTransferringReport = false;
                                     });
                                     ScaffoldMessenger.of(context).showSnackBar(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/status_chip.dart';
-import '../../../../core/widgets/app_card.dart';
+import '../widgets/employee_report_sections.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
@@ -48,7 +49,7 @@ class ReportDetailsScreen extends StatelessWidget {
                 style: TextStyle(color: AppColors.text),
               ),
               const SizedBox(height: 18),
-              _sectionCard(
+              reportSectionCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -102,11 +103,11 @@ class ReportDetailsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              _sectionCard(
+              reportSectionCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    _sectionTitle('وصف البلاغ'),
+                    reportSectionTitle('وصف البلاغ'),
                     const SizedBox(height: 12),
                     Text(
                       report.description,
@@ -117,16 +118,16 @@ class ReportDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     const Divider(height: 24),
-                    _detailRow('نوع المشكلة', report.category),
+                    reportDetailRow('نوع المشكلة', report.category),
                   ],
                 ),
               ),
               const SizedBox(height: 14),
-              _sectionCard(
+              reportSectionCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    _sectionTitle('موقع البلاغ'),
+                    reportSectionTitle('موقع البلاغ'),
                     const SizedBox(height: 12),
                     Container(
                       height: 95,
@@ -142,26 +143,26 @@ class ReportDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    _detailRow('الموقع', report.location),
+                    reportDetailRow('الموقع', report.location),
                     const SizedBox(height: 8),
-                    _detailRow('معلم قريب', report.landmark),
+                    reportDetailRow('معلم قريب', report.landmark),
                   ],
                 ),
               ),
               const SizedBox(height: 14),
-              _sectionCard(
+              reportSectionCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    _detailRow('القسم المسؤول', report.department),
+                    reportDetailRow('القسم المسؤول', report.department),
                     const SizedBox(height: 10),
-                    _detailRow(
+                    reportDetailRow(
                       'آخر تحديث',
                       report.lastUpdated.isEmpty ? report.date : report.lastUpdated,
                     ),
                     if (report.actionHistory.isNotEmpty) ...[
                       const Divider(height: 24),
-                      _sectionTitle('سجل الإجراءات'),
+                      reportSectionTitle('سجل الإجراءات'),
                       const SizedBox(height: 8),
                       ...report.actionHistory.map(
                         (entry) => Padding(
@@ -229,70 +230,9 @@ class ReportDetailsScreen extends StatelessWidget {
 
   Widget _buildHeader() => const PortalHeader(subtitle: 'بوابة مدير القسم');
 
-  Widget _sectionCard({required Widget child}) {
-    return AppCard(
-      radius: 18,
-      child: child,
-    );
-  }
-
-  Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        color: AppColors.navy,
-        fontSize: 17,
-        fontWeight: FontWeight.bold,
-      ),
-    );
-  }
-
-  Widget _detailRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: const TextStyle(
-              color: AppColors.navy,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          label,
-          style: const TextStyle(color: AppColors.hint),
-        ),
-      ],
-    );
-  }
-
   Widget _statusChip(String status) => StatusChip(status: status);
 
-  Widget _actionButton(
-    BuildContext context,
-    String title, {
-    required VoidCallback onPressed,
-    bool filled = false,
-  }) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        backgroundColor: filled ? AppColors.primary : Colors.transparent,
-        foregroundColor: filled ? Colors.white : AppColors.primary,
-        side: const BorderSide(color: AppColors.primary),
-        padding: const EdgeInsets.symmetric(vertical: 15),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-      ),
-      child: Text(
-        title,
-        style: const TextStyle(fontWeight: FontWeight.bold),
-      ),
-    );
-  }
+  Widget _actionButton(BuildContext context, String title, {
+    required VoidCallback onPressed, bool filled = false,
+  }) => AppButton(label: title, outlined: !filled, onPressed: onPressed);
 }
