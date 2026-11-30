@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
 
@@ -94,34 +95,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      color: AppColors.primary,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const Text(
-            'FixMyCity',
-            textDirection: TextDirection.ltr,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const Text(
-            'بوابة مدير القسم',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildHeader() => const PortalHeader(subtitle: 'بوابة مدير القسم');
 
   Widget _buildWelcome() {
     return Column(
@@ -258,7 +232,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
         children: _filters.map((filter) {
           final selected = _selectedFilter == filter;
           return Padding(
-            padding: const EdgeInsets.only(left: 7),
+            padding: const EdgeInsetsDirectional.only(end: 7),
             child: ChoiceChip(
               label: Text(filter),
               selected: selected,
