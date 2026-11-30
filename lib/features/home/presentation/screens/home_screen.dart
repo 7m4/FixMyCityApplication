@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/network/auth_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_bar.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({required this.onOpenReports, super.key});
@@ -9,11 +10,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('FixMyCity',
-      textDirection: TextDirection.ltr,
-      style: TextStyle(fontFamily: 'Cairo', color: Colors.white,
-        fontWeight: FontWeight.bold, fontSize: 22)),
-      backgroundColor: AppColors.primary),
+    appBar: const AppHeader(title: 'FixMyCity', titleDirection: TextDirection.ltr, showBackButton: false),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
       children: [
