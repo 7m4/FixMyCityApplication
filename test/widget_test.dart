@@ -1,9 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fix_my_city_application/main.dart';
 
 void main() {
-  testWidgets('app opens on the FixMyCity welcome screen', (tester) async {
+  testWidgets('app configures the server before opening the welcome screen',
+      (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
     await tester.pumpWidget(const FixMyCityApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Server Configuration'), findsOneWidget);
+    expect(find.text('Base URL'), findsOneWidget);
+    await tester.tap(find.text('Connect'));
+    await tester.pumpAndSettle();
 
     expect(find.text('FixMyCity'), findsOneWidget);
     expect(find.text('صوتك خطوة نحو مدينة أفضل'), findsOneWidget);
