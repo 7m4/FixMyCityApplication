@@ -4,71 +4,59 @@ import '../../../../core/widgets/app_bar.dart';
 
 import '../../../../core/widgets/app_card.dart';
 
-class ReportHistoryScreen extends StatelessWidget {
+import '../../data/repositories/report_repository.dart';
+
+class ReportHistoryScreen extends StatefulWidget {
   const ReportHistoryScreen({required this.report, super.key});
   final Map<String, dynamic> report;
-
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-        appBar: const AppHeader(title: 'سجل حالات البلاغ'),
-        body: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text("رقم البلاغ# ${report['id']}"),
-                const SizedBox(height: 15),
-                _historyRecord(report),
-                const SizedBox(height: 15),
-                _historyRecord(report),
-                const SizedBox(height: 15),
-                _historyRecord(report),
-                const SizedBox(height: 15),
-                _historyRecord(report),
-              ],
-            ),
-          ],
-        ),
-    );
-  }
+  State<ReportHistoryScreen> createState() => _ReportHistoryScreenState();
 }
 
-Widget _historyRecord(Map<String, dynamic> report) {
-  return AppCard(
-    child: Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(report['date']),
-            StatusBox(textStatus: report['status']?.toString() ?? '-'),
-          ],
-        ),
-        SizedBox(height: 20),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('ملاحظات العملية'),
-            SizedBox(height: 7),
+class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
+  late Future<List<Map<String, dynamic>>> _history;
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+  void _load() {
+    _history = const ReportRepository().getHistory(widget.report['id'].toString());
+  }
 
-            Text('هنا سيتم عرض الملاحظات التي نتجت عن هذه العملية نفسها'),
-
-            (report['status'] != 'rejected')
-                ? Container(
-                    height: 50,
-                    decoration: BoxDecoration(
-                      color: Color(0x17FF0000),
-                      borderRadius: BorderRadius.all(Radius.circular(7)),
-                    ),
-                    width: double.infinity,
-                    child: Padding(padding: EdgeInsets.all(4)),
-                  )
-                : Text("data"),
-          ],
-        ),
-      ],
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: const AppHeader(title: 'سجل حالات البلاغ'),
+    body: FutureBuilder<List<Map<String, dynamic>>>(
+      future: _history,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(snapshot.error.toString()),
+            TextButton(onPressed: () => setState(_load), child: const Text('إعادة المحاولة')),
+          ]));
+        }
+        final records = snapshot.data ?? [];
+        return ListView(padding: const EdgeInsets.all(20), children: [
+          Text("رقم البلاغ# ${widget.report['trackingNumber'] ?? widget.report['id']}"),
+          const SizedBox(height: 15),
+          if (records.isEmpty) const Text('لا توجد تحديثات للبلاغ'),
+          for (final record in records) Padding(
+            padding: const EdgeInsets.only(bottom: 15),
+            child: AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(record['actionDate']?.toString() ?? '-'),
+              StatusBox(textStatus: reportStatusLabel(record['newStatus'])),
+              if (record['oldStatus'] != null) Text('الحالة السابقة: ${reportStatusLabel(record['oldStatus'])}'),
+              const SizedBox(height: 12),
+              const Text('ملاحظات العملية'),
+              Text(record['updateNotes']?.toString() ?? 'لا توجد ملاحظات'),
+            ])),
+          ),
+        ]);
+      },
     ),
   );
 }
