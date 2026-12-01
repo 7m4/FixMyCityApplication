@@ -7,11 +7,14 @@ void main() {
       (tester) async {
     FlutterSecureStorage.setMockInitialValues({});
     await tester.pumpWidget(const FixMyCityApp());
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Server Configuration'), findsOneWidget);
     expect(find.text('Base URL'), findsOneWidget);
     await tester.tap(find.text('Connect'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
     expect(find.text('FixMyCity'), findsOneWidget);
