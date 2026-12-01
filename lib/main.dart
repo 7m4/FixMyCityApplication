@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'core/theme/app_theme.dart';
+import 'core/network/api_client.dart';
+import 'package:flutter/foundation.dart';
 import 'features/onboarding/presentation/screens/welcome_screen.dart';
 
 void main() {
@@ -19,7 +21,86 @@ class FixMyCityApp extends StatelessWidget {
       locale: const Locale('ar', 'JO'),
       supportedLocales: const [Locale('ar', 'JO')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const WelcomeScreen(),
+      home: kReleaseMode ? const WelcomeScreen() : const ServerConfigurationGate(),
     );
   }
+}
+
+class ServerConfigurationGate extends StatefulWidget {
+  const ServerConfigurationGate({super.key});
+
+  @override
+  State<ServerConfigurationGate> createState() => _ServerConfigurationGateState();
+}
+
+class _ServerConfigurationGateState extends State<ServerConfigurationGate> {
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _configure());
+  }
+
+  Future<void> _configure() async {
+    try {
+      await ApiClient.loadBaseUrl();
+    } catch (_) {
+      // Allow manual configuration if storage could not be read.
+    }
+    if (!mounted) return;
+    final controller = TextEditingController(text: ApiClient.baseUrl);
+    String? error;
+    bool saving = false;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, update) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            title: const Text('Server Configuration'),
+            content: TextField(
+              controller: controller,
+              textDirection: TextDirection.ltr,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              enabled: !saving,
+              decoration: InputDecoration(
+                labelText: 'Base URL',
+                hintText: 'https://example.com',
+                errorText: error,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: saving ? null : () async {
+                  update(() { saving = true; error = null; });
+                  try {
+                    await ApiClient.configureBaseUrl(controller.text);
+                    if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                  } catch (_) {
+                    if (dialogContext.mounted) {
+                      update(() {
+                        saving = false;
+                        error = 'Invalid URL or unable to save configuration.';
+                      });
+                    }
+                  }
+                },
+                child: Text(saving ? 'Saving...' : 'Connect'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    controller.dispose();
+    if (mounted) setState(() => _ready = true);
+  }
+
+  @override
+  Widget build(BuildContext context) => _ready
+      ? const WelcomeScreen()
+      : const Scaffold(body: Center(child: CircularProgressIndicator()));
 }
