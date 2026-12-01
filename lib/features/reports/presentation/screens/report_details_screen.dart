@@ -1,4 +1,5 @@
 import '../widgets/report_details_photo.dart';
+import '../../data/repositories/report_repository.dart';
 import '../widgets/report_details_map.dart';
 import 'package:fix_my_city_application/core/widgets/status_box.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,12 +9,52 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import 'report_history_screen.dart';
 
-class ReportDetailsScreen extends StatelessWidget {
+class ReportDetailsScreen extends StatefulWidget {
   const ReportDetailsScreen({required this.report, super.key});
   final Map<String, dynamic> report;
 
   @override
-  Widget build(BuildContext context) {
+  State<ReportDetailsScreen> createState() => _ReportDetailsScreenState();
+}
+
+class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
+  late Future<Map<String, dynamic>> _details;
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    _details = const ReportRepository().getDetails(widget.report['id'].toString());
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
+    future: _details,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      if (snapshot.hasError || !snapshot.hasData) {
+        return Scaffold(appBar: const AppHeader(title: 'تفاصيل البلاغ'),
+          body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(snapshot.error?.toString() ?? 'تعذر تحميل البلاغ'),
+            TextButton(onPressed: () => setState(_load), child: const Text('إعادة المحاولة')),
+          ])));
+      }
+      final data = snapshot.data!;
+      return _buildDetails(context, {
+        ...data,
+        'status': reportStatusLabel(data['status']),
+        'category': data['issueTypeName'],
+        'department': data['organizationName'],
+        'date': data['createdAt'],
+      });
+    },
+  );
+
+  Widget _buildDetails(BuildContext context, Map<String, dynamic> report) {
     return Scaffold(
         appBar: const AppHeader(title: 'FixMyCity', titleDirection: TextDirection.ltr),
 
@@ -41,7 +82,7 @@ class ReportDetailsScreen extends StatelessWidget {
                       Text('رقم البلاغ:'),
                       SizedBox(height: 10),
                       Text(
-                        report['id']?.toString() ?? '-',
+                        report['trackingNumber']?.toString() ?? '-',
                         style: const TextStyle(
                           color: AppColors.navy,
                           fontWeight: FontWeight.w600,
@@ -65,10 +106,7 @@ class ReportDetailsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            _detail(
-              'ملاحظات الجهة',
-              report['description']?.toString() ?? 'لا توجد ملاحظات',
-            ),
+
 
             ReportDetailsPhoto(report: report),
             const SizedBox(height: 14),
@@ -219,27 +257,4 @@ class ReportDetailsScreen extends StatelessWidget {
       );
   }
 
-  Widget _detail(String title, String value) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(color: AppColors.text, fontSize: 12),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            value,
-            style: const TextStyle(
-              color: AppColors.navy,
-              fontWeight: FontWeight.w600,
-              height: 1.6,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }
