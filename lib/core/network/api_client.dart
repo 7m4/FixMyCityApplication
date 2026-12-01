@@ -45,6 +45,9 @@ class ApiClient {
       {Map<String, dynamic>? body, bool authenticated = true}) =>
       _request('POST', path, body: body, authenticated: authenticated);
 
+  Future<Map<String, dynamic>> patch(String path,
+      {Map<String, dynamic>? body}) => _request('PATCH', path, body: body);
+
   Future<Map<String, dynamic>> put(String path,
       {Map<String, dynamic>? body}) => _request('PUT', path, body: body);
 
