@@ -35,6 +35,13 @@ class ServerConfigurationGate extends StatefulWidget {
 
 class _ServerConfigurationGateState extends State<ServerConfigurationGate> {
   bool _ready = false;
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -49,7 +56,7 @@ class _ServerConfigurationGateState extends State<ServerConfigurationGate> {
       // Allow manual configuration if storage could not be read.
     }
     if (!mounted) return;
-    final controller = TextEditingController(text: ApiClient.baseUrl);
+    _controller.text = ApiClient.baseUrl;
     String? error;
     bool saving = false;
     await showDialog<void>(
@@ -61,7 +68,7 @@ class _ServerConfigurationGateState extends State<ServerConfigurationGate> {
           child: AlertDialog(
             title: const Text('Server Configuration'),
             content: TextField(
-              controller: controller,
+              controller: _controller,
               textDirection: TextDirection.ltr,
               keyboardType: TextInputType.url,
               autocorrect: false,
@@ -77,7 +84,7 @@ class _ServerConfigurationGateState extends State<ServerConfigurationGate> {
                 onPressed: saving ? null : () async {
                   update(() { saving = true; error = null; });
                   try {
-                    await ApiClient.configureBaseUrl(controller.text);
+                    await ApiClient.configureBaseUrl(_controller.text);
                     if (dialogContext.mounted) Navigator.of(dialogContext).pop();
                   } catch (_) {
                     if (dialogContext.mounted) {
@@ -95,7 +102,6 @@ class _ServerConfigurationGateState extends State<ServerConfigurationGate> {
         ),
       ),
     );
-    controller.dispose();
     if (mounted) setState(() => _ready = true);
   }
 
