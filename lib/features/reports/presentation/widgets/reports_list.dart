@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'report_card.dart';
+import '../screens/report_details_screen.dart';
 
 class ReportsList extends StatelessWidget {
   const ReportsList({
@@ -36,7 +37,9 @@ class ReportsList extends StatelessWidget {
         final item = reports[index];
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: ReportCard(report: {
+          child: ReportCard(onTap: () => Navigator.push(context, MaterialPageRoute(
+            builder: (_) => ReportDetailsScreen(report: {'id': item.id}),
+          )), report: {
             'title': 'بلاغ رقم ${item.trackingNumber}',
             'id': item.trackingNumber,
             'status': item.statusLabel,
