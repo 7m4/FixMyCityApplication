@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../reports/data/repositories/report_repository.dart' as shared;
 import '../../data/organization_report_repository.dart';
 import '../../../reports/presentation/screens/report_details_screen.dart' as citizen;
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class OrganizationReportsScreen extends StatefulWidget {
   const OrganizationReportsScreen({super.key});
@@ -74,8 +76,6 @@ class OrganizationReportDetailsScreen extends StatefulWidget {
 
 class _OrganizationReportDetailsScreenState extends State<OrganizationReportDetailsScreen> {
   final _repository = const OrganizationReportRepository();
-  late Future<Map<String, dynamic>> _details;
-  late Future<List<Map<String, dynamic>>> _history;
   late Future<List<Map<String, dynamic>>> _duplicates;
   late Future<List<Map<String, dynamic>>> _potential;
   bool _busy = false;
@@ -87,8 +87,6 @@ class _OrganizationReportDetailsScreenState extends State<OrganizationReportDeta
   }
 
   void _reload() {
-    _details = _repository.details(widget.id);
-    _history = _repository.history(widget.id);
     _duplicates = _repository.duplicates(widget.id);
     _potential = _repository.potentialDuplicates(widget.id);
   }
@@ -121,15 +119,16 @@ class _OrganizationReportDetailsScreenState extends State<OrganizationReportDeta
   }
 
   Widget _section(String title, Future<List<Map<String, dynamic>>> future, Widget Function(Map<String, dynamic>) item) {
-    return Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+    return AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(title, style: const TextStyle(color: AppColors.navy, fontSize: 18, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
       FutureBuilder<List<Map<String, dynamic>>>(future: future, builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) return const LinearProgressIndicator();
         if (snapshot.hasError) return Text('${snapshot.error}');
         final rows = snapshot.data ?? [];
         return rows.isEmpty ? const Text('لا توجد بيانات') : Column(children: rows.map(item).toList());
       }),
-    ])));
+    ]));
   }
 
   Future<void> _open(String id, {bool review = false}) async {
@@ -147,31 +146,32 @@ class _OrganizationReportDetailsScreenState extends State<OrganizationReportDeta
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(title: const Text('تفاصيل البلاغ'), actions: [IconButton(onPressed: _busy ? null : () => setState(_reload), icon: const Icon(Icons.refresh))]),
-      body: FutureBuilder<Map<String, dynamic>>(future: _details, builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-        if (snapshot.hasError) return Center(child: Text('${snapshot.error}'));
-        final report = snapshot.data!;
-        return ListView(padding: const EdgeInsets.all(16), children: [
-          if (_busy) const LinearProgressIndicator(),
-          Text('${report['trackingNumber']}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-          Text(shared.reportStatusLabel(report['status'])),
-          Text('${report['issueTypeName'] ?? ''} · ${report['organizationName'] ?? ''}'),
-          Text('${report['description'] ?? ''}'),
-          Text('${report['latitude']}, ${report['longitude']}'),
-          Text('${report['createdAt'] ?? ''}'),
-          _section('سجل البلاغ', _history, (row) => ListTile(title: Text(shared.reportStatusLabel(row['newStatus'])), subtitle: Text('${row['actionDate']}\n${row['updateNotes'] ?? ''}'))),
-          _section('البلاغات المكررة', _duplicates, (row) => ListTile(title: Text('${row['trackingNumber']}'), onTap: () => _open(row['id'].toString()), trailing: TextButton(onPressed: _busy ? null : () async {
+    return citizen.ReportDetailsScreen(
+      report: {'id': widget.id},
+      loadDetails: _repository.details,
+      loadHistory: _repository.history,
+      onRefresh: _busy ? null : () => setState(_reload),
+      additionalSections: [
+        if (_busy) const LinearProgressIndicator(),
+        _section('البلاغات المكررة', _duplicates, (row) => ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(row['trackingNumber']?.toString() ?? '-', textDirection: TextDirection.ltr, textAlign: TextAlign.start),
+          subtitle: Text(shared.reportStatusLabel(row['status'])),
+          onTap: _busy ? null : () => _open(row['id'].toString()),
+          trailing: TextButton(onPressed: _busy ? null : () async {
             final notes = await _notes('سبب فك الارتباط');
             if (notes != null && mounted) await _run(() => _repository.unlink(row['id'].toString(), notes));
-          }, child: const Text('فك الارتباط')))),
-          _section('البلاغات المحتمل تكرارها', _potential, (row) => ListTile(
-            title: Text('${row['trackingNumber']}'),
-            subtitle: Text('${row['createdAt'] ?? ''}'),
-            onTap: _busy ? null : () => _open(row['id'].toString(), review: true),
-          )),
-        ]);
-      }),
+          }, child: const Text('فك الارتباط')),
+        )),
+        const SizedBox(height: 12),
+        _section('البلاغات المحتمل تكرارها', _potential, (row) => ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(row['trackingNumber']?.toString() ?? '-', textDirection: TextDirection.ltr, textAlign: TextAlign.start),
+          subtitle: Text(shared.reportStatusLabel(row['status'])),
+          trailing: const Icon(Icons.chevron_left),
+          onTap: _busy ? null : () => _open(row['id'].toString(), review: true),
+        )),
+      ],
     );
   }
 }
