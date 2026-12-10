@@ -21,6 +21,7 @@ class FixMyCityApp extends StatelessWidget {
       locale: const Locale('ar', 'JO'),
       supportedLocales: const [Locale('ar', 'JO')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => Directionality(textDirection: TextDirection.rtl, child: child ?? const SizedBox.shrink()),
       home: kReleaseMode ? const WelcomeScreen() : const ServerConfigurationGate(),
     );
   }
