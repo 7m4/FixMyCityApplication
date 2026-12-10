@@ -10,12 +10,14 @@ import '../../../../core/widgets/app_card.dart';
 import 'report_history_screen.dart';
 
 class ReportDetailsScreen extends StatefulWidget {
-  const ReportDetailsScreen({required this.report, super.key, this.loadDetails, this.loadHistory, this.onConfirmDuplicate, this.onRejectDuplicate});
+  const ReportDetailsScreen({required this.report, super.key, this.loadDetails, this.loadHistory, this.onConfirmDuplicate, this.onRejectDuplicate, this.additionalSections = const [], this.onRefresh});
   final Map<String, dynamic> report;
   final Future<Map<String, dynamic>> Function(String)? loadDetails;
   final Future<List<Map<String, dynamic>>> Function(String)? loadHistory;
   final Future<void> Function()? onConfirmDuplicate;
   final Future<void> Function()? onRejectDuplicate;
+  final List<Widget> additionalSections;
+  final VoidCallback? onRefresh;
 
   @override
   State<ReportDetailsScreen> createState() => _ReportDetailsScreenState();
@@ -271,6 +273,12 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
               icon: const Icon(Icons.timeline),
               label: const Text('عرض سجل حالة البلاغ'),
             ),
+            if (widget.onRefresh != null)
+              TextButton.icon(onPressed: () { setState(_load); widget.onRefresh!(); }, icon: const Icon(Icons.refresh), label: const Text('تحديث البلاغ')),
+            if (widget.additionalSections.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              ...widget.additionalSections,
+            ],
             if (widget.onConfirmDuplicate != null && widget.onRejectDuplicate != null) ...[
               const SizedBox(height: 16),
               if (_reviewing) const LinearProgressIndicator(),
