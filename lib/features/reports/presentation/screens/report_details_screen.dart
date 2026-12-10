@@ -10,8 +10,12 @@ import '../../../../core/widgets/app_card.dart';
 import 'report_history_screen.dart';
 
 class ReportDetailsScreen extends StatefulWidget {
-  const ReportDetailsScreen({required this.report, super.key});
+  const ReportDetailsScreen({required this.report, super.key, this.loadDetails, this.loadHistory, this.onConfirmDuplicate, this.onRejectDuplicate});
   final Map<String, dynamic> report;
+  final Future<Map<String, dynamic>> Function(String)? loadDetails;
+  final Future<List<Map<String, dynamic>>> Function(String)? loadHistory;
+  final Future<void> Function()? onConfirmDuplicate;
+  final Future<void> Function()? onRejectDuplicate;
 
   @override
   State<ReportDetailsScreen> createState() => _ReportDetailsScreenState();
@@ -19,6 +23,20 @@ class ReportDetailsScreen extends StatefulWidget {
 
 class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
   late Future<Map<String, dynamic>> _details;
+  bool _reviewing = false;
+
+  Future<void> _review(Future<void> Function() action) async {
+    if (_reviewing) return;
+    setState(() => _reviewing = true);
+    try {
+      await action();
+      if (mounted) Navigator.pop(context, true);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      if (mounted) setState(() => _reviewing = false);
+    }
+  }
   @override
   void initState() {
     super.initState();
@@ -26,7 +44,8 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
   }
 
   void _load() {
-    _details = const ReportRepository().getDetails(widget.report['id'].toString());
+    final id = widget.report['id'].toString();
+    _details = widget.loadDetails?.call(id) ?? const ReportRepository().getDetails(id);
   }
 
   @override
@@ -246,12 +265,19 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => ReportHistoryScreen(report: report),
+                  builder: (_) => ReportHistoryScreen(report: report, loadHistory: widget.loadHistory),
                 ),
               ),
               icon: const Icon(Icons.timeline),
               label: const Text('عرض سجل حالة البلاغ'),
             ),
+            if (widget.onConfirmDuplicate != null && widget.onRejectDuplicate != null) ...[
+              const SizedBox(height: 16),
+              if (_reviewing) const LinearProgressIndicator(),
+              FilledButton.icon(onPressed: _reviewing ? null : () => _review(widget.onConfirmDuplicate!), icon: const Icon(Icons.check), label: const Text('تأكيد التكرار')),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(onPressed: _reviewing ? null : () => _review(widget.onRejectDuplicate!), icon: const Icon(Icons.close), label: const Text('رفض التكرار')),
+            ],
           ],
         ),
       );
