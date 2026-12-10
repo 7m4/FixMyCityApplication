@@ -7,8 +7,9 @@ import '../../../../core/widgets/app_card.dart';
 import '../../data/repositories/report_repository.dart';
 
 class ReportHistoryScreen extends StatefulWidget {
-  const ReportHistoryScreen({required this.report, super.key});
+  const ReportHistoryScreen({required this.report, super.key, this.loadHistory});
   final Map<String, dynamic> report;
+  final Future<List<Map<String, dynamic>>> Function(String)? loadHistory;
   @override
   State<ReportHistoryScreen> createState() => _ReportHistoryScreenState();
 }
@@ -21,7 +22,8 @@ class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
     _load();
   }
   void _load() {
-    _history = const ReportRepository().getHistory(widget.report['id'].toString());
+    final id = widget.report['id'].toString();
+    _history = widget.loadHistory?.call(id) ?? const ReportRepository().getHistory(id);
   }
 
   @override
