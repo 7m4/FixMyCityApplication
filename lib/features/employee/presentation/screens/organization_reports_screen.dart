@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../reports/data/repositories/report_repository.dart' as shared;
 import '../../data/organization_report_repository.dart';
+import '../../../reports/presentation/screens/report_details_screen.dart' as citizen;
 
 class OrganizationReportsScreen extends StatefulWidget {
   const OrganizationReportsScreen({super.key});
@@ -131,9 +132,17 @@ class _OrganizationReportDetailsScreenState extends State<OrganizationReportDeta
     ])));
   }
 
-  Future<void> _open(String id) async {
-    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => OrganizationReportDetailsScreen(id: id)));
-    if (mounted) setState(_reload);
+  Future<void> _open(String id, {bool review = false}) async {
+    final changed = await Navigator.push<bool>(context, MaterialPageRoute<bool>(
+      builder: (_) => citizen.ReportDetailsScreen(
+        report: {'id': id},
+        loadDetails: _repository.details,
+        loadHistory: _repository.history,
+        onConfirmDuplicate: review ? () => _repository.review(widget.id, id, true) : null,
+        onRejectDuplicate: review ? () => _repository.review(widget.id, id, false) : null,
+      ),
+    ));
+    if (mounted && changed == true) setState(_reload);
   }
 
   @override
@@ -156,13 +165,11 @@ class _OrganizationReportDetailsScreenState extends State<OrganizationReportDeta
             final notes = await _notes('سبب فك الارتباط');
             if (notes != null && mounted) await _run(() => _repository.unlink(row['id'].toString(), notes));
           }, child: const Text('فك الارتباط')))),
-          _section('البلاغات المحتمل تكرارها', _potential, (row) => Column(children: [
-            ListTile(title: Text('${row['trackingNumber']}'), subtitle: Text('${row['createdAt'] ?? ''}'), onTap: () => _open(row['id'].toString())),
-            Wrap(children: [
-              TextButton(onPressed: _busy ? null : () => _run(() => _repository.review(widget.id, row['id'].toString(), true)), child: const Text('تأكيد التكرار')),
-              TextButton(onPressed: _busy ? null : () => _run(() => _repository.review(widget.id, row['id'].toString(), false)), child: const Text('ليس مكرراً')),
-            ]),
-          ])),
+          _section('البلاغات المحتمل تكرارها', _potential, (row) => ListTile(
+            title: Text('${row['trackingNumber']}'),
+            subtitle: Text('${row['createdAt'] ?? ''}'),
+            onTap: _busy ? null : () => _open(row['id'].toString(), review: true),
+          )),
         ]);
       }),
     );
