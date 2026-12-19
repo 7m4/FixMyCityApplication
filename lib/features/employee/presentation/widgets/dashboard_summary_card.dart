@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
 import '../../logic/employee_report_queries.dart';
@@ -23,7 +24,7 @@ class DashboardSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'البلاغات المسندة للقسم',
+            'البلاغات المعروضة',
             style: TextStyle(
               color: Colors.white,
               fontSize: 16,
@@ -42,30 +43,13 @@ class DashboardSummaryCard extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(
-                child: _buildSummaryItem(
-                  completed,
-                  'منتهية',
-                ),
-              ),
+              Expanded(child: _buildSummaryItem(completed, 'منتهية')),
               const SizedBox(width: 8),
-              Expanded(
-                child: _buildSummaryItem(
-                  inProgress,
-                  'قيد العمل',
-                ),
-              ),
+              Expanded(child: _buildSummaryItem(inProgress, 'قيد العمل')),
               const SizedBox(width: 8),
-              Expanded(
-                child: _buildSummaryItem(
-                  pending,
-                  'بانتظار الموافقة',
-                ),
-              ),
+              Expanded(child: _buildSummaryItem(pending, 'بانتظار الموافقة')),
               const SizedBox(width: 8),
-              Expanded(
-                child: _buildSummaryItem(rejected, 'مرفوض'),
-              ),
+              Expanded(child: _buildSummaryItem(rejected, 'مرفوض')),
             ],
           ),
         ],
@@ -99,5 +83,4 @@ class DashboardSummaryCard extends StatelessWidget {
       ),
     );
   }
-
 }

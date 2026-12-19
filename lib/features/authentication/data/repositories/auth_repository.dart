@@ -13,18 +13,19 @@ class AuthSession {
   List<String> roles = [];
 
   bool get canUseEmployee => roles.any((role) {
-        final name = role.toLowerCase();
-        return name == 'orgadmin' || name == 'employee' ||
-            name == 'organizationadmin';
-      });
+    final name = role.toLowerCase();
+    return name == 'orgadmin';
+  });
   bool get canUseAdmin => roles.any((role) {
-        final name = role.toLowerCase();
-        return name == 'sysadmin' || name == 'systemadmin';
-      });
+    final name = role.toLowerCase();
+    return name == 'sysadmin' || name == 'systemadmin';
+  });
 
   Future<void> _accept(Map<String, dynamic> response) async {
     final data = response['data'];
-    if (data is! Map) throw const ApiException('استجابة تسجيل الدخول غير صالحة.');
+    if (data is! Map) {
+      throw const ApiException('استجابة تسجيل الدخول غير صالحة.');
+    }
     final access = data['accessToken']?.toString() ?? '';
     final refresh = data['refreshToken']?.toString() ?? '';
     if (access.isEmpty || refresh.isEmpty) {
@@ -42,9 +43,11 @@ class AuthSession {
   }
 
   Future<void> login(String nationalId, String password) async {
-    final response = await ApiClient.instance.post('/api/Auth/login',
-        body: {'nationalId': nationalId, 'password': password},
-        authenticated: false);
+    final response = await ApiClient.instance.post(
+      '/api/Auth/login',
+      body: {'nationalId': nationalId, 'password': password},
+      authenticated: false,
+    );
     await _accept(response);
   }
 
@@ -58,19 +61,22 @@ class AuthSession {
     required String email,
     required String password,
   }) async {
-    final date = '${birthDate.year.toString().padLeft(4, '0')}-${birthDate.month.toString().padLeft(2, '0')}-${birthDate.day.toString().padLeft(2, '0')}';
-    final response = await ApiClient.instance.post('/api/Auth/register',
-        authenticated: false,
-        body: {
-          'firstName': firstName,
-          'middleName': middleName,
-          'lastName': lastName,
-          'nationalId': nationalId,
-          'birthDate': date,
-          'phone': phone,
-          'email': email,
-          'password': password
-        });
+    final date =
+        '${birthDate.year.toString().padLeft(4, '0')}-${birthDate.month.toString().padLeft(2, '0')}-${birthDate.day.toString().padLeft(2, '0')}';
+    final response = await ApiClient.instance.post(
+      '/api/Auth/register',
+      authenticated: false,
+      body: {
+        'firstName': firstName,
+        'middleName': middleName,
+        'lastName': lastName,
+        'nationalId': nationalId,
+        'birthDate': date,
+        'phone': phone,
+        'email': email,
+        'password': password,
+      },
+    );
     await _accept(response);
   }
 
@@ -78,8 +84,11 @@ class AuthSession {
     final refresh = await _storage.readRefreshToken();
     if (refresh != null && refresh.isNotEmpty) {
       try {
-        await ApiClient.instance.post('/api/Auth/logout',
-            body: {'refreshToken': refresh}, authenticated: false);
+        await ApiClient.instance.post(
+          '/api/Auth/logout',
+          body: {'refreshToken': refresh},
+          authenticated: false,
+        );
       } catch (_) {
         // Always clear the local session, including when offline.
       }
@@ -98,13 +107,17 @@ class AuthSession {
   }
 
   Future<void> changePhone(String value) async {
-    await ApiClient.instance.put('/api/Users/me/phone',
-        body: {'phoneNumber': value});
+    await ApiClient.instance.put(
+      '/api/Users/me/phone',
+      body: {'phoneNumber': value},
+    );
     phoneNumber = value;
   }
 
   Future<void> changePassword(String current, String next) async {
-    await ApiClient.instance.put('/api/Users/me/password',
-        body: {'currentPassword': current, 'newPassword': next});
+    await ApiClient.instance.put(
+      '/api/Users/me/password',
+      body: {'currentPassword': current, 'newPassword': next},
+    );
   }
 }

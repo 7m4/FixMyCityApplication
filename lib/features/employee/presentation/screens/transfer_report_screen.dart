@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../widgets/transfer_report_card.dart';
 import '../widgets/report_action_fields.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -6,17 +7,21 @@ import '../../logic/controllers/report_action_rules.dart';
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
+import '../../../report_creation/data/models/creation_options.dart';
 
 class TransferReportScreen extends StatefulWidget {
   const TransferReportScreen({
     super.key,
     required this.report,
+    required this.options,
     required this.onTransfer,
     required this.onCancel,
   });
 
   final SampleReport report;
-  final void Function(String department, String reason, String notes) onTransfer;
+  final CreationOptions options;
+  final Future<void> Function(int organizationId, int issueTypeId, String notes)
+  onTransfer;
   final VoidCallback onCancel;
 
   @override
@@ -24,27 +29,12 @@ class TransferReportScreen extends StatefulWidget {
 }
 
 class _TransferReportScreenState extends State<TransferReportScreen> {
-  static const _departments = [
-    'إدارة صيانة الطرق',
-    'إدارة الأرصفة',
-    'قسم الإنارة',
-    'قسم النظافة',
-  ];
-
-  late String _selectedDepartment;
-  final _reasonController = TextEditingController(
-    text: 'يتطلب البلاغ تدخل فريق صيانة الطرق لمعاينة الحفرة وإصلاح طبقة الإسفلت.',
-  );
-  final _notesController = TextEditingController(
-    text: 'يرجى إعطاء الأولوية للموقع لقربه من دوار الجيش.',
-  );
+  int? _selectedDepartment;
+  int? _selectedIssue;
+  bool _saving = false;
   bool _showReasonError = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedDepartment = _departments.first;
-  }
+  final _reasonController = TextEditingController();
+  final _notesController = TextEditingController();
 
   @override
   void dispose() {
@@ -53,18 +43,39 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
     super.dispose();
   }
 
-  void _confirmTransfer() {
+  Future<void> _confirmTransfer() async {
+    final organization = _selectedDepartment;
+    final issue = _selectedIssue;
+    if (_saving || organization == null || issue == null) return;
     final reason = _reasonController.text.trim();
     if (!ReportActionRules.validTransferReason(reason)) {
       setState(() => _showReasonError = true);
       return;
     }
-
-    widget.onTransfer(
-      _selectedDepartment,
+    final notes = [
       reason,
       _notesController.text.trim(),
-    );
+    ].where((value) => value.isNotEmpty).join('\n');
+    if (notes.length > 1000) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('السبب والملاحظات يجب ألا تتجاوز 1000 حرف.'),
+        ),
+      );
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await widget.onTransfer(organization, issue, notes);
+      if (mounted) Navigator.pop(context, true);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -98,30 +109,52 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
               const SizedBox(height: 20),
               ReportActionLabel('القسم المستلم *'),
               const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
+              DropdownButtonFormField<int>(
                 initialValue: _selectedDepartment,
                 isExpanded: true,
                 decoration: reportActionDecoration(),
-                items: _departments
+                items: widget.options.organizations
                     .map(
-                      (department) => DropdownMenuItem(
-                        value: department,
-                        child: Text(department),
+                      (org) => DropdownMenuItem(
+                        value: org.id,
+                        child: Text(org.name),
                       ),
                     )
                     .toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _selectedDepartment = value);
-                  }
-                },
+                onChanged: _saving
+                    ? null
+                    : (id) => setState(() {
+                        _selectedDepartment = id;
+                        _selectedIssue = null;
+                      }),
               ),
-              const SizedBox(height: 7),
-              const Text(
-                'معالجة الحفر وأضرار الطرق والأرصفة',
-                textAlign: TextAlign.right,
-                style: TextStyle(color: AppColors.hint, fontSize: 12),
-              ),
+              if (_selectedDepartment != null) ...[
+                const SizedBox(height: 12),
+                ReportActionLabel('نوع المشكلة *'),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<int>(
+                  key: ValueKey(_selectedDepartment),
+                  initialValue: _selectedIssue,
+                  isExpanded: true,
+                  decoration: reportActionDecoration(),
+                  items: widget.options.issues
+                      .where(
+                        (item) => item.organizationId == _selectedDepartment,
+                      )
+                      .map(
+                        (item) => DropdownMenuItem(
+                          value: item.id,
+                          child: Text(item.name),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: _saving
+                      ? null
+                      : (id) => setState(() {
+                          _selectedIssue = id;
+                        }),
+                ),
+              ],
               const SizedBox(height: 20),
               ReportActionLabel('سبب التحويل *'),
               const SizedBox(height: 8),
@@ -166,11 +199,21 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
                 'سينتقل البلاغ إلى قائمة القسم المستلم، مع الاحتفاظ بسجل الإجراءات السابقة.',
               ),
               const SizedBox(height: 22),
-              AppButton(label: 'تأكيد تحويل البلاغ',
-                height: 50, onPressed: _confirmTransfer),
+              AppButton(
+                label: 'تأكيد تحويل البلاغ',
+                height: 50,
+                isLoading: _saving,
+                onPressed: _selectedDepartment == null || _selectedIssue == null
+                    ? null
+                    : _confirmTransfer,
+              ),
               const SizedBox(height: 8),
-              AppButton(label: 'إلغاء', height: 48, outlined: true,
-                onPressed: widget.onCancel),
+              AppButton(
+                label: 'إلغاء',
+                height: 48,
+                outlined: true,
+                onPressed: _saving ? null : widget.onCancel,
+              ),
             ],
           ),
         ),
@@ -186,9 +229,7 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.22),
-        ),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
       ),
       child: Text(
         message,

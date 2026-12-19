@@ -1,6 +1,7 @@
 class SampleReport {
   SampleReport({
     required this.id,
+    this.trackingNumber,
     required this.title,
     required this.description,
     required this.location,
@@ -20,6 +21,7 @@ class SampleReport {
   }) : actionHistory = actionHistory ?? [];
 
   final String id;
+  final String? trackingNumber;
   final String title;
   final String description;
   final String location;

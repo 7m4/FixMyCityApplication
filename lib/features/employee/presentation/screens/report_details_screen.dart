@@ -1,15 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/widgets/status_chip.dart';
 import '../widgets/employee_report_sections.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
+import '../../../reports/presentation/widgets/report_details_map.dart';
 
 class ReportDetailsScreen extends StatelessWidget {
   const ReportDetailsScreen({
     super.key,
     required this.report,
+    required this.reportData,
     required this.onBack,
     required this.onEditStatus,
     required this.onTransferReport,
@@ -17,10 +20,11 @@ class ReportDetailsScreen extends StatelessWidget {
   });
 
   final SampleReport report;
+  final Map<String, dynamic> reportData;
   final VoidCallback onBack;
-  final VoidCallback onEditStatus;
-  final VoidCallback onTransferReport;
-  final VoidCallback onReviewDuplicates;
+  final VoidCallback? onEditStatus;
+  final VoidCallback? onTransferReport;
+  final VoidCallback? onReviewDuplicates;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +63,7 @@ class ReportDetailsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      report.id,
+                      report.trackingNumber ?? report.id,
                       textDirection: TextDirection.ltr,
                       style: const TextStyle(
                         color: AppColors.navy,
@@ -96,7 +100,7 @@ class ReportDetailsScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      'موضع صورة البلاغ الأصلية',
+                      'صورة البلاغ غير متاحة من الخادم',
                       style: TextStyle(color: AppColors.text),
                     ),
                   ],
@@ -112,10 +116,7 @@ class ReportDetailsScreen extends StatelessWidget {
                     Text(
                       report.description,
                       textAlign: TextAlign.right,
-                      style: TextStyle(
-                        color: AppColors.navy,
-                        height: 1.6,
-                      ),
+                      style: TextStyle(color: AppColors.navy, height: 1.6),
                     ),
                     const Divider(height: 24),
                     reportDetailRow('نوع المشكلة', report.category),
@@ -129,19 +130,7 @@ class ReportDetailsScreen extends StatelessWidget {
                   children: [
                     reportSectionTitle('موقع البلاغ'),
                     const SizedBox(height: 12),
-                    Container(
-                      height: 95,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.location_on,
-                        color: AppColors.primary,
-                        size: 36,
-                      ),
-                    ),
+                    ReportDetailsMap(report: reportData),
                     const SizedBox(height: 10),
                     reportDetailRow('الموقع', report.location),
                     const SizedBox(height: 8),
@@ -158,7 +147,9 @@ class ReportDetailsScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     reportDetailRow(
                       'آخر تحديث',
-                      report.lastUpdated.isEmpty ? report.date : report.lastUpdated,
+                      report.lastUpdated.isEmpty
+                          ? report.date
+                          : report.lastUpdated,
                     ),
                     if (report.actionHistory.isNotEmpty) ...[
                       const Divider(height: 24),
@@ -198,7 +189,7 @@ class ReportDetailsScreen extends StatelessWidget {
               const SizedBox(height: 10),
               _actionButton(
                 context,
-                'مراجعة البلاغات المتكررة - ${report.possibleDuplicateIds.length}',
+                'مراجعة البلاغات المتكررة',
                 onPressed: onReviewDuplicates,
               ),
               const SizedBox(height: 16),
@@ -212,15 +203,12 @@ class ReportDetailsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const Center(
-                child: Text(
-                  'نموذج تجريبي · بيانات افتراضية',
-                  style: TextStyle(
-                    color: AppColors.hint,
-                    fontSize: 12,
-                  ),
+              if (onEditStatus == null && onReviewDuplicates == null)
+                const Text(
+                  'تعديل الحالة ومراجعة التكرار غير متاحين حاليًا.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.hint, fontSize: 12),
                 ),
-              ),
             ],
           ),
         ),
@@ -232,7 +220,10 @@ class ReportDetailsScreen extends StatelessWidget {
 
   Widget _statusChip(String status) => StatusChip(status: status);
 
-  Widget _actionButton(BuildContext context, String title, {
-    required VoidCallback onPressed, bool filled = false,
+  Widget _actionButton(
+    BuildContext context,
+    String title, {
+    required VoidCallback? onPressed,
+    bool filled = false,
   }) => AppButton(label: title, outlined: !filled, onPressed: onPressed);
 }
