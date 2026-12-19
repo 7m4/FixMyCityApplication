@@ -1,46 +1,39 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
-import '../../logic/employee_report_queries.dart';
+import '../../../authentication/data/repositories/auth_repository.dart';
 import '../widgets/dashboard_summary_card.dart';
 import '../widgets/manager_report_card.dart';
-
-class DashboardSampleData {
-  DashboardSampleData._();
-
-  static const employeeName = 'أحمد';
-  static const departmentName = 'مديرية الأشغال العامة';
-}
 
 class ManagerDashboardScreen extends StatefulWidget {
   const ManagerDashboardScreen({
     super.key,
     required this.reports,
     this.onReportTap,
+    required this.selectedStatus,
+    required this.onStatusSelected,
   });
 
   final List<SampleReport> reports;
   final ValueChanged<SampleReport>? onReportTap;
+  final int? selectedStatus;
+  final ValueChanged<int?> onStatusSelected;
 
   @override
-  State<ManagerDashboardScreen> createState() =>
-      _ManagerDashboardScreenState();
+  State<ManagerDashboardScreen> createState() => _ManagerDashboardScreenState();
 }
 
 class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
-  String _selectedFilter = 'الكل';
-
-  static const _filters = [
-    'الكل',
-    'بانتظار الموافقة',
-    'قيد العمل',
-    'المنتهية',
-    'مرفوض',
+  static const _filters = <(int?, String)>[
+    (null, 'الكل'),
+    (0, 'بانتظار الموافقة'),
+    (1, 'جديد'),
+    (3, 'قيد العمل'),
+    (4, 'المنتهية'),
+    (5, 'مرفوض'),
   ];
-
-  List<SampleReport> get _filteredReports =>
-      EmployeeReportQueries.filter(widget.reports, _selectedFilter);
 
   @override
   Widget build(BuildContext context) {
@@ -63,18 +56,13 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
               const SizedBox(height: 14),
               _buildReportsCount(),
               const SizedBox(height: 12),
-              ..._filteredReports.map((report) => ManagerReportCard(report: report,
-                onTap: () => widget.onReportTap?.call(report))),
-              const SizedBox(height: 12),
-              const Center(
-                child: Text(
-                  'نموذج تجريبي · بيانات افتراضية',
-                  style: TextStyle(
-                    color: AppColors.hint,
-                    fontSize: 12,
-                  ),
+              ...widget.reports.map(
+                (report) => ManagerReportCard(
+                  report: report,
+                  onTap: () => widget.onReportTap?.call(report),
                 ),
               ),
+              const SizedBox(height: 12),
               const SizedBox(height: 16),
             ],
           ),
@@ -90,7 +78,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text(
-          'مرحباً، ${DashboardSampleData.employeeName}',
+          'مرحباً، ${AuthSession.instance.firstName}',
           style: const TextStyle(
             color: AppColors.navy,
             fontSize: 23,
@@ -99,7 +87,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          '${DashboardSampleData.departmentName} · ملخص بلاغات القسم',
+          'ملخص البلاغات المعروضة',
           style: const TextStyle(color: AppColors.text, fontSize: 13),
         ),
       ],
@@ -125,13 +113,15 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: _filters.map((filter) {
-          final selected = _selectedFilter == filter;
+          final selected = widget.selectedStatus == filter.$1;
           return Padding(
             padding: const EdgeInsetsDirectional.only(end: 7),
             child: ChoiceChip(
-              label: Text(filter),
+              label: Text(filter.$2),
               selected: selected,
-              onSelected: (_) => setState(() => _selectedFilter = filter),
+              onSelected: (_) {
+                if (!selected) widget.onStatusSelected(filter.$1);
+              },
               selectedColor: AppColors.primary,
               backgroundColor: Colors.white,
               labelStyle: TextStyle(
@@ -157,7 +147,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          '${_filteredReports.length} بلاغاً',
+          '${widget.reports.length} بلاغاً',
           style: const TextStyle(color: AppColors.hint, fontSize: 12),
         ),
         const Text(
@@ -171,5 +161,4 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       ],
     );
   }
-
 }

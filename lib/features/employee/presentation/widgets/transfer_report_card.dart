@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/widgets/app_card.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -25,7 +26,7 @@ class TransferReportCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            report.id,
+            report.trackingNumber ?? report.id,
             textDirection: TextDirection.ltr,
             style: const TextStyle(color: AppColors.hint, fontSize: 12),
           ),
@@ -54,5 +55,4 @@ class TransferReportCard extends StatelessWidget {
       ),
     );
   }
-
 }
