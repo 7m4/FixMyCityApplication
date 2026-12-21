@@ -40,7 +40,9 @@ class _DuplicateReportsScreenState extends State<DuplicateReportsScreen> {
     final parentId = details['linkedToReportId']?.toString();
     final parent = parentId != null && parentId.isNotEmpty
         ? await repo.details(parentId) : null;
-    final children = await repo.duplicates(widget.report.id);
+    // The server rejects GET /duplicates for a linked child. Only a primary
+    // report has child reports; for a linked report show its parent instead.
+    final children = parent == null ? await repo.duplicates(widget.report.id) : <Map<String, dynamic>>[];
     final currentStatus = shared.reportStatusLabel(details['status']);
     final potential = parent == null && children.isEmpty && currentStatus == 'جديد'
         ? await repo.potentialDuplicates(widget.report.id) : <Map<String, dynamic>>[];

@@ -18,6 +18,7 @@ class ReportDetailsScreen extends StatelessWidget {
     required this.onEditStatus,
     required this.onTransferReport,
     required this.onReviewDuplicates,
+    this.potentialCount,
   });
 
   final SampleReport report;
@@ -26,6 +27,7 @@ class ReportDetailsScreen extends StatelessWidget {
   final VoidCallback? onEditStatus;
   final VoidCallback? onTransferReport;
   final VoidCallback? onReviewDuplicates;
+  final int? potentialCount;
 
   @override
   Widget build(BuildContext context) {
@@ -168,7 +170,7 @@ class ReportDetailsScreen extends StatelessWidget {
               const SizedBox(height: 10),
               _actionButton(
                 context,
-                'إدارة البلاغات المكررة والمرتبطة',
+                potentialCount == null ? 'إدارة البلاغات المكررة والمرتبطة' : 'مراجعة التكرار ($potentialCount)',
                 onPressed: onReviewDuplicates,
               ),
               const SizedBox(height: 16),

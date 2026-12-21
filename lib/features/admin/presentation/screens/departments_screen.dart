@@ -5,14 +5,11 @@ import '../widgets/admin_widgets.dart';
 
 class DepartmentsScreen extends StatefulWidget {
   const DepartmentsScreen({super.key, required this.departments, required this.onAdd,
-    required this.onOpen, required this.onRefresh, required this.onRegionChanged,
-    required this.selectedRegion, required this.loading, this.error, this.onLoadMore});
+    required this.onOpen, required this.onRefresh, required this.loading, this.error, this.onLoadMore});
   final List<Department> departments;
   final VoidCallback? onAdd;
   final ValueChanged<Department>? onOpen;
   final VoidCallback? onRefresh;
-  final ValueChanged<int?>? onRegionChanged;
-  final int? selectedRegion;
   final bool loading;
   final String? error;
   final VoidCallback? onLoadMore;
@@ -37,13 +34,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
         IconButton(onPressed: widget.onRefresh, icon: const Icon(Icons.refresh), tooltip: 'تحديث الأقسام'),
         FilledButton(onPressed: widget.onAdd, child: const Icon(Icons.add)),
       ])),
-      Padding(padding: const EdgeInsets.all(18), child: DropdownButtonFormField<int>(
-        initialValue: widget.selectedRegion ?? 0, isExpanded: true,
-        decoration: const InputDecoration(labelText: 'المحافظة'),
-        items: [const DropdownMenuItem<int>(value: 0, child: Text('جميع المحافظات')),
-          for (final entry in regionNames.entries) DropdownMenuItem(value: entry.key, child: Text(entry.value))],
-        onChanged: widget.onRegionChanged == null ? null : (value) => widget.onRegionChanged!(value == 0 ? null : value),
-      )),
+      const SizedBox(height: 12),
       if (widget.loading) const LinearProgressIndicator(),
       if (widget.error != null) ListTile(title: Text(widget.error!), trailing: TextButton(onPressed: widget.onRefresh, child: const Text('إعادة المحاولة'))),
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 0, 18, 20), children: [

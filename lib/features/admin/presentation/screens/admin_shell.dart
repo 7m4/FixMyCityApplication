@@ -21,7 +21,6 @@ class _AdminShellState extends State<AdminShell> {
   int _tab = 0;
   final _departments = <Department>[];
   int _page = 1;
-  int? _region;
   bool _hasMore = true;
   bool _loading = true;
   String? _error;
@@ -36,7 +35,7 @@ class _AdminShellState extends State<AdminShell> {
     final page = next ? _page + 1 : 1;
     setState(() { _loading = true; _error = null; });
     try {
-      final rows = await widget.repository.getOrganizations(page: page, size: _size, region: _region);
+      final rows = await widget.repository.getOrganizations(page: page, size: _size);
       if (!mounted || revision != _revision) return;
       setState(() {
         if (!next) _departments.clear();
@@ -85,7 +84,6 @@ class _AdminShellState extends State<AdminShell> {
       const ReportsMapScreen(reports: [], departments: [], onReportTap: null, available: false),
       DepartmentsScreen(departments: _departments, onAdd: _createDepartment,
         onOpen: _loading ? null : _openDepartment, onRefresh: _loading ? null : () => _load(),
-        selectedRegion: _region, onRegionChanged: (value) { _region = value; _load(); },
         loading: _loading, error: _error,
         onLoadMore: !_loading && _error == null && _hasMore && _departments.isNotEmpty ? () => _load(next: true) : null),
       const ProfileScreen(),

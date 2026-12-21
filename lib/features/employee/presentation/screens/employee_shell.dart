@@ -25,6 +25,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
   SampleReport? _selectedReport;
   Map<String, dynamic>? _selectedDetails;
   bool _openingTransfer = false;
+  int? _potentialCount;
   int? _statusFilter;
   int? _issueFilter;
   final Map<int, String> _knownIssues = {};
@@ -105,6 +106,15 @@ class _EmployeeShellState extends State<EmployeeShell> {
     try {
       final detail = await _repository.details(report.id);
       final history = await _repository.history(report.id);
+      int? potentialCount;
+      if (shared.reportStatusLabel(detail['status']) == 'جديد' &&
+          detail['linkedToReportId'] == null && (int.tryParse('${detail['linkedReportsCount']}') ?? 0) == 0) {
+        try {
+          potentialCount = (await _repository.potentialDuplicates(report.id)).length;
+        } catch (_) {
+          // The review screen can retry independently. Do not hide report details.
+        }
+      }
       if (!mounted) return;
       setState(() {
         _selectedReport = _fromJson(
@@ -117,6 +127,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
               .toList(),
         );
         _selectedDetails = detail;
+        _potentialCount = potentialCount;
         final issueId = int.tryParse('${detail['issueTypeId']}');
         if (issueId != null && detail['issueTypeName'] != null) {
           _knownIssues[issueId] = detail['issueTypeName'].toString();
@@ -305,6 +316,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
                             ? null
                             : () => _openTransfer(_selectedReport!),
                         onReviewDuplicates: _canReview ? () => _openDuplicates(_selectedReport!) : null,
+                        potentialCount: _potentialCount,
                       )
                     : IndexedStack(index: _tab, children: pages),
               ),
