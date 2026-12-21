@@ -23,7 +23,7 @@ class _PortalScreenState extends State<PortalScreen> {
     final entries = <(int, IconData, String, String)>[
       (0, Icons.person, 'بوابة المواطن', 'قدّم بلاغاتك وتابع حالتها في مدينتك.'),
       if (_session.canUseEmployee)
-        (1, Icons.work, 'بوابة الموظف', 'إدارة بلاغات مؤسستك.'),
+        (1, Icons.work, 'بوابة مسؤول المؤسسة', 'إدارة بلاغات مؤسستك.'),
       if (_session.canUseAdmin)
         (2, Icons.admin_panel_settings_outlined, 'بوابة المسؤول العام',
           'إدارة الجهات وأنواع البلاغات.'),

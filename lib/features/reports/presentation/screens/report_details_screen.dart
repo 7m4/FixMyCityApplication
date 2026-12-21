@@ -191,7 +191,8 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                       ),
                     ),
                     Text(
-                      report['location']?.toString() ?? '-',
+                      report['latitude'] != null && report['longitude'] != null
+                          ? '${report['latitude']}, ${report['longitude']}' : 'غير متاح',
                       style: const TextStyle(
                         color: AppColors.navy,
                         fontWeight: FontWeight.w600,
@@ -200,22 +201,7 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                     ),
                     const SizedBox(height: 12),
                     ReportDetailsMap(report: report),
-                    Divider(color: Color(0xFFD9E3E7)),
-                    Text(
-                      "معلم قريب",
-                      style: const TextStyle(
-                        color: AppColors.text,
-                        fontSize: 12,
-                      ),
-                    ),
-                    Text(
-                      report['landmark']?.toString() ?? '-',
-                      style: const TextStyle(
-                        color: AppColors.navy,
-                        fontWeight: FontWeight.w600,
-                        height: 1.6,
-                      ),
-                    ),
+
                   ],
                 ),
               ),

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../widgets/update_report_status_card.dart';
-import '../../../reports/data/repositories/report_repository.dart';
+import '../../data/organization_report_repository.dart';
 import '../widgets/report_action_fields.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../logic/controllers/report_action_rules.dart';
@@ -14,9 +14,11 @@ class UpdateReportStatusScreen extends StatefulWidget {
     required this.report,
     required this.onSave,
     required this.onCancel,
+    this.repository = const OrganizationReportRepository(),
   });
 
   final SampleReport report;
+  final OrganizationReportRepository repository;
   final void Function(String status, String notes, String rejectionReason) onSave;
   final VoidCallback onCancel;
 
@@ -26,35 +28,21 @@ class UpdateReportStatusScreen extends StatefulWidget {
 }
 
 class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
-  static const _statuses = [
-    'قيد العمل',
-    'تم الحل',
-    'مرفوض',
-  ];
+  List<String> get _statuses => switch (widget.report.status) {
+    'بانتظار الموافقة' => const ['جديد', 'مرفوض'],
+    'جديد' => const ['قيد العمل', 'تم الحل', 'مرفوض'],
+    'قيد العمل' => const ['تم الحل', 'مرفوض'],
+    _ => const [],
+  };
 
-  late String _selectedStatus;
+  String? _selectedStatus;
   final _notesController = TextEditingController();
   final _rejectionController = TextEditingController();
-  Map<String, dynamic>? _serverReport;
-  bool _loading = true;
   bool _saving = false;
-  String? _error;
 
   bool _showRejectionError = false;
 
-  bool get _requiresRejectionReason => ReportActionRules.requiresRejectionReason(_selectedStatus);
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedStatus = widget.report.status == 'بانتظار الموافقة'
-        ? 'مرفوض'
-        : widget.report.status;
-    if (!_statuses.contains(_selectedStatus)) {
-      _selectedStatus = _statuses.first;
-    }
-    _load();
-  }
+  bool get _requiresRejectionReason => ReportActionRules.requiresRejectionReason(_selectedStatus ?? '');
 
   @override
   void dispose() {
@@ -63,42 +51,21 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
-    try {
-      final guid = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
-      if (!guid.hasMatch(widget.report.id)) {
-        throw StateError('هذا بلاغ تجريبي وليس بلاغاً من الخادم.');
-      }
-      final data = await const ReportRepository().getStatusForEdit(widget.report.id);
-      if (!mounted) return;
-      setState(() {
-        _serverReport = data;
-        final label = reportStatusLabel(data['status']);
-        _selectedStatus = label == 'قيد التنفيذ' ? 'قيد العمل' :
-            (_statuses.contains(label) ? label : _statuses.first);
-        _loading = false;
-      });
-    } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _loading = false; });
-    }
-  }
-
   Future<void> _save() async {
-    if (_saving || _serverReport == null) return;
-    if (!ReportActionRules.validStatusReason(_selectedStatus, _rejectionController.text)) {
+    if (_saving || _selectedStatus == null) return;
+    if (!ReportActionRules.validStatusReason(_selectedStatus!, _rejectionController.text)) {
       setState(() => _showRejectionError = true);
       return;
     }
     setState(() => _saving = true);
     try {
-      final status = {'قيد العمل': 3, 'تم الحل': 4, 'مرفوض': 5}[_selectedStatus]!;
+      final status = {'جديد': 1, 'قيد العمل': 3, 'تم الحل': 4, 'مرفوض': 5}[_selectedStatus]!;
       final notes = [_notesController.text.trim(),
         if (_requiresRejectionReason) _rejectionController.text.trim()]
         .where((value) => value.isNotEmpty).join('\n');
-      await const ReportRepository().updateStatus(widget.report.id, status, notes);
+      await widget.repository.updateStatus(widget.report.id, status, notes);
       if (!mounted) return;
-      widget.onSave(_selectedStatus, _notesController.text.trim(),
+      widget.onSave(_selectedStatus!, _notesController.text.trim(),
         _requiresRejectionReason ? _rejectionController.text.trim() : '');
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
@@ -109,8 +76,6 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error != null) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(_error!), TextButton(onPressed: _load, child: const Text('إعادة المحاولة')), TextButton(onPressed: widget.onCancel, child: const Text('إلغاء'))]));
     return ListView(
       padding: EdgeInsets.zero,
       children: [
@@ -137,14 +102,12 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
               ),
               const SizedBox(height: 20),
               StatusReportCard(report: widget.report),
-              Text('رقم التتبع: ${_serverReport?['trackingNo'] ?? '-'}'),
-              Text('الحالة الحالية: ${reportStatusLabel(_serverReport?['status'])}'),
-              Text('التاريخ: ${_serverReport?['date'] ?? '-'}'),
               const SizedBox(height: 20),
               ReportActionLabel('الحالة الجديدة'),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: _selectedStatus,
+                hint: const Text('اختر الحالة الجديدة'),
                 isExpanded: true,
                 decoration: reportActionDecoration(),
                 items: _statuses
@@ -155,7 +118,7 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
                       ),
                     )
                     .toList(),
-                onChanged: (value) {
+                onChanged: _saving ? null : (value) {
                   if (value == null) return;
                   setState(() {
                     _selectedStatus = value;
@@ -224,10 +187,10 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
               ),
               const SizedBox(height: 22),
               AppButton(label: 'حفظ تحديث الحالة',
-                height: 50, onPressed: _saving ? () {} : _save),
+                height: 50, isLoading: _saving, onPressed: _selectedStatus == null || _saving ? null : _save),
               const SizedBox(height: 8),
               AppButton(label: 'إلغاء', height: 48, outlined: true,
-                onPressed: widget.onCancel),
+                onPressed: _saving ? null : widget.onCancel),
             ],
           ),
         ),

@@ -56,6 +56,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
               const SizedBox(height: 14),
               _buildReportsCount(),
               const SizedBox(height: 12),
+              if (widget.reports.isEmpty) const Center(child: Text('لا توجد بلاغات مطابقة')),
               ...widget.reports.map(
                 (report) => ManagerReportCard(
                   report: report,

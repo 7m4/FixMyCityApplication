@@ -22,7 +22,7 @@ class PrimaryDuplicateReportCard extends StatelessWidget {
             children: [
               StatusChip(status: primaryReport.status),
               const Text(
-                'البلاغ الأساسي',
+                'البلاغ الحالي',
                 style: TextStyle(color: AppColors.hint, fontSize: 11),
               ),
             ],
@@ -39,7 +39,7 @@ class PrimaryDuplicateReportCard extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           Text(
-            primaryReport.id,
+            primaryReport.trackingNumber ?? primaryReport.id,
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.right,
             style: const TextStyle(
@@ -85,7 +85,7 @@ class CandidateDuplicateReportCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(9),
                 ),
                 child: Text(
-                  report.duplicateDistance.isEmpty ? 'بلاغ مرتبط' : 'يبعد ${report.duplicateDistance}',
+                  report.duplicateDistance.isEmpty ? 'مرشح للتكرار' : 'يبعد ${report.duplicateDistance}',
                   style: const TextStyle(
                     color: AppColors.primary,
                     fontSize: 10,
@@ -108,7 +108,7 @@ class CandidateDuplicateReportCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            report.id,
+            report.trackingNumber ?? report.id,
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.right,
             style: const TextStyle(color: AppColors.hint, fontSize: 11),

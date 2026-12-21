@@ -25,7 +25,7 @@ class StatusReportCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            report.id,
+            report.trackingNumber ?? report.id,
             textDirection: TextDirection.ltr,
             style: const TextStyle(color: AppColors.hint, fontSize: 12),
           ),

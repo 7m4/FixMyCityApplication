@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../services/secure_token_storage.dart';
 
@@ -60,12 +61,15 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
     bool authenticated = true,
-  }) => _request('POST', path, body: body, authenticated: authenticated);
+    bool retry = true,
+  }) => _request('POST', path, body: body, authenticated: authenticated, retry: retry);
 
   Future<Map<String, dynamic>> patch(
     String path, {
     Map<String, dynamic>? body,
   }) => _request('PATCH', path, body: body);
+
+  Future<Map<String, dynamic>> delete(String path) => _request('DELETE', path);
 
   Future<Map<String, dynamic>> put(String path, {Map<String, dynamic>? body}) =>
       _request('PUT', path, body: body);
@@ -85,9 +89,11 @@ class ApiClient {
       final request = await client
           .openUrl(method, uri)
           .timeout(const Duration(seconds: 20));
+      request.followRedirects = false;
       request.headers.contentType = ContentType.json;
+      String? token;
       if (authenticated) {
-        final token = await _storage.readAccessToken();
+        token = await _storage.readAccessToken();
         if (token == null || token.isEmpty) {
           throw const ApiException('يرجى تسجيل الدخول أولاً.', 401);
         }
@@ -101,7 +107,7 @@ class ApiClient {
       if (response.statusCode == 401 &&
           authenticated &&
           retry &&
-          await _refresh()) {
+          await _refreshAfterUnauthorized(token)) {
         return await _request(
           method,
           path,
@@ -130,6 +136,83 @@ class ApiClient {
     }
   }
 
+  /// Downloads a protected attachment as bytes, not as a JSON response.
+  Future<Uint8List> getImage(String path, {bool retry = true}) async {
+    final token = await _storage.readAccessToken();
+    if (token == null || token.isEmpty) {
+      throw const ApiException('يرجى تسجيل الدخول أولاً.', 401);
+    }
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+    try {
+      final request = await client.getUrl(Uri.parse('$baseUrl$path'));
+      request.followRedirects = false;
+      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      final response = await request.close().timeout(const Duration(seconds: 45));
+      if (response.statusCode == 401 && retry) {
+        await response.drain<void>();
+        if (await _refreshAfterUnauthorized(token)) {
+          return getImage(path, retry: false);
+        }
+        throw const ApiException('انتهت الجلسة. يرجى تسجيل الدخول.', 401);
+      }
+      if (response.statusCode != 200) {
+        final raw = await response.transform(utf8.decoder).join();
+        _unwrap(_decode(raw, response.statusCode), response.statusCode);
+        throw ApiException('تعذر تحميل الصورة.', response.statusCode);
+      }
+      if (response.headers.contentType?.primaryType != 'image') {
+        throw const ApiException('استجابة الصورة غير صالحة.');
+      }
+      final bytes = BytesBuilder(copy: false);
+      await for (final chunk in response.timeout(const Duration(seconds: 45))) {
+        bytes.add(chunk);
+        if (bytes.length > 15 * 1024 * 1024) {
+          throw const ApiException('حجم الصورة أكبر من الحد المسموح.');
+        }
+      }
+      return bytes.takeBytes();
+    } on SocketException {
+      throw const ApiException('تعذر الاتصال بالخادم.');
+    } on TimeoutException {
+      throw const ApiException('انتهت مهلة تحميل الصورة.');
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  /// Revoke the currently stored refresh token using authenticated logout.
+  Future<void> logout() async {
+    final token = await _storage.readAccessToken();
+    final refresh = await _storage.readRefreshToken();
+    if (refresh == null || refresh.isEmpty) return;
+    try {
+      await post('/api/Auth/logout', body: {'refreshToken': refresh}, retry: false);
+    } on ApiException catch (error) {
+      if (error.statusCode != 401 || !await _refreshAfterUnauthorized(token)) rethrow;
+      // Refresh rotates the refresh token; revoke the new token, not the old one.
+      final current = await _storage.readRefreshToken();
+      if (current != null && current.isNotEmpty) {
+        await post('/api/Auth/logout', body: {'refreshToken': current}, retry: false);
+      }
+    }
+  }
+
+  Future<bool>? _refreshInFlight;
+
+  Future<bool> _refreshAfterUnauthorized(String? failedToken) async {
+    final current = await _storage.readAccessToken();
+    final pending = _refreshInFlight;
+    if (pending != null) return pending;
+    if (current != null && current.isNotEmpty && current != failedToken) return true;
+    final future = _refresh();
+    _refreshInFlight = future;
+    try {
+      return await future;
+    } finally {
+      if (identical(_refreshInFlight, future)) _refreshInFlight = null;
+    }
+  }
+
   Future<Map<String, dynamic>> uploadReport({
     required int organizationId,
     required int issueTypeId,
@@ -137,6 +220,7 @@ class ApiClient {
     required double longitude,
     required String description,
     required String imagePath,
+    bool retry = true,
   }) async {
     // Never retry an unconfirmed submission automatically: it could duplicate a report.
     final token = await _storage.readAccessToken();
@@ -157,6 +241,7 @@ class ApiClient {
       final request = await client.postUrl(
         Uri.parse('$baseUrl/api/Reports/create'),
       );
+      request.followRedirects = false;
       request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       request.headers.set(
         HttpHeaders.contentTypeHeader,
@@ -190,6 +275,11 @@ class ApiClient {
         const Duration(seconds: 90),
       );
       final responseText = await response.transform(utf8.decoder).join();
+      if (response.statusCode == 401 && retry && await _refreshAfterUnauthorized(token)) {
+        return uploadReport(organizationId: organizationId, issueTypeId: issueTypeId,
+          latitude: latitude, longitude: longitude, description: description,
+          imagePath: imagePath, retry: false);
+      }
       return _unwrap(
         _decode(responseText, response.statusCode),
         response.statusCode,
@@ -267,8 +357,10 @@ class ApiClient {
           refresh.isEmpty) {
         return false;
       }
-      await _storage.saveAccessToken(access);
+      // Do not restore tokens if the session was cleared or changed meanwhile.
+      if (await _storage.readRefreshToken() != refreshToken) return false;
       await _storage.saveRefreshToken(refresh);
+      await _storage.saveAccessToken(access);
       return true;
     } catch (_) {
       return false;

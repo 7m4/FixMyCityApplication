@@ -7,6 +7,7 @@ import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
 import '../../../reports/presentation/widgets/report_details_map.dart';
+import '../../../reports/presentation/widgets/report_details_photo.dart';
 
 class ReportDetailsScreen extends StatelessWidget {
   const ReportDetailsScreen({
@@ -83,29 +84,7 @@ class ReportDetailsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              Container(
-                height: 150,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: const Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.image_outlined,
-                      size: 42,
-                      color: AppColors.primary,
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'صورة البلاغ غير متاحة من الخادم',
-                      style: TextStyle(color: AppColors.text),
-                    ),
-                  ],
-                ),
-              ),
+              ReportDetailsPhoto(report: reportData),
               const SizedBox(height: 14),
               reportSectionCard(
                 child: Column(
@@ -189,7 +168,7 @@ class ReportDetailsScreen extends StatelessWidget {
               const SizedBox(height: 10),
               _actionButton(
                 context,
-                'مراجعة البلاغات المتكررة',
+                'إدارة البلاغات المكررة والمرتبطة',
                 onPressed: onReviewDuplicates,
               ),
               const SizedBox(height: 16),
@@ -203,12 +182,7 @@ class ReportDetailsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              if (onEditStatus == null && onReviewDuplicates == null)
-                const Text(
-                  'تعديل الحالة ومراجعة التكرار غير متاحين حاليًا.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.hint, fontSize: 12),
-                ),
+
             ],
           ),
         ),

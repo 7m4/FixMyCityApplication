@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:latlong2/latlong.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../report_creation/data/models/creation_options.dart';
@@ -91,9 +92,8 @@ extension ReportDetailsRepository on ReportRepository {
     return data.map((item) => Map<String, dynamic>.from(item as Map)).toList();
   }
 
-  Future<Map<String, dynamic>> getStatusForEdit(String id) async {
-    return _reportObject(await ApiClient.instance.get('/api/Reports/${Uri.encodeComponent(id)}/status/edit'));
-  }
+  Future<Uint8List> getAttachment(String reportId, String imageName) =>
+      ApiClient.instance.getImage('/api/Reports/${Uri.encodeComponent(reportId)}/attachments/${Uri.encodeComponent(imageName)}');
 
   Future<void> updateStatus(String id, int status, String notes) async {
     if (!const [0, 1, 3, 4, 5].contains(status) ||

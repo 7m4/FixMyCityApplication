@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../widgets/employee_account_panel.dart';
+import '../../../home/presentation/screens/profile_screen.dart';
+import 'duplicate_reports_screen.dart';
+import '../../../notifications/presentation/screens/notifications_screen.dart';
+import 'update_report_status_screen.dart';
 import '../../data/employee_reports_data.dart';
 import '../../data/organization_report_repository.dart';
 import '../../../reports/data/repositories/report_repository.dart' as shared;
@@ -23,6 +26,8 @@ class _EmployeeShellState extends State<EmployeeShell> {
   Map<String, dynamic>? _selectedDetails;
   bool _openingTransfer = false;
   int? _statusFilter;
+  int? _issueFilter;
+  final Map<int, String> _knownIssues = {};
 
   final _repository = const OrganizationReportRepository();
   final List<SampleReport> _reports = [];
@@ -73,11 +78,15 @@ class _EmployeeShellState extends State<EmployeeShell> {
     });
     try {
       final page = next ? _page + 1 : 1;
-      final rows = await _repository.list(page: page, status: _statusFilter);
+      final rows = await _repository.list(page: page, status: _statusFilter, issueTypeId: _issueFilter);
       if (!mounted) return;
       setState(() {
         if (!next) _reports.clear();
         _reports.addAll(rows.map((row) => _fromJson(row)));
+        for (final row in rows) {
+          final id = int.tryParse('${row['issueType']}');
+          if (id != null) _knownIssues.putIfAbsent(id, () => 'نوع المشكلة $id');
+        }
         _page = page;
         _hasMore = rows.length == 20;
       });
@@ -108,12 +117,45 @@ class _EmployeeShellState extends State<EmployeeShell> {
               .toList(),
         );
         _selectedDetails = detail;
+        final issueId = int.tryParse('${detail['issueTypeId']}');
+        if (issueId != null && detail['issueTypeName'] != null) {
+          _knownIssues[issueId] = detail['issueTypeName'].toString();
+        }
       });
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  bool get _closed => const ['تم الحل', 'مرفوض'].contains(_selectedReport?.status);
+  bool get _linked => _selectedDetails?['linkedToReportId'] != null;
+  bool get _hasChildren => (int.tryParse('${_selectedDetails?['linkedReportsCount']}') ?? 0) > 0;
+  bool get _canReview => _linked || _hasChildren || _selectedReport?.status == 'جديد';
+
+  Future<void> _refreshAfterChange(SampleReport report) async {
+    await _loadReports();
+    if (mounted) await _openReport(report);
+  }
+
+  Future<void> _openStatus(SampleReport report) async {
+    final saved = await Navigator.push<bool>(context, MaterialPageRoute(
+      builder: (context) => Scaffold(body: SafeArea(child: UpdateReportStatusScreen(
+        report: report, onSave: (_, _, _) => Navigator.pop(context, true),
+        onCancel: () => Navigator.pop(context, false),
+      ))),
+    ));
+    if (!mounted || saved != true) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث حالة البلاغ.')));
+    await _refreshAfterChange(report);
+  }
+
+  Future<void> _openDuplicates(SampleReport report) async {
+    await Navigator.push<void>(context, MaterialPageRoute(
+      builder: (_) => DuplicateReportsScreen(report: report),
+    ));
+    if (mounted) await _refreshAfterChange(report);
   }
 
   Future<void> _openTransfer(SampleReport report) async {
@@ -182,6 +224,19 @@ class _EmployeeShellState extends State<EmployeeShell> {
     final pages = [
       Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(children: [
+              Expanded(child: DropdownButtonFormField<int>(
+                initialValue: _issueFilter ?? 0, isExpanded: true,
+                decoration: const InputDecoration(labelText: 'نوع المشكلة'),
+                items: [const DropdownMenuItem<int>(value: 0, child: Text('جميع الأنواع')),
+                  for (final id in (_knownIssues.toList()..sort())) DropdownMenuItem(value: id, child: Text('نوع المشكلة $id'))],
+                onChanged: (id) { _issueFilter = id == 0 ? null : id; _loadReports(); },
+              )),
+              IconButton(onPressed: _loading ? null : () => _loadReports(), icon: const Icon(Icons.refresh), tooltip: 'تحديث البلاغات'),
+            ]),
+          ),
           Expanded(
             child: ManagerDashboardScreen(
               reports: _reports,
@@ -203,11 +258,8 @@ class _EmployeeShellState extends State<EmployeeShell> {
       const Center(
         child: Text('خريطة البلاغات غير متاحة حتى ربط الإحداثيات الفعلية.'),
       ),
-      const EmployeeAccountPanel(
-        title: 'حسابي',
-        message: 'معلومات الحساب والجلسة.',
-        icon: Icons.person_outline,
-      ),
+      const NotificationsScreen(organizationMode: true),
+      const ProfileScreen(),
     ];
 
     return ColoredBox(
@@ -243,16 +295,16 @@ class _EmployeeShellState extends State<EmployeeShell> {
                           _selectedReport = null;
                           _selectedDetails = null;
                         }),
-                        onEditStatus: null,
+                        onEditStatus: _closed ? null : () => _openStatus(_selectedReport!),
                         onTransferReport:
-                            _openingTransfer ||
+                            _openingTransfer || _linked || _hasChildren ||
                                 [
                                   'تم الحل',
                                   'مرفوض',
                                 ].contains(_selectedReport!.status)
                             ? null
                             : () => _openTransfer(_selectedReport!),
-                        onReviewDuplicates: null,
+                        onReviewDuplicates: _canReview ? () => _openDuplicates(_selectedReport!) : null,
                       )
                     : IndexedStack(index: _tab, children: pages),
               ),
@@ -277,6 +329,11 @@ class _EmployeeShellState extends State<EmployeeShell> {
                     label: 'الخريطة',
                   ),
 
+                  NavigationDestination(
+                    icon: Icon(Icons.notifications_none),
+                    selectedIcon: Icon(Icons.notifications),
+                    label: 'الإشعارات',
+                  ),
                   NavigationDestination(
                     icon: Icon(Icons.person_outline),
                     selectedIcon: Icon(Icons.person),

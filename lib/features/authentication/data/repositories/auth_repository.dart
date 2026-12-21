@@ -81,17 +81,10 @@ class AuthSession {
   }
 
   Future<void> logout() async {
-    final refresh = await _storage.readRefreshToken();
-    if (refresh != null && refresh.isNotEmpty) {
-      try {
-        await ApiClient.instance.post(
-          '/api/Auth/logout',
-          body: {'refreshToken': refresh},
-          authenticated: false,
-        );
-      } catch (_) {
-        // Always clear the local session, including when offline.
-      }
+    try {
+      await ApiClient.instance.logout();
+    } catch (_) {
+      // Always clear the local session, including when offline.
     }
     await _storage.clearTokens();
     firstName = '';

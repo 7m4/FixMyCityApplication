@@ -42,13 +42,10 @@ class OrganizationReportRepository {
     await _api.patch('${_path(id)}/duplication/unlink', body: {'reportId': id, 'notes': notes.trim()});
   }
 
-  Future<Map<String, dynamic>> statusForEdit(String id) async {
-    final data = (await _api.get('${_path(id)}/status/edit'))['data'];
-    if (data is! Map) throw const ApiException('تعذر قراءة حالة البلاغ.');
-    return Map<String, dynamic>.from(data);
-  }
-
   Future<void> updateStatus(String id, int status, String notes) async {
+    if (!const [0, 1, 3, 4, 5].contains(status) || (status == 5 && notes.trim().isEmpty)) {
+      throw const ApiException('الحالة أو سبب الرفض غير صالح.');
+    }
     await _api.patch('${_path(id)}/status', body: {'status': status, 'notes': notes.trim()});
   }
 

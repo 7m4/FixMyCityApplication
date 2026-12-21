@@ -4,9 +4,11 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../reports/presentation/screens/report_details_screen.dart';
+import '../../../employee/data/organization_report_repository.dart';
 
 class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key});
+  const NotificationsScreen({super.key, this.organizationMode = false});
+  final bool organizationMode;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -111,6 +113,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         MaterialPageRoute<void>(
                           builder: (_) => ReportDetailsScreen(
                             report: {'id': item['reportId']},
+                            loadDetails: widget.organizationMode ? const OrganizationReportRepository().details : null,
+                            loadHistory: widget.organizationMode ? const OrganizationReportRepository().history : null,
                           ),
                         ),
                       )

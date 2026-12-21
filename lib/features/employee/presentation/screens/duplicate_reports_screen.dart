@@ -1,168 +1,174 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/portal_header.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/employee_reports_data.dart';
-import '../../logic/employee_report_queries.dart';
+import '../../data/organization_report_repository.dart';
+import '../../../reports/data/repositories/report_repository.dart' as shared;
+import '../../../reports/presentation/screens/report_details_screen.dart' as citizen;
 import '../widgets/duplicate_report_cards.dart';
 
-class DuplicateReportsScreen extends StatelessWidget {
+/// The opened report is the possible child; candidate IDs are older parents.
+/// All decisions are persisted by the server, never by editing local samples.
+class DuplicateReportsScreen extends StatefulWidget {
   const DuplicateReportsScreen({
-    super.key,
-    required this.reports,
-    required this.onReviewReport,
-    this.primaryReportId = 'FMC-2026-1042',
-    this.onBack,
+    super.key, required this.report,
+    this.repository = const OrganizationReportRepository(),
   });
 
-  final List<SampleReport> reports;
-  final String primaryReportId;
-  final ValueChanged<SampleReport> onReviewReport;
-  final VoidCallback? onBack;
-
+  final SampleReport report;
+  final OrganizationReportRepository repository;
 
   @override
-  Widget build(BuildContext context) {
-    if (reports.isEmpty) {
-      return const Center(child: Text('لا توجد بلاغات للمراجعة.'));
+  State<DuplicateReportsScreen> createState() => _DuplicateReportsScreenState();
+}
+
+class _DuplicateReportsScreenState extends State<DuplicateReportsScreen> {
+  late Future<_DuplicateData> _data;
+  bool _busy = false;
+  var _actionError = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  void _reload() => _data = _fetch();
+
+  Future<_DuplicateData> _fetch() async {
+    final repo = widget.repository;
+    final details = await repo.details(widget.report.id);
+    final parentId = details['linkedToReportId']?.toString();
+    final parent = parentId != null && parentId.isNotEmpty
+        ? await repo.details(parentId) : null;
+    final children = await repo.duplicates(widget.report.id);
+    final currentStatus = shared.reportStatusLabel(details['status']);
+    final potential = parent == null && children.isEmpty && currentStatus == 'جديد'
+        ? await repo.potentialDuplicates(widget.report.id) : <Map<String, dynamic>>[];
+    return _DuplicateData(details, parent, children, potential);
+  }
+
+  SampleReport _candidate(Map<String, dynamic> row) => SampleReport(
+    id: row['id'].toString(), trackingNumber: row['trackingNumber']?.toString(),
+    title: row['issueTypeName']?.toString() ?? 'بلاغ رقم ${row['trackingNumber']}',
+    description: row['description']?.toString() ?? '',
+    location: row['latitude'] == null ? 'افتح التفاصيل لعرض الموقع' : '${row['latitude']}, ${row['longitude']}', area: '', landmark: '',
+    date: row['createdAt']?.toString() ?? '', category: '', mapX: 0, mapY: 0,
+    status: shared.reportStatusLabel(row['status']), department: '',
+  );
+
+  Future<void> _open(Map<String, dynamic> row, {bool review = false}) async {
+    final id = row['id'].toString();
+    final result = await Navigator.push<bool>(context, MaterialPageRoute(
+      builder: (_) => citizen.ReportDetailsScreen(
+        report: {'id': id},
+        loadDetails: widget.repository.details,
+        loadHistory: widget.repository.history,
+        onConfirmDuplicate: !review ? null : () => widget.repository.review(widget.report.id, id, true),
+        onRejectDuplicate: !review ? null : () => widget.repository.review(widget.report.id, id, false),
+      ),
+    ));
+    if (!mounted || result != true) return;
+    setState(() {
+      _reload();
+    });
+  }
+
+  Future<void> _unlink(Map<String, dynamic> row) async {
+    if (_busy) return;
+    String notes = '';
+    final reason = await showDialog<String>(context: context, builder: (ctx) =>
+      StatefulBuilder(builder: (ctx, update) => AlertDialog(
+        title: const Text('فك ارتباط البلاغ'),
+        content: TextField(
+          autofocus: true, maxLength: 1000, maxLines: 3,
+          decoration: const InputDecoration(labelText: 'سبب فك الارتباط *'),
+          onChanged: (value) => update(() => notes = value.trim()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          FilledButton(onPressed: notes.isEmpty ? null : () => Navigator.pop(ctx, notes),
+            child: const Text('فك الارتباط')),
+        ],
+      )),
+    );
+    if (!mounted || reason == null) return;
+    setState(() { _busy = true; _actionError = ''; });
+    try {
+      await widget.repository.unlink(row['id'].toString(), reason);
+      if (!mounted) return;
+      setState(_reload);
+    } catch (error) {
+      if (mounted) setState(() => _actionError = error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    final primaryReport = EmployeeReportQueries.primary(reports, primaryReportId);
-    final duplicateReports = EmployeeReportQueries.duplicates(reports, primaryReport);
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        _header(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'البلاغات المكررة',
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                  color: AppColors.navy,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 5),
-              const Text(
-                'راجع البلاغات المتشابهة قبل ربطها',
-                textAlign: TextAlign.right,
-                style: TextStyle(color: AppColors.text, fontSize: 13),
-              ),
-              if (onBack != null) ...[
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: onBack,
-                    icon: const Icon(Icons.arrow_forward, size: 17),
-                    label: const Text('العودة إلى تفاصيل البلاغ'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-              ],
-              const SizedBox(height: 16),
-              _sectionHeading('البلاغ الأساسي', Icons.assignment_outlined),
-              const SizedBox(height: 10),
-              PrimaryDuplicateReportCard(primaryReport: primaryReport),
-              const SizedBox(height: 22),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'بلاغات محتمل تكرارها',
-                    style: TextStyle(
-                      color: AppColors.navy,
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      '${duplicateReports.length} بلاغات',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              ...duplicateReports.map((report) => CandidateDuplicateReportCard(
-                report: report, onReviewReport: onReviewReport)),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(13),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF7E8),
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(color: const Color(0xFFF1D9A8)),
-                ),
-                child: const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.info_outline, color: AppColors.warning, size: 20),
-                    SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        'لن يتم ربط أي بلاغ قبل مراجعته وتأكيدك. يمكنك مراجعة تفاصيل كل بلاغ قبل اتخاذ القرار.',
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                          color: AppColors.navy,
-                          fontSize: 12,
-                          height: 1.6,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Center(
-                child: Text(
-                  'نموذج تجريبي · بيانات افتراضية',
-                  style: TextStyle(color: AppColors.hint, fontSize: 11),
-                ),
-              ),
+  }
+
+  bool _canUnlink(Map<String, dynamic> row) =>
+      !const ['تم الحل', 'مرفوض'].contains(shared.reportStatusLabel(row['status']));
+
+  Widget _linkedTile(Map<String, dynamic> row, {bool isParent = false, Map<String, dynamic>? current}) {
+    final unlinkRow = isParent ? current! : row;
+    return Card(child: Column(children: [
+      ListTile(
+        title: Text(row['trackingNumber']?.toString() ?? ''),
+        subtitle: Text(shared.reportStatusLabel(row['status'])),
+        trailing: const Icon(Icons.chevron_left),
+        onTap: _busy ? null : () => _open(row),
+      ),
+      if (_canUnlink(unlinkRow))
+        TextButton.icon(onPressed: _busy ? null : () => _unlink(unlinkRow),
+          icon: const Icon(Icons.link_off), label: const Text('فك الارتباط')),
+    ]));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+      appBar: AppBar(title: const Text('إدارة البلاغات المكررة')),
+      body: FutureBuilder<_DuplicateData>(
+        future: _data,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError || !snapshot.hasData) {
+            return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(snapshot.error?.toString() ?? 'تعذر تحميل البلاغات'),
+              TextButton(onPressed: () => setState(_reload), child: const Text('إعادة المحاولة')),
+            ]));
+          }
+          final data = snapshot.data!;
+          return ListView(padding: const EdgeInsets.all(16), children: [
+            PrimaryDuplicateReportCard(primaryReport: _candidate(data.details)),
+            if (_busy) const LinearProgressIndicator(),
+            if (_actionError.isNotEmpty) Text(_actionError, style: const TextStyle(color: AppColors.error)),
+            const SizedBox(height: 18),
+            if (data.parent != null) ...[
+              const Text('البلاغ الأساسي المرتبط', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              _linkedTile(data.parent!, isParent: true, current: data.details),
             ],
-          ),
-        ),
-      ],
-    );
-  }
+            const Text('البلاغات المرتبطة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            if (data.children.isEmpty) const Text('لا توجد بلاغات مرتبطة.')
+            else for (final child in data.children) _linkedTile(child),
+            const SizedBox(height: 20),
+            if (data.parent == null && data.children.isEmpty && shared.reportStatusLabel(data.details['status']) == 'جديد') ...[
+              const Text('بلاغات محتمل تكرارها', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              const Text('راجع البلاغ الأقدم أولاً قبل ربط البلاغ الحالي به.'),
+              if (data.potential.isEmpty) const Text('لا توجد بلاغات محتمل تكرارها.')
+              else for (final candidate in data.potential)
+                CandidateDuplicateReportCard(report: _candidate(candidate),
+                  onReviewReport: (_) => _open(candidate, review: true)),
+            ],
+          ]);
+        },
+      ),
+  );
+}
 
-  Widget _header() => const PortalHeader(subtitle: 'بوابة مدير القسم');
-
-  Widget _sectionHeading(String title, IconData icon) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.navy,
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Icon(icon, color: AppColors.primary, size: 20),
-      ],
-    );
-  }
-
+class _DuplicateData {
+  const _DuplicateData(this.details, this.parent, this.children, this.potential);
+  final Map<String, dynamic> details;
+  final Map<String, dynamic>? parent;
+  final List<Map<String, dynamic>> children;
+  final List<Map<String, dynamic>> potential;
 }

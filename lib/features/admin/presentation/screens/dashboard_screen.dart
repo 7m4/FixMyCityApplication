@@ -12,6 +12,7 @@ class DashboardScreen extends StatelessWidget {
   final VoidCallback? onAddDepartment;
   final VoidCallback? onAddType;
   final VoidCallback onOpenMap;
+  final VoidCallback onOpenTypes;
   final VoidCallback onOpenDepartments;
 
   const DashboardScreen({
@@ -22,6 +23,7 @@ class DashboardScreen extends StatelessWidget {
     required this.onAddDepartment,
     required this.onAddType,
     required this.onOpenMap,
+    required this.onOpenTypes,
     required this.onOpenDepartments,
   });
 
@@ -71,8 +73,8 @@ class DashboardScreen extends StatelessWidget {
         SliverToBoxAdapter(
           child: AdminSectionCard(
             title: 'الأقسام والمؤسسات',
-            child: onAddDepartment == null && departments.isEmpty
-                ? const Text('إدارة الأقسام وأنواع البلاغات غير متاحة حاليًا.')
+            child: departments.isEmpty
+                ? const Text('اعرض قائمة الأقسام للاطلاع على المؤسسات.')
                 : Column(
                     children: departments
                         .map(
@@ -88,18 +90,7 @@ class DashboardScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                Text(
-                                  '${d.reports}',
-                                  style: const TextStyle(color: AppColors.navy),
-                                ),
-                                const SizedBox(width: 22),
-                                Text(
-                                  '${d.solved}',
-                                  style: const TextStyle(
-                                    color: AppColors.success,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                                Text('${d.supportedIssuesCount} أنواع', style: const TextStyle(color: AppColors.navy)),
                               ],
                             ),
                           ),
@@ -113,6 +104,7 @@ class DashboardScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
             child: Column(
               children: [
+                SizedBox(width: double.infinity, child: TextButton.icon(onPressed: onOpenTypes, icon: const Icon(Icons.category_outlined), label: const Text('إدارة أنواع البلاغات'))),
                 SizedBox(
                   width: double.infinity,
                   child: TextButton.icon(

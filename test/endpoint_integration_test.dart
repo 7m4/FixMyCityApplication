@@ -10,6 +10,8 @@ import 'package:fix_my_city_application/features/employee/data/organization_repo
 import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart'
     show ReportRepository;
 import 'package:fix_my_city_application/features/admin/presentation/screens/admin_shell.dart';
+import 'package:fix_my_city_application/features/admin/data/repositories/admin_repository.dart';
+import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
 import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/transfer_report_screen.dart';
 import 'package:fix_my_city_application/features/home/presentation/screens/home_screen.dart';
@@ -17,6 +19,15 @@ import 'package:fix_my_city_application/features/report_creation/data/models/cre
 import 'package:fix_my_city_application/features/reports/data/models/user_report_list_item.dart';
 
 class _LoopbackHttpOverrides extends HttpOverrides {}
+
+class _TestAdminRepository extends AdminRepository {
+  const _TestAdminRepository();
+  @override
+  Future<List<Department>> getOrganizations({int page = 1, int size = 20, int? region}) async => [
+    const Department(id: 7, name: 'Server department', description: 'Server description',
+      manager: 'Manager', active: true, supportedIssuesCount: 2),
+  ];
+}
 
 void main() {
   const options = CreationOptions(
@@ -145,10 +156,15 @@ void main() {
     expect(opened, isTrue);
   });
 
-  testWidgets('admin export build exposes no fake controls or statistics', (
+  testWidgets('admin opens real management controls without fake statistics', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: AdminShell()));
+    tester.view.physicalSize = const Size(1000, 1700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MaterialApp(home: AdminShell(repository: _TestAdminRepository())));
+    await tester.pumpAndSettle();
     expect(
       find.text('إحصائيات البلاغات العامة غير متاحة حاليًا.'),
       findsOneWidget,
@@ -159,7 +175,8 @@ void main() {
         matching: find.byWidgetPredicate((widget) => widget is FilledButton),
       ),
     );
-    expect(add.onPressed, isNull);
+    expect(add.onPressed, isNotNull);
+    expect(find.text('Server department'), findsOneWidget);
     expect(find.text('نسبة الإنجاز 0.0%'), findsNothing);
   });
 

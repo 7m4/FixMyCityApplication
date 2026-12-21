@@ -51,7 +51,7 @@ class SubmissionSuccessScreen extends StatelessWidget {
                 const SnackBar(content: Text('تم نسخ رقم التتبع')));
             }),
           const SizedBox(height: 12),
-          const Text('عرض تفاصيل البلاغ سيتاح عند اكتمال API الخاصة بعرض البلاغات.',
+          const Text('يمكنك متابعة تفاصيل البلاغ وحالته من قائمة بلاغاتي.',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.text)),
           const SizedBox(height: 10),
