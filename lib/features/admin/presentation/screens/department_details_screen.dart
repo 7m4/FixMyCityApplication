@@ -64,7 +64,9 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
 
   Future<void> _toggleStatus() async {
     if (!await _confirm(_row.active ? 'تعطيل القسم' : 'تفعيل القسم',
-      'هل تريد تغيير حالة القسم؟')) return;
+      'هل تريد تغيير حالة القسم؟')) {
+      return;
+    }
     if (!mounted) return;
     await _run(() async {
       await widget.repository.setOrganizationStatus(_row.id, !_row.active);

@@ -1,7 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../models/admin_models.dart';
 
-/// SysAdmin routes return Result<T> wrappers; create, status and manager actions
+/// SysAdmin routes return `Result<T>` wrappers; create, status and manager actions
 /// may return 204 with no response body.
 class AdminRepository {
   const AdminRepository();

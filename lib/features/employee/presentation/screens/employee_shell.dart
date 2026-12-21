@@ -242,7 +242,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
                 initialValue: _issueFilter ?? 0, isExpanded: true,
                 decoration: const InputDecoration(labelText: 'نوع المشكلة'),
                 items: [const DropdownMenuItem<int>(value: 0, child: Text('جميع الأنواع')),
-                  for (final id in (_knownIssues.toList()..sort())) DropdownMenuItem(value: id, child: Text('نوع المشكلة $id'))],
+                  for (final id in (_knownIssues.keys.toList()..sort())) DropdownMenuItem(value: id, child: Text(_knownIssues[id]!))],
                 onChanged: (id) { _issueFilter = id == 0 ? null : id; _loadReports(); },
               )),
               IconButton(onPressed: _loading ? null : () => _loadReports(), icon: const Icon(Icons.refresh), tooltip: 'تحديث البلاغات'),

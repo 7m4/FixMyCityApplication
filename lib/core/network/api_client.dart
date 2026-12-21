@@ -151,7 +151,7 @@ class ApiClient {
       if (response.statusCode == 401 && retry) {
         await response.drain<void>();
         if (await _refreshAfterUnauthorized(token)) {
-          return getImage(path, retry: false);
+          return await getImage(path, retry: false);
         }
         throw const ApiException('انتهت الجلسة. يرجى تسجيل الدخول.', 401);
       }
@@ -276,7 +276,7 @@ class ApiClient {
       );
       final responseText = await response.transform(utf8.decoder).join();
       if (response.statusCode == 401 && retry && await _refreshAfterUnauthorized(token)) {
-        return uploadReport(organizationId: organizationId, issueTypeId: issueTypeId,
+        return await uploadReport(organizationId: organizationId, issueTypeId: issueTypeId,
           latitude: latitude, longitude: longitude, description: description,
           imagePath: imagePath, retry: false);
       }
