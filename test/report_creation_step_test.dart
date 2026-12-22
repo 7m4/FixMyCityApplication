@@ -26,7 +26,13 @@ void main() {
     await tester.pumpWidget(page());
     expect(find.text('Detailed report'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('متابعة'));
+    // التصميم الجديد قابل للتمرير؛ يجب التمرير حتى يظهر الزر فعلياً.
+    await tester.scrollUntilVisible(
+      find.text('متابعة'),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('متابعة'));
     expect(nextCalls, 1);
   });
