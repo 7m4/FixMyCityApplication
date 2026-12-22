@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="48" height="62" viewBox="0 0 48 62" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Selected location pin" clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M24 2C11.85 2 2 11.85 2 24C2 40.5 24 60 24 60C24 60 46 40.5 46 24C46 11.85 36.15 2 24 2Z" fill="#075E63" stroke-width="3" stroke="white"/>
+<path id="Vector_2" d="M24 31C27.866 31 31 27.866 31 24C31 20.134 27.866 17 24 17C20.134 17 17 20.134 17 24C17 27.866 20.134 31 24 31Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="48" height="62" fill="white"/>
+</clipPath>
+</defs>
+</svg>

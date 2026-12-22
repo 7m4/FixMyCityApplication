@@ -16,6 +16,33 @@ class AppTextStyles {
     color: AppColors.navy,
   );
 
+  // أنواع النص في نموذج البلاغ (خط Cairo كما في ملف Figma).
+  static const reportHeader = TextStyle(
+    fontSize: AppFontSizes.title21, fontWeight: FontWeight.bold,
+    color: AppColors.navy,
+  );
+  static const reportHeading = TextStyle(
+    fontSize: AppFontSizes.title, fontWeight: FontWeight.bold,
+    color: AppColors.navy,
+  );
+  static const reportStep = TextStyle(
+    fontSize: AppFontSizes.micro, fontWeight: FontWeight.w500,
+    color: AppColors.primary,
+  );
+  static const reportBody = TextStyle(
+    fontSize: AppFontSizes.hint, color: AppColors.text,
+  );
+  static const reportLabel = TextStyle(
+    fontSize: AppFontSizes.micro, fontWeight: FontWeight.w500,
+    color: AppColors.text,
+  );
+  static const reportValue = TextStyle(
+    fontSize: AppFontSizes.hint, fontWeight: FontWeight.w600,
+    color: AppColors.navy,
+  );
+  static const reportButton = TextStyle(
+    fontSize: AppFontSizes.bodyCompact, fontWeight: FontWeight.bold,
+  );
   static const TextStyle appBarLogo = TextStyle(
     fontSize: AppFontSizes.titleLarge,
     fontWeight: FontWeight.bold,

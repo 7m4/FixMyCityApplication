@@ -49,6 +49,24 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     }
   }
 
+  // زر العودة للرئيسية في مراجعة Figma لا يلغي المسودة دون تأكيد.
+  Future<void> _cancelDraft() async {
+    if (_sending) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('إلغاء البلاغ؟'),
+        content: const Text('ستفقد البيانات التي أدخلتها إذا عدت إلى الرئيسية.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('متابعة البلاغ')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('إلغاء البلاغ')),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    Navigator.pop(context);
+  }
+
   // نرسل طلباً واحداً باستخدام البيانات النهائية، وليس طلباً لكل خطوة.
   Future<void> _submit() async {
     if (_sending || !_draft.isComplete) return;
@@ -101,6 +119,9 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
           draft: _draft,
           onSubmit: _submit,
           onBack: _back,
+          onEdit: () => _goTo(0),
+          onChangePhoto: () => _goTo(3),
+          onCancel: _cancelDraft,
           sending: _sending,
         );
       default:

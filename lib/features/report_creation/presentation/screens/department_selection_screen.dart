@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/features/report_creation/presentation/widgets/report_step_scaffold.dart';
 import 'package:fix_my_city_application/core/widgets/app_button.dart';
 import 'package:fix_my_city_application/core/widgets/app_message_state.dart';
 import 'package:fix_my_city_application/features/report_creation/data/models/report_draft.dart';
@@ -52,10 +53,13 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppHeader(title: 'إنشاء بلاغ جديد', onBack: widget.onBack),
-      body: Padding(
-        padding: const EdgeInsets.all(AppSpacing.page),
+    return ReportStepScaffold(
+      title: 'اختيار القسم',
+      onBack: widget.onBack,
+      whiteHeader: true,
+      step: 2,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
         // FutureBuilder يعتمد على Future واحد. لا ننشئ طلب API داخل build.
         child: FutureBuilder<CreationOptions>(
           future: _options,
@@ -86,13 +90,13 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('اختيار القسم المسؤول', style: AppTextStyles.screenTitle),
+        const Text('إلى أي قسم يتبع بلاغك؟', style: AppTextStyles.reportHeading),
         const SizedBox(height: AppSpacing.sm),
         const Text(
-          'الجهات المتاحة في الموقع المحدد.',
-          style: TextStyle(fontSize: AppFontSizes.body),
+          'اختر القسم الإداري المختص بمعالجة المشكلة في الموقع المحدد.',
+          style: AppTextStyles.reportBody,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         Expanded(
           child: options.organizations.isEmpty
               ? const AppMessageState(
@@ -116,8 +120,10 @@ class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
                 ),
         ),
         AppButton(
-          label: 'التالي',
-          height: AppSizes.buttonHeight,
+          label: 'متابعة',
+          height: AppSizes.size50,
+          radius: AppRadius.radius10,
+          textStyle: AppTextStyles.reportButton,
           onPressed: widget.draft.organization == null ? null : widget.onNext,
         ),
       ],

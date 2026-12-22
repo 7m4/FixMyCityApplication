@@ -32,6 +32,10 @@ class AppColors {
   static const white70 = Colors.white70;
   static const white30 = Colors.white30;
   static const transparent = Colors.transparent;
+  // ألوان Figma الخاصة بشاشات إنشاء البلاغ؛ لا تغيّر ألوان بقية التطبيق.
+  static const reportInfo = Color(0xFFE9F3F4);
+  static const reportCameraBackdrop = Color(0xFFF1F7F8);
+  static const reportPhotoSuccess = Color(0xFF2E7A59);
   static const successLight = Color(0xFFEAF3EE);
   static const errorLight = Color(0xFFFCEDEC);
   static const warningLight = Color(0xFFF8F0E2);

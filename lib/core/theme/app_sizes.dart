@@ -42,4 +42,25 @@ class AppSizes {
   static const double size310 = 310;
   static const double size720 = 720;
   static const double size38 = 38;
+
+  // مقاسات Figma الخاصة بخطوات إنشاء البلاغ.
+  static const double reportHeaderHeight = 66;
+  static const double departmentCardHeight = 82;
+  static const double issueCardHeight = 70;
+  static const double reportMapHeight = 365;
+  static const double reportLocationCardHeight = 83;
+  static const double reportUploadHeight = 270;
+  static const double reportDescriptionHeight = 190;
+  static const double reportPhotoThumbnail = 104;
+  static const double reportSuccessIcon = 130;
+  static const double reportTrackingHeight = 142;
+  static const double reportCopyWidth = 170;
+  static const double reportCameraWidth = 130;
+  static const double reportCameraHeight = 116;
+  static const double reportCameraBodyWidth = 88;
+  static const double reportCameraBodyHeight = 58;
+  static const double reportCameraTopWidth = 29;
+  static const double reportCameraTopHeight = 12;
+  static const double reportPinWidth = 48;
+  static const double reportPinHeight = 62;
 }

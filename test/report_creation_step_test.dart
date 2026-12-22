@@ -26,7 +26,8 @@ void main() {
     await tester.pumpWidget(page());
     expect(find.text('Detailed report'), findsOneWidget);
 
-    await tester.tap(find.text('التالي'));
+    await tester.ensureVisible(find.text('متابعة'));
+    await tester.tap(find.text('متابعة'));
     expect(nextCalls, 1);
   });
 }

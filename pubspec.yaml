@@ -31,6 +31,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/splash_logo.png
+    - assets/figma/report_creation/
     - test_data/
 
   fonts:
