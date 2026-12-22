@@ -1,6 +1,12 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن بلاغات المواطن؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_card.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_card.dart';
 
 class ReportCard extends StatelessWidget {
   const ReportCard({required this.report, this.onTap, super.key});
@@ -21,33 +27,33 @@ class ReportCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.radius14),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpacing.gap14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text(report['title']?.toString() ?? 'بلاغ', style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.bold, fontSize: 15))),
+              Expanded(child: Text(report['title']?.toString() ?? 'بلاغ', style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.bold, fontSize: AppFontSizes.bodyCompact))),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                decoration: BoxDecoration(color: _statusColor.withValues(alpha: .09), borderRadius: BorderRadius.circular(8)),
-                child: Text(report['status']?.toString() ?? 'قيد المراجعة', style: TextStyle(color: _statusColor, fontSize: 11, fontWeight: FontWeight.bold)),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gap9, vertical: AppSpacing.gap5),
+                decoration: BoxDecoration(color: _statusColor.withValues(alpha: .09), borderRadius: BorderRadius.circular(AppRadius.sm)),
+                child: Text(report['status']?.toString() ?? 'قيد المراجعة', style: TextStyle(color: _statusColor, fontSize: AppFontSizes.micro, fontWeight: FontWeight.bold)),
               ),
             ]),
-            const SizedBox(height: 8),
-            Text('رقم البلاغ: ${report['id'] ?? '-'}', textDirection: TextDirection.ltr, style: const TextStyle(color: AppColors.text, fontSize: 11)),
+            const SizedBox(height: AppSpacing.sm),
+            Text('رقم البلاغ: ${report['id'] ?? '-'}', textDirection: TextDirection.ltr, style: const TextStyle(color: AppColors.text, fontSize: AppFontSizes.micro)),
             if (report['issueType'] != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Text(report['issueType'].toString(),
-                style: const TextStyle(color: AppColors.text, fontSize: 12)),
+                style: const TextStyle(color: AppColors.text, fontSize: AppFontSizes.caption)),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Row(children: [
-              const Icon(Icons.business_outlined, size: 16, color: AppColors.text),
-              const SizedBox(width: 4),
-              Expanded(child: Text(report['location']?.toString() ?? '', style: const TextStyle(color: AppColors.text, fontSize: 12))),
+              const Icon(Icons.business_outlined, size: AppSizes.size16, color: AppColors.text),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(child: Text(report['location']?.toString() ?? '', style: const TextStyle(color: AppColors.text, fontSize: AppFontSizes.caption))),
             ]),
-            const SizedBox(height: 4),
-            Text(report['date']?.toString() ?? '', style: const TextStyle(color: AppColors.hint, fontSize: 11)),
+            const SizedBox(height: AppSpacing.xs),
+            Text(report['date']?.toString() ?? '', style: const TextStyle(color: AppColors.hint, fontSize: AppFontSizes.micro)),
           ]),
         ),
       ),

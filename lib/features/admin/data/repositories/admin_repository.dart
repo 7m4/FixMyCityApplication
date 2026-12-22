@@ -1,5 +1,6 @@
-import '../../../../core/network/api_client.dart';
-import '../models/admin_models.dart';
+// Repository مدير النظام: إدارة الجهات وأنواع المشاكل والمسؤولين.
+import 'package:fix_my_city_application/core/network/api_client.dart';
+import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
 
 /// SysAdmin routes return `Result<T>` wrappers; create, status and manager actions
 /// may return 204 with no response body.

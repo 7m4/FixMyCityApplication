@@ -1,7 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
+// عنصر عرض قابل لإعادة الاستخدام ضمن بلاغات المواطن؛ يستقبل مدخلاته عبر Constructor.
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 
 class ReportDetailsMap extends StatelessWidget {
   const ReportDetailsMap({super.key, required this.report});
@@ -17,9 +22,9 @@ class ReportDetailsMap extends StatelessWidget {
     final point = LatLng(lat, lng);
     return Column(children: [
       SizedBox(
-      height: 220,
+      height: AppSizes.size220,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: FlutterMap(
           options: MapOptions(
             initialCenter: point,
@@ -33,9 +38,9 @@ class ReportDetailsMap extends StatelessWidget {
               userAgentPackageName: 'com.example.fix_my_city',
             ),
             MarkerLayer(markers: [
-              Marker(point: point, width: 48, height: 48,
+              Marker(point: point, width: AppSizes.size48, height: AppSizes.size48,
                 alignment: Alignment.topCenter,
-                child: const Icon(Icons.location_on, color: Colors.red, size: 44)),
+                child: const Icon(Icons.location_on, color: AppColors.red, size: AppSizes.size44)),
             ]),
             const SimpleAttributionWidget(source: Text('OpenStreetMap contributors')),
           ],

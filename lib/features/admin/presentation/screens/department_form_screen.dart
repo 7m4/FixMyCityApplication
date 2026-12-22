@@ -1,10 +1,13 @@
+// نموذج إنشاء أو تعديل الجهة؛ يرسل الداتا بعد التحقق منها.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_bar.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../data/models/admin_models.dart';
-import '../../data/repositories/admin_repository.dart';
-import '../../logic/admin_form_rules.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_application/features/admin/data/repositories/admin_repository.dart';
+import 'package:fix_my_city_application/features/admin/logic/admin_form_rules.dart';
 
 class DepartmentFormScreen extends StatefulWidget {
   const DepartmentFormScreen({super.key, this.existing, this.repository = const AdminRepository()});
@@ -86,18 +89,18 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
           ]));
         }
         final types = snapshot.data!;
-        return Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(18), children: [
+        return Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(AppSpacing.gap18), children: [
           Text(widget.existing == null ? 'أضف قسماً وحدد نطاق عمله' : 'حدّث بيانات القسم وأنواع البلاغات',
             style: const TextStyle(color: AppColors.text)),
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpacing.gap18),
           TextFormField(controller: _name, enabled: !_saving, maxLength: widget.existing == null ? 100 : 150,
             decoration: const InputDecoration(labelText: 'اسم القسم'), validator: AdminFormRules.requiredField),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.gap10),
           TextFormField(controller: _description, enabled: !_saving, maxLines: 3, maxLength: 500,
             decoration: const InputDecoration(labelText: 'وصف القسم'), validator: AdminFormRules.requiredField),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.gap10),
           const Text('المحافظات التي يغطيها القسم', style: TextStyle(fontWeight: FontWeight.bold)),
-          Wrap(spacing: 7, children: [
+          Wrap(spacing: AppSpacing.gap7, children: [
             for (final region in regionNames.entries)
               FilterChip(label: Text(region.value), selected: _regions.contains(region.key),
                 onSelected: _saving ? null : (selected) => setState(() {
@@ -105,17 +108,17 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                 })),
           ]),
           if (widget.existing == null) ...[
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpacing.gap18),
             TextFormField(controller: _manager, enabled: !_saving, textDirection: TextDirection.ltr,
               decoration: const InputDecoration(labelText: 'معرّف المستخدم المسؤول (اختياري)', hintText: 'User ID (GUID)'),
               validator: (value) => (value ?? '').trim().isEmpty || AdminFormRules.isGuid(value!)
                 ? null : 'أدخل معرّف المستخدم الصحيح'),
             const Text('يمكن تعيين المسؤول لاحقًا. البحث بالرقم الوطني غير متاح حاليًا.'),
           ],
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpacing.gap18),
           const Text('أنواع البلاغات التابعة للقسم', style: TextStyle(fontWeight: FontWeight.bold)),
           if (types.isEmpty) const Text('أضف نوع بلاغ أولاً من شاشة إدارة أنواع البلاغات.')
-          else Wrap(spacing: 7, children: [
+          else Wrap(spacing: AppSpacing.gap7, children: [
             for (final type in types)
               FilterChip(label: Text(type.name), selected: _issueIds.contains(type.id),
                 onSelected: _saving ? null : (selected) => setState(() {
@@ -123,7 +126,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                 })),
           ]),
           if (_error != null) Text(_error!, style: const TextStyle(color: AppColors.error)),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.lg),
           AppButton(onPressed: _saving || types.isEmpty ? null : _save, isLoading: _saving,
             label: widget.existing == null ? 'إضافة القسم' : 'حفظ التعديلات'),
         ]));

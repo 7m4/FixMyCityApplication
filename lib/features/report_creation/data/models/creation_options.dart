@@ -1,3 +1,4 @@
+// نماذج البيانات المسترجعة من API لتحديد الجهة ونوع المشكلة.
 class OrganizationOption {
   final int id;
   final String name;

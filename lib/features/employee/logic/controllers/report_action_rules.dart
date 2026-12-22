@@ -1,3 +1,4 @@
+// منطق العمل ضمن مسؤول المؤسسة؛ فصل العمليات عن بناء الواجهة.
 class ReportActionRules {
   ReportActionRules._();
   static bool requiresRejectionReason(String status) => status == 'مرفوض';

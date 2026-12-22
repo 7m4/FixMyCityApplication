@@ -1,86 +1,126 @@
+// الخطوة الثانية: تحميل الجهات المتاحة للموقع وحفظ الجهة المختارة في المسودة.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_bar.dart';
-import 'package:latlong2/latlong.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
-import '../../../../core/theme/app_colors.dart';
-import 'issue_type_screen.dart';
-import '../../logic/controllers/creation_options_controller.dart';
-import '../widgets/department_option_tile.dart';
-import '../../../../core/widgets/app_message_state.dart';
-import '../../../../core/widgets/app_button.dart';
+
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/core/widgets/app_message_state.dart';
+import 'package:fix_my_city_application/features/report_creation/data/models/report_draft.dart';
+import 'package:fix_my_city_application/features/report_creation/logic/controllers/creation_options_controller.dart';
+import 'package:fix_my_city_application/features/report_creation/presentation/widgets/department_option_tile.dart';
+import 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
 
 class DepartmentSelectionScreen extends StatefulWidget {
-  final LatLng location;
-  const DepartmentSelectionScreen({super.key, required this.location});
+  const DepartmentSelectionScreen({super.key, required this.draft, required this.onNext, required this.onBack});
+
+  final ReportDraft draft;
+  final VoidCallback onNext;
+  final VoidCallback onBack;
+
   @override
   State<DepartmentSelectionScreen> createState() => _DepartmentSelectionScreenState();
 }
 
 class _DepartmentSelectionScreenState extends State<DepartmentSelectionScreen> {
+  // late تعني أن القيمة سوف تهيأ في initState قبل استخدامها في build.
   late Future<CreationOptions> _options;
-  OrganizationOption? _selected;
+
   @override
   void initState() {
     super.initState();
-    _options = const CreationOptionsController().load(widget.location);
+    // إذا سبق تحميل الخيارات لنفس الموقع نستخدمها بدلاً من طلب جديد.
+    final cached = widget.draft.options;
+    _options = cached != null
+        ? Future.value(cached)
+        : _loadOptions();
+  }
+
+  Future<CreationOptions> _loadOptions() {
+    return const CreationOptionsController().load(widget.draft.location!);
   }
 
   void _reload() {
     setState(() {
-      _selected = null;
-      _options = const CreationOptionsController().load(widget.location);
+      widget.draft.organization = null;
+      widget.draft.issue = null;
+      widget.draft.options = null;
+      _options = _loadOptions();
     });
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-      appBar: const AppHeader(title: 'إنشاء بلاغ جديد'),
-      body: Padding(padding: const EdgeInsets.all(20),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppHeader(title: 'إنشاء بلاغ جديد', onBack: widget.onBack),
+      body: Padding(
+        padding: const EdgeInsets.all(AppSpacing.page),
+        // FutureBuilder يعتمد على Future واحد. لا ننشئ طلب API داخل build.
         child: FutureBuilder<CreationOptions>(
           future: _options,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
               return const AppLoadingState(message: 'جاري تحميل الجهات المسؤولة...');
             }
+
             if (snapshot.hasError || !snapshot.hasData) {
               return AppMessageState(
                 icon: Icons.wifi_off_outlined,
                 title: 'تعذر تحميل الجهات المتاحة',
                 description: snapshot.error?.toString() ?? 'لم يتم استرجاع الجهات المتاحة.',
-                actionLabel: 'إعادة المحاولة', onAction: _reload,
+                actionLabel: 'إعادة المحاولة',
+                onAction: _reload,
               );
             }
-            final options = snapshot.data!;
-            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('اختيار القسم المسؤول',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold,
-                  color: AppColors.navy)),
-              const SizedBox(height: 8),
-              const Text('الجهات المتاحة في الموقع المحدد.',
-                style: TextStyle(fontSize: 16)),
-              const SizedBox(height: 24),
-              Expanded(child: options.organizations.isEmpty
-                ? const AppMessageState(icon: Icons.location_off_outlined, title: 'لا توجد جهات متاحة', description: 'لا توجد جهات متاحة لهذه المنطقة.')
-                : ListView.builder(
-                    itemCount: options.organizations.length,
-                    itemBuilder: (context, index) {
-                      final department = options.organizations[index];
-                      final selected = department.id == _selected?.id;
-                      return DepartmentOptionTile(
-                        department: department, selected: selected,
-                        onTap: () => setState(() => _selected = department),
-                      );
-                    },
-                  )),
-              AppButton(label: 'التالي', height: 52,
-                  onPressed: _selected == null ? null : () =>
-                    Navigator.push(context, MaterialPageRoute(
-                      builder: (_) => IssueTypeScreen(location: widget.location,
-                        organization: _selected!, options: options))),
-              ),
-            ]);
+
+            return _buildOrganizationList(snapshot.data!);
           },
         ),
       ),
     );
+  }
+
+  // فصل عرض القائمة عن تحميل البيانات يجعل build أقصر وأسهل للقراءة.
+  Widget _buildOrganizationList(CreationOptions options) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('اختيار القسم المسؤول', style: AppTextStyles.screenTitle),
+        const SizedBox(height: AppSpacing.sm),
+        const Text(
+          'الجهات المتاحة في الموقع المحدد.',
+          style: TextStyle(fontSize: AppFontSizes.body),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Expanded(
+          child: options.organizations.isEmpty
+              ? const AppMessageState(
+                  icon: Icons.location_off_outlined,
+                  title: 'لا توجد جهات متاحة',
+                  description: 'لا توجد جهات متاحة لهذه المنطقة.',
+                )
+              : ListView.builder(
+                  itemCount: options.organizations.length,
+                  itemBuilder: (context, index) {
+                    final department = options.organizations[index];
+                    return DepartmentOptionTile(
+                      department: department,
+                      selected: department.id == widget.draft.organization?.id,
+                      onTap: () => setState(() {
+                        // نعدّل المسودة المشتركة، لا نسخة محلية أخرى من الجهة.
+                        widget.draft.selectOrganization(department, options);
+                      }),
+                    );
+                  },
+                ),
+        ),
+        AppButton(
+          label: 'التالي',
+          height: AppSizes.buttonHeight,
+          onPressed: widget.draft.organization == null ? null : widget.onNext,
+        ),
+      ],
+    );
+  }
 }

@@ -1,9 +1,15 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن إنشاء البلاغ؛ يستقبل مدخلاته عبر Constructor.
 import 'dart:io';
-import 'package:material_ui/material_ui.dart';
+
 import 'package:image_picker/image_picker.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/core/widgets/app_card.dart';
 
 class ReportPhotoCard extends StatelessWidget {
   const ReportPhotoCard({super.key, required this.photo,
@@ -12,24 +18,24 @@ class ReportPhotoCard extends StatelessWidget {
   final ValueChanged<ImageSource> onChoosePhoto;
   final VoidCallback onRemove;
   @override
-  Widget build(BuildContext context) => AppCard(padding: const EdgeInsets.all(14),
+  Widget build(BuildContext context) => AppCard(padding: const EdgeInsets.all(AppSpacing.gap14),
             child: Column(children: [
               if (photo == null)
-                Container(height: 190, width: double.infinity,
+                Container(height: AppSizes.size190, width: double.infinity,
                   decoration: BoxDecoration(color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(12)),
-                  child: const Icon(Icons.add_a_photo_outlined, size: 72,
+                    borderRadius: BorderRadius.circular(AppRadius.md)),
+                  child: const Icon(Icons.add_a_photo_outlined, size: AppSizes.size72,
                     color: AppColors.primary))
               else
-                ClipRRect(borderRadius: BorderRadius.circular(12),
-                  child: Image.file(File(photo!.path), height: 220,
+                ClipRRect(borderRadius: BorderRadius.circular(AppRadius.md),
+                  child: Image.file(File(photo!.path), height: AppSizes.size220,
                     width: double.infinity, fit: BoxFit.cover)),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               Text(photo == null ? 'لم يتم اختيار صورة' : 'تم اختيار الصورة'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.between),
               AppButton(label: 'اختيار صورة', icon: Icons.photo_library_outlined,
                 onPressed: () => onChoosePhoto(ImageSource.gallery)),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               AppButton(label: 'التقاط صورة', outlined: true,
                 icon: Icons.camera_alt_outlined,
                 onPressed: () => onChoosePhoto(ImageSource.camera)),

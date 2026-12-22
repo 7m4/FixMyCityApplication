@@ -1,10 +1,12 @@
+// شاشة ضمن مدير النظام؛ تعرض البيانات وتستقبل أحداث المستخدم.
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../data/models/admin_models.dart';
-import '../widgets/admin_widgets.dart';
-import '../widgets/admin_map_canvas.dart';
-import '../../logic/controllers/admin_controller.dart';
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_application/features/admin/logic/controllers/admin_controller.dart';
+import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_map_canvas.dart';
+import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
 
 class ReportsMapScreen extends StatefulWidget {
   final List<CityReport> reports;
@@ -49,7 +51,7 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
           )
         else ...[
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: Row(
               children: [
                 Expanded(
@@ -58,7 +60,7 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
                     isExpanded: true,
                     decoration: const InputDecoration(
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: AppColors.white,
                     ),
                     items:
                         ['كل الأقسام', ...widget.departments.map((d) => d.name)]
@@ -73,14 +75,14 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
                         setState(() => _department = v ?? 'كل الأقسام'),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _status,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: AppColors.white,
                     ),
                     items:
                         [
@@ -100,13 +102,13 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.gap14),
           AdminMapCanvas(
             filtered: filtered,
             onReportTap: (report) => widget.onReportTap?.call(report),
           ),
           Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpacing.gap14),
             child: Align(
               alignment: Alignment.centerRight,
               child: Text(
@@ -121,12 +123,12 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
                     child: Text('لا توجد بلاغات تطابق عوامل التصفية'),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.none, AppSpacing.md, AppSpacing.gap18),
                     itemCount: filtered.length,
                     itemBuilder: (_, i) {
                       final r = filtered[i];
                       return Card(
-                        color: Colors.white,
+                        color: AppColors.white,
                         elevation: 0,
                         child: ListTile(
                           leading: const CircleAvatar(

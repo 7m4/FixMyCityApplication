@@ -1,3 +1,4 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن التطبيق؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
 
 enum AppTab { home, reports, notifications, profile }

@@ -1,9 +1,11 @@
+// شاشة ضمن مدير النظام؛ تعرض البيانات وتستقبل أحداث المستخدم.
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../data/models/admin_models.dart';
-import '../widgets/admin_widgets.dart';
-import '../widgets/admin_dashboard_summary.dart';
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_dashboard_summary.dart';
+import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
 
 class DashboardScreen extends StatelessWidget {
   final int? total;
@@ -48,7 +50,7 @@ class DashboardScreen extends StatelessWidget {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(AppSpacing.gap18),
             child: Row(
               children: [
                 Expanded(
@@ -58,7 +60,7 @@ class DashboardScreen extends StatelessWidget {
                     label: const Text('إضافة نوع بلاغ'),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.gap10),
                 Expanded(
                   child: FilledButton.icon(
                     onPressed: onAddDepartment,
@@ -79,7 +81,7 @@ class DashboardScreen extends StatelessWidget {
                     children: departments
                         .map(
                           (d) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            padding: const EdgeInsets.symmetric(vertical: AppSpacing.gap9),
                             child: Row(
                               children: [
                                 Expanded(
@@ -101,7 +103,7 @@ class DashboardScreen extends StatelessWidget {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.gap18, AppSpacing.none, AppSpacing.gap18, AppSpacing.lg),
             child: Column(
               children: [
                 SizedBox(width: double.infinity, child: TextButton.icon(onPressed: onOpenTypes, icon: const Icon(Icons.category_outlined), label: const Text('إدارة أنواع البلاغات'))),

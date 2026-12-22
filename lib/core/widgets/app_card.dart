@@ -1,10 +1,13 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن التطبيق؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
-import '../theme/app_colors.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 
 class AppCard extends StatelessWidget {
   const AppCard({
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(AppSpacing.md),
     this.backgroundColor = AppColors.surface,
     this.radius = 14,
     super.key,

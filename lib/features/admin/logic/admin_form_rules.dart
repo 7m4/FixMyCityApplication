@@ -1,3 +1,4 @@
+// منطق العمل ضمن مدير النظام؛ فصل العمليات عن بناء الواجهة.
 class AdminFormRules {
   AdminFormRules._();
   static bool isGuid(String value) => RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$').hasMatch(value.trim()) && value.trim() != '00000000-0000-0000-0000-000000000000';

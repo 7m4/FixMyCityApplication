@@ -1,4 +1,5 @@
-import '../../../core/network/api_client.dart';
+// Repository مسؤول المؤسسة: استعلامات البلاغات وإجراءات التكرار والتحويل والحالة.
+import 'package:fix_my_city_application/core/network/api_client.dart';
 
 class OrganizationReportRepository {
   const OrganizationReportRepository();

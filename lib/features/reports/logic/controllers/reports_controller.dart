@@ -1,4 +1,6 @@
+// إدارة قائمة بلاغات المواطن وحالات التحميل والتحديث والتقسيم إلى صفحات.
 import 'package:flutter/foundation.dart';
+
 import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
 
 /// Owns pagination, refresh, error and loading state, independently of widgets.

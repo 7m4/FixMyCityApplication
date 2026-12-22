@@ -1,3 +1,4 @@
+// تنفيذ طلب تسجيل حساب جديد باستخدام Repository المصادقة.
 import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
 
 class RegisterController {

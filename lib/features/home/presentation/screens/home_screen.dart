@@ -1,11 +1,14 @@
+// الصفحة الرئيسية للمواطن؛ تعرض ملخص أحدث البلاغات وتفتح قائمة البلاغات.
 import 'package:material_ui/material_ui.dart';
-import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_bar.dart';
-import '../../../reports/data/repositories/report_repository.dart';
-import '../../../reports/presentation/screens/report_details_screen.dart';
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/core/widgets/app_card.dart';
+import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
+import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
+import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -51,22 +54,22 @@ class _HomeScreenState extends State<HomeScreen> {
       showBackButton: false,
     ),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.page, AppSpacing.page, AppSpacing.gap100),
       children: [
         Text(
           'مرحباً، ${AuthSession.instance.firstName}',
           style: const TextStyle(
             color: AppColors.navy,
-            fontSize: 22,
+            fontSize: AppFontSizes.titleLarge,
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: AppSpacing.gap5),
         const Text(
           'ساعد في تحسين مدينتك بالإبلاغ عن المشاكل.',
           style: TextStyle(color: AppColors.text),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpacing.gap18),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,10 +79,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(
                   color: AppColors.navy,
                   fontWeight: FontWeight.bold,
-                  fontSize: 19,
+                  fontSize: AppFontSizes.subtitleLarge,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               FutureBuilder<List<UserReportListItem>>(
                 future: _recent,
                 builder: (context, snapshot) {
@@ -132,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: AppSpacing.gap22),
         TextButton(
           onPressed: widget.onOpenReports,
           child: const Text('الانتقال إلى بلاغاتي'),

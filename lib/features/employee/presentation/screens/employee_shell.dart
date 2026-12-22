@@ -1,17 +1,20 @@
+// واجهة مسؤول المؤسسة؛ تنظم التبويبات وإجراءات الحساب والتنقل.
 import 'package:material_ui/material_ui.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../../home/presentation/screens/profile_screen.dart';
-import 'duplicate_reports_screen.dart';
-import '../../../notifications/presentation/screens/notifications_screen.dart';
-import 'update_report_status_screen.dart';
-import '../../data/employee_reports_data.dart';
-import '../../data/organization_report_repository.dart';
-import '../../../reports/data/repositories/report_repository.dart' as shared;
-import '../../../../core/theme/app_colors.dart';
-import 'manager_dashboard_screen.dart';
-import 'report_details_screen.dart';
-import 'transfer_report_screen.dart';
+import 'package:fix_my_city_application/features/home/presentation/screens/profile_screen.dart';
+import 'package:fix_my_city_application/features/employee/presentation/screens/duplicate_reports_screen.dart';
+import 'package:fix_my_city_application/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:fix_my_city_application/features/employee/presentation/screens/update_report_status_screen.dart';
+import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
+import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart' as shared;
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/features/employee/presentation/screens/manager_dashboard_screen.dart';
+import 'package:fix_my_city_application/features/employee/presentation/screens/report_details_screen.dart';
+import 'package:fix_my_city_application/features/employee/presentation/screens/transfer_report_screen.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 
 class EmployeeShell extends StatefulWidget {
   const EmployeeShell({super.key});
@@ -236,7 +239,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
       Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
             child: Row(children: [
               Expanded(child: DropdownButtonFormField<int>(
                 initialValue: _issueFilter ?? 0, isExpanded: true,
@@ -277,7 +280,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
       color: AppColors.background,
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: const BoxConstraints(maxWidth: AppSizes.size720),
           child: SizedBox(
             width: double.infinity,
             child: Scaffold(

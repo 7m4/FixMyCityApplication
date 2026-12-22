@@ -1,14 +1,16 @@
+// واجهة مدير النظام؛ تنظم التبويبات وتعرض الشاشات الإدارية.
 import 'package:material_ui/material_ui.dart';
-import '../../../home/presentation/screens/profile_screen.dart';
-import '../../data/models/admin_models.dart';
-import '../../data/repositories/admin_repository.dart';
-import 'dashboard_screen.dart';
-import 'departments_screen.dart';
-import 'department_form_screen.dart';
-import 'department_details_screen.dart';
-import 'report_type_form_screen.dart';
-import 'report_types_screen.dart';
-import 'reports_map_screen.dart';
+
+import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_application/features/admin/data/repositories/admin_repository.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/dashboard_screen.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/department_details_screen.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/department_form_screen.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/departments_screen.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/report_type_form_screen.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/report_types_screen.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/reports_map_screen.dart';
+import 'package:fix_my_city_application/features/home/presentation/screens/profile_screen.dart';
 
 class AdminShell extends StatefulWidget {
   const AdminShell({super.key, this.repository = const AdminRepository()});

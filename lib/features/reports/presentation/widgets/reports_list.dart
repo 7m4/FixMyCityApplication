@@ -1,8 +1,11 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن بلاغات المواطن؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
-import '../../../../core/theme/app_colors.dart';
-import 'report_card.dart';
-import '../screens/report_details_screen.dart';
+import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
+import 'package:fix_my_city_application/features/reports/presentation/widgets/report_card.dart';
 
 class ReportsList extends StatelessWidget {
   const ReportsList({
@@ -30,13 +33,13 @@ class ReportsList extends StatelessWidget {
     child: ListView.builder(
       controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.gap100),
       itemCount: reports.length + 1,
       itemBuilder: (context, index) {
         if (index == reports.length) return _footer();
         final item = reports[index];
         return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: AppSpacing.between),
           child: ReportCard(onTap: () => Navigator.push(context, MaterialPageRoute(
             builder: (_) => ReportDetailsScreen(report: {'id': item.id}),
           )), report: {
@@ -55,13 +58,13 @@ class ReportsList extends StatelessWidget {
   Widget _footer() {
     if (isLoadingMore) {
       return const Padding(
-        padding: EdgeInsets.all(20),
+        padding: EdgeInsets.all(AppSpacing.page),
         child: Center(child: CircularProgressIndicator()),
       );
     }
     if (loadMoreError != null) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.between),
         child: Column(children: [
           Text(loadMoreError!, textAlign: TextAlign.center),
           TextButton(onPressed: onLoadMore, child: const Text('إعادة المحاولة')),
@@ -70,11 +73,11 @@ class ReportsList extends StatelessWidget {
     }
     if (!hasMore) {
       return const Padding(
-        padding: EdgeInsets.all(16),
+        padding: EdgeInsets.all(AppSpacing.md),
         child: Center(child: Text('تم عرض جميع البلاغات',
           style: TextStyle(color: AppColors.text))),
       );
     }
-    return const SizedBox(height: 24);
+    return const SizedBox(height: AppSpacing.lg);
   }
 }

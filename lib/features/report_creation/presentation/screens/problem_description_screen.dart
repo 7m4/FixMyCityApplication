@@ -1,52 +1,72 @@
+// الخطوة الخامسة: حفظ النص أثناء الكتابة واسترجاعه عند الرجوع.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_bar.dart';
-import 'package:latlong2/latlong.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
-import '../../../../core/theme/app_colors.dart';
-import 'report_summary_screen.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/features/report_creation/data/models/report_draft.dart';
 
 class ProblemDescriptionScreen extends StatefulWidget {
-  final LatLng location;
-  final OrganizationOption organization;
-  final IssueOption issue;
-  final String imagePath;
-  const ProblemDescriptionScreen({super.key, required this.location,
-    required this.organization, required this.issue, required this.imagePath});
+  final ReportDraft draft;
+  final VoidCallback onNext;
+  final VoidCallback onBack;
+  const ProblemDescriptionScreen({super.key, required this.draft, required this.onNext, required this.onBack});
   @override
   State<ProblemDescriptionScreen> createState() => _ProblemDescriptionScreenState();
 }
 
 class _ProblemDescriptionScreenState extends State<ProblemDescriptionScreen> {
-  final _description = TextEditingController();
+  late final TextEditingController _description;
+
+  @override
+  void initState() {
+    super.initState();
+    // استرجاع النص المحفوظ عند إعادة إنشاء الواجهة.
+    _description = TextEditingController(text: widget.draft.description);
+  }
+
   @override
   void dispose() {
     _description.dispose();
     super.dispose();
   }
   @override
-  Widget build(BuildContext context) => Scaffold(
-      appBar: const AppHeader(title: 'وصف المشكلة'),
-      body: Padding(padding: const EdgeInsets.all(20),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('إضافة وصف للمشكلة', style: TextStyle(fontSize: 24,
-            fontWeight: FontWeight.bold, color: AppColors.navy)),
-          const SizedBox(height: 8),
-          const Text('يمكنك إضافة تفاصيل تساعد الجهة المسؤولة على فهم المشكلة.'),
-          const SizedBox(height: 8),
-          const Text('هذا الحقل اختياري', style: TextStyle(color: Colors.grey)),
-          const SizedBox(height: 24),
-          TextField(controller: _description, maxLines: 6, maxLength: 500,
-            decoration: const InputDecoration(hintText: 'صف المشكلة هنا...')),
-          const Spacer(),
-          SizedBox(width: double.infinity, height: 52,
-            child: ElevatedButton(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(
-                builder: (_) => ReportSummaryScreen(location: widget.location,
-                  organization: widget.organization, issue: widget.issue,
-                  imagePath: widget.imagePath,
-                  description: _description.text.trim()))),
-              child: const Text('التالي'))),
-        ]),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppHeader(title: 'وصف المشكلة', onBack: widget.onBack),
+      body: Padding(
+        padding: const EdgeInsets.all(AppSpacing.page),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('إضافة وصف للمشكلة', style: AppTextStyles.screenTitle),
+            const SizedBox(height: AppSpacing.sm),
+            const Text('يمكنك إضافة تفاصيل تساعد الجهة المسؤولة على فهم المشكلة.'),
+            const SizedBox(height: AppSpacing.sm),
+            const Text('هذا الحقل اختياري', style: TextStyle(color: AppColors.grey)),
+            const SizedBox(height: AppSpacing.lg),
+            TextField(
+              controller: _description,
+              maxLines: 6,
+              maxLength: 500,
+              // نحفظ كل تغيير حتى عند الضغط على رجوع بدلاً من التالي.
+              onChanged: (value) => widget.draft.description = value,
+              decoration: const InputDecoration(hintText: 'صف المشكلة هنا...'),
+            ),
+            const Spacer(),
+            SizedBox(
+              width: double.infinity,
+              height: AppSizes.buttonHeight,
+              child: ElevatedButton(
+                onPressed: widget.onNext,
+                child: const Text('التالي'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
+  }
 }

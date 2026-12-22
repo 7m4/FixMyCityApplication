@@ -1,10 +1,14 @@
+// شاشة التسجيل: تجمع حقول المستخدم وتتحقق منها قبل استدعاء RegisterController.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_bar.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_button.dart';
-import 'portal_screen.dart';
-import '../widgets/register_fields.dart';
-import '../../logic/controllers/register_controller.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/features/authentication/logic/controllers/register_controller.dart';
+import 'package:fix_my_city_application/features/authentication/presentation/screens/portal_screen.dart';
+import 'package:fix_my_city_application/features/authentication/presentation/widgets/register_fields.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -88,25 +92,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: Scaffold(
         appBar: const AppHeader(title: 'إنشاء حساب جديد'),
         body: SafeArea(child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Form(key: _formKey, child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text('إنشاء حساب • الخطوة ${_step + 1} من 3',
                 style: const TextStyle(color: AppColors.primary,
                   fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.between),
               LinearProgressIndicator(value: (_step + 1) / 3,
                 color: AppColors.primary),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
               Text(titles[_step], style: const TextStyle(color: AppColors.navy,
-                fontSize: 22, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 20),
+                fontSize: AppFontSizes.titleLarge, fontWeight: FontWeight.bold)),
+              const SizedBox(height: AppSpacing.page),
               RegisterFields(step: _step, firstName: _firstName,
                 middleName: _middleName, lastName: _lastName, identity: _identity,
                 phone: _phone, email: _email, password: _password,
                 birthDate: _birthDate, onChooseBirthDate: _chooseBirthDate),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpacing.gap28),
               if (_loading)
                 const Center(child: CircularProgressIndicator())
               else

@@ -1,6 +1,11 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن مسؤول المؤسسة؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/account_actions.dart';
-import '../../../../core/theme/app_colors.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/account_actions.dart';
 
 class EmployeeAccountPanel extends StatelessWidget {
   const EmployeeAccountPanel({
@@ -18,27 +23,27 @@ class EmployeeAccountPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.primary),
-            const SizedBox(height: 16),
+            Icon(icon, size: AppSizes.size48, color: AppColors.primary),
+            const SizedBox(height: AppSpacing.md),
             Text(
               title,
               style: const TextStyle(
                 color: AppColors.navy,
-                fontSize: 20,
+                fontSize: AppFontSizes.title,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               message,
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.text),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             const AccountActions(),
           ],
         ),

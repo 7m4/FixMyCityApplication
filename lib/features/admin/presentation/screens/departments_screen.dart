@@ -1,7 +1,13 @@
+// قائمة الجهات الإدارية والتنقل إلى تفاصيلها أو نماذجها.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../data/models/admin_models.dart';
-import '../widgets/admin_widgets.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
 
 class DepartmentsScreen extends StatefulWidget {
   const DepartmentsScreen({super.key, required this.departments, required this.onAdd,
@@ -27,31 +33,31 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
     return Column(children: [
       const AdminHeader(),
       const AdminPageHeader('إدارة الأقسام', 'تابع الأقسام والمؤسسات المسؤولة'),
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Row(children: [
+      Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gap18), child: Row(children: [
         Expanded(child: TextField(onChanged: (value) => setState(() => _query = value),
           decoration: const InputDecoration(hintText: 'البحث في الأقسام المعروضة', prefixIcon: Icon(Icons.search)))),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         IconButton(onPressed: widget.onRefresh, icon: const Icon(Icons.refresh), tooltip: 'تحديث الأقسام'),
         FilledButton(onPressed: widget.onAdd, child: const Icon(Icons.add)),
       ])),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpacing.between),
       if (widget.loading) const LinearProgressIndicator(),
       if (widget.error != null) ListTile(title: Text(widget.error!), trailing: TextButton(onPressed: widget.onRefresh, child: const Text('إعادة المحاولة'))),
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 0, 18, 20), children: [
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.gap18, AppSpacing.none, AppSpacing.gap18, AppSpacing.page), children: [
         if (!widget.loading && widget.error == null && filtered.isEmpty) const Center(child: Text('لا توجد أقسام مطابقة')),
         for (final d in filtered) Card(
-          color: Colors.white, elevation: 0, margin: const EdgeInsets.only(bottom: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: AppColors.border)),
-          child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          color: AppColors.white, elevation: 0, margin: const EdgeInsets.only(bottom: AppSpacing.between),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.radius18), side: const BorderSide(color: AppColors.border)),
+          child: Padding(padding: const EdgeInsets.all(AppSpacing.md), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text(d.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: AppColors.navy))),
+              Expanded(child: Text(d.name, style: const TextStyle(fontSize: AppFontSizes.subtitleLarge, fontWeight: FontWeight.bold, color: AppColors.navy))),
               Chip(label: Text(d.active ? 'نشط' : 'غير نشط'), backgroundColor: AppColors.primaryLight, side: BorderSide.none),
             ]),
             Text(d.manager.isEmpty ? 'لم يُعيّن مسؤول' : d.manager, style: const TextStyle(color: AppColors.text)),
             if (d.description.isNotEmpty) Text(d.description, maxLines: 2, overflow: TextOverflow.ellipsis),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text('${d.supportedIssuesCount} أنواع بلاغات'),
-            const Divider(height: 22),
+            const Divider(height: AppSizes.size22),
             SizedBox(width: double.infinity, child: FilledButton.tonalIcon(
               onPressed: widget.onOpen == null ? null : () => widget.onOpen!(d),
               icon: const Icon(Icons.info_outline), label: const Text('تفاصيل وإدارة القسم'))),

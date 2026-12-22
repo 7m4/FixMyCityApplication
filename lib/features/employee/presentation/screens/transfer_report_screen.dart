@@ -1,13 +1,18 @@
+// اختيار الجهة والنوع والسبب ثم طلب تحويل البلاغ.
 import 'package:material_ui/material_ui.dart';
 
-import '../widgets/transfer_report_card.dart';
-import '../widgets/report_action_fields.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../logic/controllers/report_action_rules.dart';
-import '../../../../core/widgets/portal_header.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../data/employee_reports_data.dart';
-import '../../../report_creation/data/models/creation_options.dart';
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/core/widgets/portal_header.dart';
+import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/features/employee/logic/controllers/report_action_rules.dart';
+import 'package:fix_my_city_application/features/employee/presentation/widgets/report_action_fields.dart';
+import 'package:fix_my_city_application/features/employee/presentation/widgets/transfer_report_card.dart';
+import 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
 
 class TransferReportScreen extends StatefulWidget {
   const TransferReportScreen({
@@ -85,30 +90,26 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
       children: [
         _buildHeader(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.gap22, AppSpacing.md, AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
                 'تحويل البلاغ',
                 textAlign: TextAlign.right,
-                style: TextStyle(
-                  color: AppColors.navy,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.screenTitle,
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: AppSpacing.gap5),
               const Text(
                 'وجّه البلاغ إلى القسم الأنسب لمعالجته',
                 textAlign: TextAlign.right,
-                style: TextStyle(color: AppColors.text, fontSize: 13),
+                style: TextStyle(color: AppColors.text, fontSize: AppFontSizes.hint),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.page),
               TransferReportCard(report: widget.report),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.page),
               ReportActionLabel('القسم المستلم *'),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               DropdownButtonFormField<int>(
                 initialValue: _selectedDepartment,
                 isExpanded: true,
@@ -129,9 +130,9 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
                       }),
               ),
               if (_selectedDepartment != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.between),
                 ReportActionLabel('نوع المشكلة *'),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 DropdownButtonFormField<int>(
                   key: ValueKey(_selectedDepartment),
                   initialValue: _selectedIssue,
@@ -155,9 +156,9 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
                         }),
                 ),
               ],
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.page),
               ReportActionLabel('سبب التحويل *'),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               TextField(
                 controller: _reasonController,
                 minLines: 3,
@@ -175,16 +176,16 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
               ),
               if (_showReasonError)
                 const Padding(
-                  padding: EdgeInsets.only(top: 6),
+                  padding: EdgeInsets.only(top: AppSpacing.gap6),
                   child: Text(
                     'يرجى إدخال سبب التحويل قبل المتابعة.',
                     textAlign: TextAlign.right,
-                    style: TextStyle(color: AppColors.error, fontSize: 12),
+                    style: TextStyle(color: AppColors.error, fontSize: AppFontSizes.caption),
                   ),
                 ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.page),
               ReportActionLabel('ملاحظات إضافية (اختياري)'),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               TextField(
                 controller: _notesController,
                 minLines: 2,
@@ -194,23 +195,23 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
                   hint: 'أضف أي ملاحظات للقسم المستلم...',
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               _notice(
                 'سينتقل البلاغ إلى قائمة القسم المستلم، مع الاحتفاظ بسجل الإجراءات السابقة.',
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: AppSpacing.gap22),
               AppButton(
                 label: 'تأكيد تحويل البلاغ',
-                height: 50,
+                height: AppSizes.size50,
                 isLoading: _saving,
                 onPressed: _selectedDepartment == null || _selectedIssue == null
                     ? null
                     : _confirmTransfer,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               AppButton(
                 label: 'إلغاء',
-                height: 48,
+                height: AppSizes.size48,
                 outlined: true,
                 onPressed: _saving ? null : widget.onCancel,
               ),
@@ -225,10 +226,10 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
 
   Widget _notice(String message) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.between),
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
       ),
       child: Text(
@@ -236,7 +237,7 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
         textAlign: TextAlign.right,
         style: const TextStyle(
           color: AppColors.primary,
-          fontSize: 12,
+          fontSize: AppFontSizes.caption,
           height: 1.5,
         ),
       ),

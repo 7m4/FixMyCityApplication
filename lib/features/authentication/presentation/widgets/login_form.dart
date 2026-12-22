@@ -1,6 +1,9 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن المصادقة؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/custom_text_field.dart';
+
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/core/widgets/custom_text_field.dart';
 
 class LoginForm extends StatelessWidget {
   const LoginForm({
@@ -31,17 +34,17 @@ class LoginForm extends StatelessWidget {
                 !RegExp(r'^\d{9}$').hasMatch(value.trim())
             ? 'أدخل رقم هوية من 9 أرقام' : null,
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpacing.md),
       CustomTextField(
         label: 'كلمة المرور', hint: 'أدخل كلمة المرور',
         controller: passwordController, obscureText: true,
         validator: (value) => value == null || value.isEmpty
             ? 'أدخل كلمة المرور' : null,
       ),
-      const SizedBox(height: 24),
+      const SizedBox(height: AppSpacing.lg),
       AppButton(label: 'تسجيل الدخول', onPressed: onLogin,
         loading: isLoading),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpacing.between),
       AppButton(label: 'إنشاء حساب جديد', outlined: true,
         onPressed: isLoading ? null : onRegister),
     ]),

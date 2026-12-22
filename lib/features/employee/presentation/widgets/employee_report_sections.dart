@@ -1,10 +1,15 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن مسؤول المؤسسة؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/theme/app_colors.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_card.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
 
   Widget reportSectionCard({required Widget child}) {
     return AppCard(
-      radius: 18,
+      radius: AppRadius.radius18,
       child: child,
     );
   }
@@ -14,7 +19,7 @@ import '../../../../core/theme/app_colors.dart';
       title,
       style: const TextStyle(
         color: AppColors.navy,
-        fontSize: 17,
+        fontSize: AppFontSizes.bodyLarge,
         fontWeight: FontWeight.bold,
       ),
     );
@@ -34,7 +39,7 @@ import '../../../../core/theme/app_colors.dart';
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.between),
         Text(
           label,
           style: const TextStyle(color: AppColors.hint),

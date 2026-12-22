@@ -1,4 +1,9 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن التطبيق؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 
 class CustomAuthHeader extends StatelessWidget {
   final VoidCallback? onBackPressed;
@@ -19,9 +24,9 @@ class CustomAuthHeader extends StatelessWidget {
         const Text(
           'FixMyCity',
           style: TextStyle(
-            fontSize: 22,
+            fontSize: AppFontSizes.titleLarge,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF087F78),
+            color: AppColors.legacyHeaderAccent,
           ),
         ),
 
@@ -30,15 +35,15 @@ class CustomAuthHeader extends StatelessWidget {
           TextButton(
             onPressed: onBackPressed ?? () => Navigator.maybePop(context),
             style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             child: const Text(
               'رجوع',
               style: TextStyle(
-                color: Color(0xFF5A6B6C),
-                fontSize: 16,
+                color: AppColors.legacyHeaderText,
+                fontSize: AppFontSizes.body,
                 fontWeight: FontWeight.w600,
               ),
             ),

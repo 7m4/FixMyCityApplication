@@ -1,8 +1,12 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن مسؤول المؤسسة؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../data/employee_reports_data.dart';
-import '../../logic/employee_report_queries.dart';
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/features/employee/logic/employee_report_queries.dart';
 
 class DashboardSummaryCard extends StatelessWidget {
   const DashboardSummaryCard({super.key, required this.reports});
@@ -15,10 +19,10 @@ class DashboardSummaryCard extends StatelessWidget {
     final rejected = EmployeeReportQueries.count(reports, 'مرفوض');
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.primary,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(AppRadius.radius22),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,29 +30,29 @@ class DashboardSummaryCard extends StatelessWidget {
           const Text(
             'البلاغات المعروضة',
             style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
+              color: AppColors.white,
+              fontSize: AppFontSizes.body,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             '${reports.length}',
             style: TextStyle(
-              color: Colors.white,
-              fontSize: 38,
+              color: AppColors.white,
+              fontSize: AppFontSizes.display,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.between),
           Row(
             children: [
               Expanded(child: _buildSummaryItem(completed, 'منتهية')),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(child: _buildSummaryItem(inProgress, 'قيد العمل')),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(child: _buildSummaryItem(pending, 'بانتظار الموافقة')),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(child: _buildSummaryItem(rejected, 'مرفوض')),
             ],
           ),
@@ -59,25 +63,25 @@ class DashboardSummaryCard extends StatelessWidget {
 
   Widget _buildSummaryItem(int count, String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.gap10, horizontal: AppSpacing.xs),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.white.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
         children: [
           Text(
             '$count',
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
+              color: AppColors.white,
+              fontSize: AppFontSizes.titleLarge,
               fontWeight: FontWeight.bold,
             ),
           ),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontSize: 10),
+            style: const TextStyle(color: AppColors.white, fontSize: AppFontSizes.tiny),
           ),
         ],
       ),

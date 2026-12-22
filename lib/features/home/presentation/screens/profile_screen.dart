@@ -1,9 +1,14 @@
+// شاشة ضمن واجهة المواطن؛ تعرض البيانات وتستقبل أحداث المستخدم.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_bar.dart';
-import '../../logic/controllers/profile_controller.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
 import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../authentication/presentation/screens/login_screen.dart';
+import 'package:fix_my_city_application/features/authentication/presentation/screens/login_screen.dart';
+import 'package:fix_my_city_application/features/home/logic/controllers/profile_controller.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -90,16 +95,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: const AppHeader(title: 'حسابي', showBackButton: false),
-    body: ListView(padding: const EdgeInsets.all(20), children: [
-      const CircleAvatar(radius: 42,
+    body: ListView(padding: const EdgeInsets.all(AppSpacing.page), children: [
+      const CircleAvatar(radius: AppSizes.size42,
         backgroundColor: AppColors.primaryLight,
-        child: Icon(Icons.person, color: AppColors.primary, size: 42)),
-      const SizedBox(height: 16),
+        child: Icon(Icons.person, color: AppColors.primary, size: AppSizes.size42)),
+      const SizedBox(height: AppSpacing.md),
       Center(child: Text(
         '${session.firstName} ${session.lastName}'.trim(),
-        style: const TextStyle(color: AppColors.navy, fontSize: 20,
+        style: const TextStyle(color: AppColors.navy, fontSize: AppFontSizes.title,
           fontWeight: FontWeight.bold))),
-      const SizedBox(height: 24),
+      const SizedBox(height: AppSpacing.lg),
       ListTile(leading: const Icon(Icons.email_outlined),
         title: const Text('البريد الإلكتروني'),
         subtitle: Text(session.email),
@@ -111,7 +116,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ListTile(leading: const Icon(Icons.lock_outline),
         title: const Text('تغيير كلمة المرور'),
         onTap: busy ? null : () => _edit('password')),
-      const SizedBox(height: 24),
+      const SizedBox(height: AppSpacing.lg),
       OutlinedButton.icon(
         onPressed: busy ? null : _logout,
         icon: const Icon(Icons.logout),

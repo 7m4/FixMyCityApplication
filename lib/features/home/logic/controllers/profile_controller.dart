@@ -1,3 +1,4 @@
+// منطق العمل ضمن واجهة المواطن؛ فصل العمليات عن بناء الواجهة.
 import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
 
 class ProfileController {

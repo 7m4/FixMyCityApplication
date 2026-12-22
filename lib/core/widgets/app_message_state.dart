@@ -1,4 +1,8 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن التطبيق؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
+
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 
 /// Reusable empty/error states with an optional retry action.
 class AppMessageState extends StatelessWidget {
@@ -22,17 +26,17 @@ class AppMessageState extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: theme.colorScheme.primary, size: 58),
-          const SizedBox(height: 16),
+          Icon(icon, color: theme.colorScheme.primary, size: AppSizes.size58),
+          const SizedBox(height: AppSpacing.md),
           Text(title, textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(description, textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium),
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             ElevatedButton.icon(
               onPressed: onAction,
               icon: const Icon(Icons.refresh),
@@ -51,10 +55,10 @@ class AppLoadingState extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         const CircularProgressIndicator(),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.md),
         Text(message, textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium),
       ]),

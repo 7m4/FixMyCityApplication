@@ -1,3 +1,4 @@
+// أدوات بيانات الاختبار المحلية؛ لا تعتمد عليها واجهات الإنتاج.
 import 'dart:convert';
 
 import 'package:flutter/services.dart';

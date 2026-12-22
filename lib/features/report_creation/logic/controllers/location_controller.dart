@@ -1,3 +1,4 @@
+// يتعامل مع صلاحيات GPS وخدمة الموقع ويعيد LatLng؛ لا يعرف شيئاً عن الواجهة.
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 

@@ -1,4 +1,6 @@
+// إدارة حالة التحميل لعملية تسجيل الدخول وإشعار الشاشة عند تغير الحالة.
 import 'package:flutter/foundation.dart';
+
 import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
 
 /// UI-independent login state and API orchestration.

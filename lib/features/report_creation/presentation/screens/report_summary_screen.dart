@@ -1,64 +1,31 @@
+// الخطوة الأخيرة: عرض ملخص المسودة؛ الإرسال يتم في CreateReportScreen.
 import 'dart:io';
-import '../../../../core/widgets/app_button.dart';
+
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_bar.dart';
-import 'package:latlong2/latlong.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
-import '../../../../core/theme/app_colors.dart';
-import 'submission_success_screen.dart';
-import '../../logic/report_submission.dart';
-import '../widgets/report_summary_item.dart';
 
-class ReportSummaryScreen extends StatefulWidget {
-  final LatLng location;
-  final OrganizationOption organization;
-  final IssueOption issue;
-  final String imagePath;
-  final String description;
-  const ReportSummaryScreen({super.key, required this.location,
-    required this.organization, required this.issue,
-    required this.imagePath, required this.description});
-  @override
-  State<ReportSummaryScreen> createState() => _ReportSummaryScreenState();
-}
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/features/report_creation/data/models/report_draft.dart';
+import 'package:fix_my_city_application/features/report_creation/presentation/widgets/report_summary_item.dart';
 
-class _ReportSummaryScreenState extends State<ReportSummaryScreen> {
-  bool _sending = false;
+/// تعرض هذه الخطوة البيانات فقط؛ الشاشة الأب مسؤولة عن الإرسال.
+class ReportSummaryScreen extends StatelessWidget {
+  final ReportDraft draft;
+  final VoidCallback onSubmit;
+  final VoidCallback onBack;
+  final bool sending;
+  const ReportSummaryScreen({super.key, required this.draft, required this.onSubmit, required this.onBack, required this.sending});
 
-  Future<void> _send() async {
-    if (_sending) return;
-    setState(() => _sending = true);
-    try {
-      final tracking = await const ReportSubmission().submit(
-        organization: widget.organization, issue: widget.issue,
-        location: widget.location, description: widget.description,
-        imagePath: widget.imagePath);
-      if (!mounted) return;
-      var foundEntry = false;
-      Navigator.pushAndRemoveUntil(context,
-        MaterialPageRoute(builder: (_) =>
-          SubmissionSuccessScreen(reportNumber: tracking)),
-        (route) {
-          if (foundEntry || route.isFirst) return true;
-          if (route.settings.name == '/report-creation') foundEntry = true;
-          return false;
-        });
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())));
-      }
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
-  }
-
-  void _previewImage() {
+  void _previewImage(BuildContext context) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.black,
       appBar: AppBar(title: const Text('معاينة الصورة')),
       body: Center(child: InteractiveViewer(minScale: 1, maxScale: 5,
-        child: Image.file(File(widget.imagePath), fit: BoxFit.contain))),
+        child: Image.file(File(draft.photo!.path), fit: BoxFit.contain))),
     )));
   }
 
@@ -66,32 +33,31 @@ class _ReportSummaryScreenState extends State<ReportSummaryScreen> {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: const AppHeader(title: 'مراجعة البلاغ'),
-      body: Padding(padding: const EdgeInsets.all(20),
+      appBar: AppHeader(title: 'مراجعة البلاغ', onBack: onBack),
+      body: Padding(padding: const EdgeInsets.all(AppSpacing.page),
         child: Column(children: [
           Expanded(child: ListView(children: [
-            const Text('مراجعة تفاصيل البلاغ', style: TextStyle(
-              fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.navy)),
-            const SizedBox(height: 18),
-            ReportSummaryItem('القسم المسؤول', widget.organization.name),
-            ReportSummaryItem('نوع المشكلة', widget.issue.name),
-            ReportSummaryItem('الموقع', '${widget.location.latitude.toStringAsFixed(6)}, '
-              '${widget.location.longitude.toStringAsFixed(6)}'),
-            ReportSummaryItem('وصف المشكلة', widget.description.isEmpty
-              ? 'لم تتم إضافة وصف' : widget.description),
-            const SizedBox(height: 12),
+            const Text('مراجعة تفاصيل البلاغ', style: AppTextStyles.screenTitle),
+            const SizedBox(height: AppSpacing.gap18),
+            ReportSummaryItem('القسم المسؤول', draft.organization!.name),
+            ReportSummaryItem('نوع المشكلة', draft.issue!.name),
+            ReportSummaryItem('الموقع', '${draft.location!.latitude.toStringAsFixed(6)}, '
+              '${draft.location!.longitude.toStringAsFixed(6)}'),
+            ReportSummaryItem('وصف المشكلة', draft.description.trim().isEmpty
+              ? 'لم تتم إضافة وصف' : draft.description.trim()),
+            const SizedBox(height: AppSpacing.between),
             const Text('صورة المشكلة', style: TextStyle(
-              fontSize: 18, fontWeight: FontWeight.bold)),
-            InkWell(onTap: _previewImage,
-              child: Image.file(File(widget.imagePath), height: 180,
+              fontSize: AppFontSizes.subtitle, fontWeight: FontWeight.bold)),
+            InkWell(onTap: sending ? null : () => _previewImage(context),
+              child: Image.file(File(draft.photo!.path), height: AppSizes.size180,
                 width: double.infinity, fit: BoxFit.contain)),
-            TextButton.icon(onPressed: _previewImage,
+            TextButton.icon(onPressed: sending ? null : () => _previewImage(context),
               icon: const Icon(Icons.zoom_in),
               label: const Text('معاينة الصورة')),
           ])),
-          const SizedBox(height: 16),
-          AppButton(label: 'إرسال البلاغ', height: 52, loading: _sending,
-            onPressed: _sending ? null : _send),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(label: 'إرسال البلاغ', height: AppSizes.buttonHeight, loading: sending,
+            onPressed: sending || !draft.isComplete ? null : onSubmit),
         ]),
       ),
     ),

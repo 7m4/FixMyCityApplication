@@ -1,7 +1,14 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن بلاغات المواطن؛ يستقبل مدخلاته عبر Constructor.
 import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../data/repositories/report_repository.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/widgets/app_card.dart';
+import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
 
 class ReportDetailsPhoto extends StatelessWidget {
   const ReportDetailsPhoto({super.key, required this.report});
@@ -18,13 +25,13 @@ class ReportDetailsPhoto extends StatelessWidget {
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('صور البلاغ'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         if (id.isEmpty || paths.isEmpty)
           const Text('لا توجد صورة متاحة لهذا البلاغ')
         else
           for (final path in paths)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: AppSpacing.gap10),
               child: _ProtectedPhoto(key: ValueKey('$id/$path'), reportId: id, path: path),
             ),
       ]),
@@ -55,7 +62,7 @@ class _ProtectedPhotoState extends State<_ProtectedPhoto> {
     future: _image,
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done) {
-        return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()));
+        return const SizedBox(height: AppSizes.size120, child: Center(child: CircularProgressIndicator()));
       }
       if (snapshot.hasError || !snapshot.hasData) {
         return Column(children: [
@@ -65,14 +72,14 @@ class _ProtectedPhotoState extends State<_ProtectedPhoto> {
       }
       final bytes = snapshot.data!;
       return Column(children: [
-        ClipRRect(borderRadius: BorderRadius.circular(12),
-          child: Image.memory(bytes, width: double.infinity, height: 180, fit: BoxFit.contain,
+        ClipRRect(borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Image.memory(bytes, width: double.infinity, height: AppSizes.size180, fit: BoxFit.contain,
             errorBuilder: (_, _, _) => const Text('تعذر عرض الصورة'))),
         TextButton.icon(icon: const Icon(Icons.zoom_in), label: const Text('معاينة الصورة'),
           onPressed: () => Navigator.push<void>(context, MaterialPageRoute(
             builder: (_) => Scaffold(
-              backgroundColor: Colors.black,
-              appBar: AppBar(title: const Text('معاينة الصورة'), backgroundColor: Colors.black, foregroundColor: Colors.white),
+              backgroundColor: AppColors.black,
+              appBar: AppBar(title: const Text('معاينة الصورة'), backgroundColor: AppColors.black, foregroundColor: AppColors.white),
               body: SafeArea(child: Center(child: InteractiveViewer(minScale: 1, maxScale: 5,
                 child: Image.memory(bytes, fit: BoxFit.contain)))),
             ),

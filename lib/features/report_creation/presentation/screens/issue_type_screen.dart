@@ -1,58 +1,80 @@
+// الخطوة الثالثة: تصفية الأنواع بحسب الجهة وحفظ النوع المختار في المسودة.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_bar.dart';
-import 'package:latlong2/latlong.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
-import '../../../../core/theme/app_colors.dart';
-import 'image_upload_screen.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/features/report_creation/data/models/report_draft.dart';
 
 class IssueTypeScreen extends StatefulWidget {
-  final LatLng location;
-  final OrganizationOption organization;
-  final CreationOptions options;
-  const IssueTypeScreen({super.key, required this.location,
-    required this.organization, required this.options});
+  const IssueTypeScreen({super.key, required this.draft, required this.onNext, required this.onBack});
+
+  final ReportDraft draft;
+  final VoidCallback onNext;
+  final VoidCallback onBack;
+
   @override
   State<IssueTypeScreen> createState() => _IssueTypeScreenState();
 }
 
 class _IssueTypeScreenState extends State<IssueTypeScreen> {
-  IssueOption? _selected;
   @override
   Widget build(BuildContext context) {
-    final issues = widget.options.issues
-      .where((issue) => issue.organizationId == widget.organization.id).toList();
+    // ترشيح الأنواع: مثل Where في LINQ، نعرض أنواع الجهة المختارة فقط.
+    final draft = widget.draft;
+    final organization = draft.organization!;
+    final issues = draft.options!.issues
+        .where((issue) => issue.organizationId == organization.id)
+        .toList();
+
     return Scaffold(
-        appBar: const AppHeader(title: 'نوع المشكلة'),
-        body: Padding(padding: const EdgeInsets.all(20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('اختيار نوع المشكلة', style: TextStyle(
-              fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.navy)),
-            const SizedBox(height: 8),
-            Text('القسم: ${widget.organization.name}'),
-            const SizedBox(height: 20),
-            Expanded(child: issues.isEmpty
-              ? const Center(child: Text('لا توجد أنواع مشاكل متاحة لهذه الجهة.'))
-              : ListView.builder(
-                  itemCount: issues.length,
-                  itemBuilder: (context, index) {
-                    final issue = issues[index];
-                    final selected = issue.id == _selected?.id;
-                    return Card(color: Colors.white,
-                      child: ListTile(title: Text(issue.name),
-                        trailing: Icon(selected ? Icons.check_circle
-                          : Icons.circle_outlined,
-                          color: selected ? AppColors.primary : Colors.grey),
-                        onTap: () => setState(() => _selected = issue)));
-                  })),
-            SizedBox(width: double.infinity, height: 52,
+      appBar: AppHeader(title: 'نوع المشكلة', onBack: widget.onBack),
+      body: Padding(
+        padding: const EdgeInsets.all(AppSpacing.page),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('اختيار نوع المشكلة', style: AppTextStyles.screenTitle),
+            const SizedBox(height: AppSpacing.sm),
+            Text('القسم: ${organization.name}'),
+            const SizedBox(height: AppSpacing.page),
+            Expanded(
+              child: issues.isEmpty
+                  ? const Center(child: Text('لا توجد أنواع مشاكل متاحة لهذه الجهة.'))
+                  : ListView.builder(
+                      itemCount: issues.length,
+                      itemBuilder: (context, index) {
+                        final issue = issues[index];
+                        final selected = issue.id == draft.issue?.id;
+                        return Card(
+                          color: AppColors.white,
+                          child: ListTile(
+                            title: Text(issue.name),
+                            trailing: Icon(
+                              selected ? Icons.check_circle : Icons.circle_outlined,
+                              color: selected ? AppColors.primary : AppColors.grey,
+                            ),
+                            // setState يحدّث العلامة المرئية، والبيانات تحفظ في draft.
+                            onTap: () => setState(() => draft.issue = issue),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+            SizedBox(
+              width: double.infinity,
+              height: AppSizes.buttonHeight,
               child: ElevatedButton(
-                onPressed: _selected == null ? null : () =>
-                  Navigator.push(context, MaterialPageRoute(
-                    builder: (_) => ImageUploadScreen(location: widget.location,
-                      organization: widget.organization, issue: _selected!))),
-                child: const Text('التالي'))),
-          ]),
+                // null يعطّل الزر إلى أن يختار المستخدم نوع المشكلة.
+                onPressed: draft.issue == null ? null : widget.onNext,
+                child: const Text('التالي'),
+              ),
+            ),
+          ],
         ),
+      ),
     );
   }
 }

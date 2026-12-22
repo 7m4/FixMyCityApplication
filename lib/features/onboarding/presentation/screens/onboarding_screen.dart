@@ -1,7 +1,13 @@
+// شاشة ضمن الترحيب؛ تعرض البيانات وتستقبل أحداث المستخدم.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../widgets/onboarding_layout.dart';
-import '../../../authentication/presentation/screens/login_screen.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/features/authentication/presentation/screens/login_screen.dart';
+import 'package:fix_my_city_application/features/onboarding/presentation/widgets/onboarding_layout.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -42,14 +48,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           itemBuilder: (context, index) {
             final item = _pages[index];
             return Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(AppRadius.lg), border: Border.all(color: AppColors.border)),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(item.$3, size: 76, color: AppColors.primary),
-                const SizedBox(height: 28),
-                Text(item.$1, textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, color: AppColors.navy, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 16),
-                Text(item.$2, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.text, height: 1.8, fontSize: 15)),
+                Icon(item.$3, size: AppSizes.size76, color: AppColors.primary),
+                const SizedBox(height: AppSpacing.gap28),
+                Text(item.$1, textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
+                const SizedBox(height: AppSpacing.md),
+                Text(item.$2, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.text, height: 1.8, fontSize: AppFontSizes.bodyCompact)),
               ]),
             );
           },
