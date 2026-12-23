@@ -1,5 +1,10 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن التطبيق؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
-import '../theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 
 class StepProgressBar extends StatelessWidget {
   final int totalSteps;
@@ -22,13 +27,13 @@ class StepProgressBar extends StatelessWidget {
         final bool isActive = index < currentStep;
         return Expanded(
           child: Container(
-            height: 5,
-            margin: EdgeInsets.only(left: index == totalSteps - 1 ? 0 : 8),
+            height: AppSizes.size5,
+            margin: EdgeInsets.only(left: index == totalSteps - 1 ? AppSpacing.none : AppSpacing.sm),
             decoration: BoxDecoration(
               color: isActive
                   ? (activeColor ?? AppColors.primary)
                   : (inactiveColor ?? AppColors.inactiveStep),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.radius10),
             ),
           ),
         );

@@ -1,5 +1,6 @@
-import '../../../../core/services/secure_token_storage.dart';
-import '../../../../core/network/api_client.dart';
+// Repository المصادقة: تسجيل الدخول والتسجيل والجلسة وإدارة بيانات الحساب.
+import 'package:fix_my_city_application/core/network/api_client.dart';
+import 'package:fix_my_city_application/core/services/secure_token_storage.dart';
 
 class AuthSession {
   AuthSession._();

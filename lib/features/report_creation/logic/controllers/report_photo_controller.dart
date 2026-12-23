@@ -1,3 +1,4 @@
+// يفتح الكاميرا أو المعرض ويعيد ملف الصورة بعد ضبط الجودة والحجم.
 import 'package:image_picker/image_picker.dart';
 
 class ReportPhotoController {

@@ -1,15 +1,25 @@
-
-import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_bar.dart';
-import '../../logic/controllers/location_controller.dart';
+// الخطوة الأولى: الحصول على الموقع من GPS أو الخريطة وتأكيده.
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
-import '../../../../core/theme/app_colors.dart';
-import 'department_selection_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_card.dart';
+import 'package:fix_my_city_application/features/report_creation/presentation/widgets/report_step_scaffold.dart';
+import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/features/report_creation/data/models/report_draft.dart';
+import 'package:fix_my_city_application/features/report_creation/logic/controllers/location_controller.dart';
 
 class LocationConfirmationScreen extends StatefulWidget {
-  const LocationConfirmationScreen({super.key});
+  const LocationConfirmationScreen({super.key, required this.draft, required this.onNext, required this.onBack});
+  final ReportDraft draft;
+  final VoidCallback onNext;
+  final VoidCallback onBack;
 
   @override
   State<LocationConfirmationScreen> createState() =>
@@ -19,16 +29,15 @@ class LocationConfirmationScreen extends StatefulWidget {
 class _LocationConfirmationScreenState
     extends State<LocationConfirmationScreen> {
 
-  final MapController mapController = MapController();
+  final MapController _mapController = MapController();
 
-  bool isLocationConfirmed = false;
-  bool isLoading = false;
-  bool isMapReady = false;
+  bool _isLoading = false;
+  bool _isMapReady = false;
 
-  LatLng? selectedLocation;
+  LatLng? _selectedLocation;
 
   // الموقع الافتراضي للخريطة: عمان
-  final LatLng defaultLocation = const LatLng(
+  final LatLng _defaultLocation = const LatLng(
     31.9539,
     35.9106,
   );
@@ -37,53 +46,54 @@ class _LocationConfirmationScreenState
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        getCurrentLocation();
-      }
-    });
+    // عند الرجوع نقرأ الموقع المحفوظ ولا نعيد طلب GPS تلقائياً.
+    _selectedLocation = widget.draft.location;
+    if (_selectedLocation == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _getCurrentLocation();
+      });
+    }
   }
 
   // تحديد موقع المستخدم باستخدام GPS
-  Future<void> getCurrentLocation() async {
-    if (isLoading) return;
+  Future<void> _getCurrentLocation() async {
+    if (_isLoading) return;
 
     setState(() {
-      isLoading = true;
-      isLocationConfirmed = false;
+      _isLoading = true;
     });
 
     try {
       final position = await const LocationController().currentLocation();
 
+      // mounted: هل الشاشة ما زالت موجودة بعد انتظار GPS؟
       if (!mounted) return;
 
       setState(() {
-        selectedLocation = position;
-        isLocationConfirmed = false;
+        _selectedLocation = position;
       });
 
-      if (isMapReady) {
-        mapController.move(selectedLocation!, 17);
+      if (_isMapReady) {
+        _mapController.move(_selectedLocation!, 17);
       }
 
     } on LocationAccessException catch (e) {
-      showMessage(e.message);
+      _showMessage(e.message);
     } catch (e) {
-      showMessage(
+      _showMessage(
         'تعذر تحديد موقعك. حاول مرة أخرى أو اختر الموقع يدوياً.',
       );
     } finally {
       if (mounted) {
         setState(() {
-          isLoading = false;
+          _isLoading = false;
         });
       }
     }
   }
 
   // عرض الرسائل للمستخدم
-  void showMessage(String message) {
+  void _showMessage(String message) {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -94,209 +104,146 @@ class _LocationConfirmationScreenState
   // تحرير الموارد عند إغلاق الشاشة
   @override
   void dispose() {
-    mapController.dispose();
+    _mapController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        appBar: const AppHeader(title: 'تحديد موقع المشكلة'),
-
-        body: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-
-              const Text(
-                'تأكيد موقع المشكلة',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.navy,
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              const Text(
-                'حدد موقعك الحالي أو اضغط على الخريطة لاختيار موقع المشكلة.',
-                style: TextStyle(fontSize: 16),
-              ),
-
-              const SizedBox(height: 20),
-
-              // عرض الخريطة الحقيقية
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Stack(
+    return ReportStepScaffold(
+      title: 'تحديد موقع المشكلة',
+      onBack: widget.onBack,
+      step: 1,
+      showProgress: true,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xl,
+        ),
+        children: [
+          const Text('حدد مكان المشكلة بدقة', style: AppTextStyles.reportHeading),
+          const Text(
+            'حرّك الخريطة واضغط على موقع المشكلة لاختياره.',
+            style: AppTextStyles.reportBody,
+          ),
+          const SizedBox(height: AppSpacing.page),
+          SizedBox(
+            height: AppSizes.reportMapHeight,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              child: Stack(
+                children: [
+                  // خريطة حقيقية بدلاً من الرسم التوضيحي للخرائط في Figma.
+                  FlutterMap(
+                    mapController: _mapController,
+                    options: MapOptions(
+                      initialCenter: _selectedLocation ?? _defaultLocation,
+                      initialZoom: 15,
+                      onMapReady: () {
+                        _isMapReady = true;
+                        if (_selectedLocation != null) {
+                          _mapController.move(_selectedLocation!, 17);
+                        }
+                      },
+                      onTap: (_, point) {
+                        if (_isLoading) return;
+                        setState(() => _selectedLocation = point);
+                      },
+                    ),
                     children: [
-
-                      FlutterMap(
-                        mapController: mapController,
-
-                        options: MapOptions(
-                          initialCenter:
-                              selectedLocation ?? defaultLocation,
-                          initialZoom: 15,
-
-                          onMapReady: () {
-                            isMapReady = true;
-
-                            if (selectedLocation != null) {
-                              mapController.move(
-                                selectedLocation!,
-                                17,
-                              );
-                            }
-                          },
-
-                          // اختيار الموقع يدوياً
-                          onTap: (tapPosition, point) {
-                            if (isLoading) return;
-
-                            setState(() {
-                              selectedLocation = point;
-                              isLocationConfirmed = false;
-                            });
-                          },
-                        ),
-
-                        children: [
-
-                          TileLayer(
-                            urlTemplate:
-                                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName:
-                                'com.example.fix_my_city',
-                          ),
-
-                          // علامة موقع المشكلة
-                          MarkerLayer(
-                            markers: [
-                              if (selectedLocation != null)
-                                Marker(
-                                  point: selectedLocation!,
-                                  width: 55,
-                                  height: 55,
-                                  alignment: Alignment.topCenter,
-                                  child: const Icon(
-                                    Icons.location_on,
-                                    color: Colors.red,
-                                    size: 50,
-                                  ),
-                                ),
-                            ],
-                          ),
-
-                          const SimpleAttributionWidget(
-                            source: Text('OpenStreetMap contributors'),
-                          ),
+                      TileLayer(
+                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        userAgentPackageName: 'com.example.fix_my_city',
+                      ),
+                      MarkerLayer(
+                        markers: [
+                          if (_selectedLocation != null)
+                            Marker(
+                              point: _selectedLocation!,
+                              width: AppSizes.reportPinWidth,
+                              height: AppSizes.reportPinHeight,
+                              alignment: Alignment.topCenter,
+                              child: SvgPicture.asset(
+                                'assets/figma/report_creation/location_pin.svg',
+                              ),
+                            ),
                         ],
                       ),
-
-                      // زر العودة للموقع الحالي
-                      Positioned(
-                        bottom: 35,
-                        right: 12,
-                        child: FloatingActionButton.small(
-                          heroTag: 'gps_button',
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.primary,
-                          onPressed: isLoading
-                              ? null
-                              : getCurrentLocation,
-                          child: const Icon(Icons.my_location),
-                        ),
+                      const SimpleAttributionWidget(
+                        source: Text('OpenStreetMap contributors'),
                       ),
-
-                      // مؤشر تحميل GPS
-                      if (isLoading)
-                        const Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.primary,
-                          ),
-                        ),
                     ],
                   ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // عرض إحداثيات الموقع
-              if (selectedLocation != null)
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    'Latitude: ${selectedLocation!.latitude.toStringAsFixed(6)}\n'
-                    'Longitude: ${selectedLocation!.longitude.toStringAsFixed(6)}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.primary,
+                  Positioned(
+                    top: AppSpacing.between, left: AppSpacing.between,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm, vertical: AppSpacing.gap6,
+                        ),
+                        child: Text('اضغط على الخريطة لتحديد الموقع',
+                          style: TextStyle(
+                            color: AppColors.navy, fontSize: AppFontSizes.tiny,
+                          )),
+                      ),
                     ),
                   ),
-                ),
-
-              const SizedBox(height: 12),
-
-              // تأكيد الموقع
-              Card(
-                color: Colors.white,
-                child: CheckboxListTile(
-                  title: const Text('أؤكد موقع المشكلة'),
-                  subtitle: Text(
-                    selectedLocation == null
-                        ? 'يرجى تحديد الموقع أولاً'
-                        : 'تم تحديد موقع المشكلة',
+                  Positioned(
+                    bottom: AppSpacing.gap35, right: AppSpacing.md,
+                    child: FloatingActionButton.small(
+                      heroTag: 'gps_button',
+                      backgroundColor: AppColors.white,
+                      foregroundColor: AppColors.primary,
+                      tooltip: 'موقعي الحالي',
+                      onPressed: _isLoading ? null : _getCurrentLocation,
+                      child: const Icon(Icons.my_location),
+                    ),
                   ),
-                  value: isLocationConfirmed,
-                  activeColor: AppColors.primary,
-                  onChanged:
-                      selectedLocation == null || isLoading
-                          ? null
-                          : (value) {
-                              setState(() {
-                                isLocationConfirmed =
-                                    value ?? false;
-                              });
-                            },
-                ),
+                  if (_isLoading)
+                    const Center(child: CircularProgressIndicator()),
+                ],
               ),
-
-              const SizedBox(height: 20),
-
-              // الانتقال للشاشة الثالثة
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: AppButton(label: 'التالي',
-                  onPressed:
-                      isLocationConfirmed &&
-                      selectedLocation != null &&
-                      !isLoading
-                          ? () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      DepartmentSelectionScreen(
-                                    location: selectedLocation!,
-                                  ),
-                                ),
-                              );
-                            }
-                          : null,
-
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      );
+          const SizedBox(height: AppSpacing.page),
+          AppCard(
+            radius: AppRadius.md,
+            padding: const EdgeInsets.all(AppSpacing.between),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('الموقع المحدد', style: AppTextStyles.reportValue),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  _selectedLocation == null
+                    ? 'اضغط على الخريطة لاختيار نقطة الموقع'
+                    : '${_selectedLocation!.latitude.toStringAsFixed(6)}, '
+                      '${_selectedLocation!.longitude.toStringAsFixed(6)}',
+                  style: AppTextStyles.reportLabel,
+                ),
+                if (_selectedLocation != null)
+                  const Text('تم تحديد الموقع', style: AppTextStyles.reportStep),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.page),
+          // الضغط على تأكيد الموقع هو التأكيد الصريح في تصميم Figma.
+          AppButton(
+            label: 'تأكيد الموقع',
+            textStyle: AppTextStyles.reportButton,
+            onPressed: _selectedLocation == null || _isLoading ? null : () {
+              widget.draft.confirmLocation(_selectedLocation!);
+              widget.onNext();
+            },
+          ),
+          const SizedBox(height: AppSpacing.page),
+          const Text('يمكنك الرجوع وتعديل الموقع قبل إرسال البلاغ',
+            textAlign: TextAlign.center, style: AppTextStyles.reportLabel),
+        ],
+      ),
+    );
   }
 }
-
-// تأكيد الموقع

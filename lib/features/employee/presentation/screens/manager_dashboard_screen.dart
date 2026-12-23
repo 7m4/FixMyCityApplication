@@ -1,11 +1,14 @@
+// ملخص عمل المؤسسة وإحصاءات البلاغات.
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/widgets/portal_header.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../data/employee_reports_data.dart';
-import '../../../authentication/data/repositories/auth_repository.dart';
-import '../widgets/dashboard_summary_card.dart';
-import '../widgets/manager_report_card.dart';
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/portal_header.dart';
+import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
+import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/features/employee/presentation/widgets/dashboard_summary_card.dart';
+import 'package:fix_my_city_application/features/employee/presentation/widgets/manager_report_card.dart';
 
 class ManagerDashboardScreen extends StatefulWidget {
   const ManagerDashboardScreen({
@@ -42,20 +45,20 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       children: [
         _buildHeader(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.page, AppSpacing.md, AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildWelcome(),
-              const SizedBox(height: 18),
+              const SizedBox(height: AppSpacing.gap18),
               DashboardSummaryCard(reports: widget.reports),
-              const SizedBox(height: 22),
+              const SizedBox(height: AppSpacing.gap22),
               _buildReportsTitle(),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.between),
               _buildFilters(),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.gap14),
               _buildReportsCount(),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.between),
               if (widget.reports.isEmpty) const Center(child: Text('لا توجد بلاغات مطابقة')),
               ...widget.reports.map(
                 (report) => ManagerReportCard(
@@ -63,8 +66,8 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
                   onTap: () => widget.onReportTap?.call(report),
                 ),
               ),
-              const SizedBox(height: 12),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.between),
+              const SizedBox(height: AppSpacing.md),
             ],
           ),
         ),
@@ -82,14 +85,14 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
           'مرحباً، ${AuthSession.instance.firstName}',
           style: const TextStyle(
             color: AppColors.navy,
-            fontSize: 23,
+            fontSize: AppFontSizes.heading23,
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           'ملخص البلاغات المعروضة',
-          style: const TextStyle(color: AppColors.text, fontSize: 13),
+          style: const TextStyle(color: AppColors.text, fontSize: AppFontSizes.hint),
         ),
       ],
     );
@@ -102,7 +105,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
         'قائمة البلاغات',
         style: TextStyle(
           color: AppColors.navy,
-          fontSize: 20,
+          fontSize: AppFontSizes.title,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -124,10 +127,10 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
                 if (!selected) widget.onStatusSelected(filter.$1);
               },
               selectedColor: AppColors.primary,
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.white,
               labelStyle: TextStyle(
-                color: selected ? Colors.white : AppColors.text,
-                fontSize: 11,
+                color: selected ? AppColors.white : AppColors.text,
+                fontSize: AppFontSizes.micro,
                 fontWeight: FontWeight.w600,
               ),
               shape: StadiumBorder(
@@ -149,14 +152,14 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       children: [
         Text(
           '${widget.reports.length} بلاغاً',
-          style: const TextStyle(color: AppColors.hint, fontSize: 12),
+          style: const TextStyle(color: AppColors.hint, fontSize: AppFontSizes.caption),
         ),
         const Text(
           'الأحدث أولاً',
           style: TextStyle(
             color: AppColors.navy,
             fontWeight: FontWeight.bold,
-            fontSize: 13,
+            fontSize: AppFontSizes.hint,
           ),
         ),
       ],

@@ -1,13 +1,16 @@
-import '../widgets/report_details_photo.dart';
-import '../../data/repositories/report_repository.dart';
-import '../widgets/report_details_map.dart';
-import 'package:fix_my_city_application/core/widgets/status_box.dart';
+// عرض تفاصيل البلاغ وبياناته وصورته وإتاحة الانتقال إلى السجل أو الإجراءات بحسب البوابة.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_bar.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_card.dart';
-import 'report_history_screen.dart';
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/core/widgets/app_card.dart';
+import 'package:fix_my_city_application/core/widgets/status_box.dart';
+import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
+import 'package:fix_my_city_application/features/reports/presentation/screens/report_history_screen.dart';
+import 'package:fix_my_city_application/features/reports/presentation/widgets/report_details_map.dart';
+import 'package:fix_my_city_application/features/reports/presentation/widgets/report_details_photo.dart';
 
 class ReportDetailsScreen extends StatefulWidget {
   const ReportDetailsScreen({required this.report, super.key, this.loadDetails, this.loadHistory, this.onConfirmDuplicate, this.onRejectDuplicate, this.additionalSections = const [], this.onRefresh});
@@ -80,20 +83,20 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
         appBar: const AppHeader(title: 'FixMyCity', titleDirection: TextDirection.ltr),
 
         body: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(AppSpacing.page),
           children: [
             Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               child: const Text(
                 'تفاصيل البلاغ',
                 style: TextStyle(
                   color: AppColors.navy,
-                  fontSize: 22,
+                  fontSize: AppFontSizes.titleLarge,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: AppSpacing.gap5),
             AppCard(
               child: Row(
                 children: [
@@ -101,7 +104,7 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('رقم البلاغ:'),
-                      SizedBox(height: 10),
+                      SizedBox(height: AppSpacing.gap10),
                       Text(
                         report['trackingNumber']?.toString() ?? '-',
                         style: const TextStyle(
@@ -112,12 +115,12 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(width: 25),
+                  SizedBox(width: AppSpacing.gap25),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('حالة البلاغ:'),
-                      SizedBox(height: 10),
+                      SizedBox(height: AppSpacing.gap10),
 
                       //StatusBox(Status.solved), // Replace with the actual status from the report
                       StatusBox(textStatus: report['status']),
@@ -126,14 +129,14 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.gap14),
 
 
             ReportDetailsPhoto(report: report),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.gap14),
             // here the image of problem will be added
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: AppSpacing.between),
               child: AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,10 +145,10 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                       "وصف البلاغ",
                       style: const TextStyle(
                         color: AppColors.text,
-                        fontSize: 12,
+                        fontSize: AppFontSizes.caption,
                       ),
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: AppSpacing.gap7),
                     Text(
                       report['description']?.toString() ?? 'لا يوجد وصف',
                       style: const TextStyle(
@@ -154,16 +157,16 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                         height: 1.6,
                       ),
                     ),
-                    // const SizedBox(height: 7,),
-                    Divider(color: Color(0xFFD9E3E7)),
+                    // const SizedBox(height: AppSpacing.gap7,),
+                    Divider(color: AppColors.border),
                     Text(
                       "فئة البلاغ",
                       style: const TextStyle(
                         color: AppColors.text,
-                        fontSize: 12,
+                        fontSize: AppFontSizes.caption,
                       ),
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: AppSpacing.gap7),
                     Text(
                       report['category']?.toString() ?? 'لم يتم التحديد',
                       style: const TextStyle(
@@ -178,7 +181,7 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
             ),
 
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: AppSpacing.between),
               child: AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,7 +190,7 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                       "العنوان",
                       style: const TextStyle(
                         color: AppColors.text,
-                        fontSize: 12,
+                        fontSize: AppFontSizes.caption,
                       ),
                     ),
                     Text(
@@ -199,7 +202,7 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                         height: 1.6,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.between),
                     ReportDetailsMap(report: report),
 
                   ],
@@ -207,7 +210,7 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: AppSpacing.between),
               child: AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,7 +219,7 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                       "الجهة المسؤولة عن البلاغ",
                       style: const TextStyle(
                         color: AppColors.text,
-                        fontSize: 12,
+                        fontSize: AppFontSizes.caption,
                       ),
                     ),
                     Text(
@@ -227,12 +230,12 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                         height: 1.6,
                       ),
                     ),
-                    Divider(color: Color(0xFFD9E3E7)),
+                    Divider(color: AppColors.border),
                     Text(
                       "تاريخ انشاء البلاغ",
                       style: const TextStyle(
                         color: AppColors.text,
-                        fontSize: 12,
+                        fontSize: AppFontSizes.caption,
                       ),
                     ),
                     Text(
@@ -248,7 +251,7 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
               ),
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.between),
             OutlinedButton.icon(
               onPressed: () => Navigator.push(
                 context,
@@ -262,14 +265,14 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
             if (widget.onRefresh != null)
               TextButton.icon(onPressed: () { setState(_load); widget.onRefresh!(); }, icon: const Icon(Icons.refresh), label: const Text('تحديث البلاغ')),
             if (widget.additionalSections.isNotEmpty) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               ...widget.additionalSections,
             ],
             if (widget.onConfirmDuplicate != null && widget.onRejectDuplicate != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               if (_reviewing) const LinearProgressIndicator(),
               FilledButton.icon(onPressed: _reviewing ? null : () => _review(widget.onConfirmDuplicate!), icon: const Icon(Icons.check), label: const Text('تأكيد التكرار')),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               OutlinedButton.icon(onPressed: _reviewing ? null : () => _review(widget.onRejectDuplicate!), icon: const Icon(Icons.close), label: const Text('رفض التكرار')),
             ],
           ],

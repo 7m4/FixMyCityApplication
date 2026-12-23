@@ -1,5 +1,7 @@
+// هيكل شاشة مشترك يربط AppHeader ومحتوى الشاشة.
 import 'package:material_ui/material_ui.dart';
-import 'app_bar.dart';
+
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
 
 class AppPage extends StatelessWidget {
   final String title;

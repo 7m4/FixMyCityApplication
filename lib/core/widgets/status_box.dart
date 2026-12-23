@@ -1,5 +1,7 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن التطبيق؛ يستقبل مدخلاته عبر Constructor.
 import 'package:flutter/widgets.dart';
-import 'status_chip.dart';
+
+import 'package:fix_my_city_application/core/widgets/status_chip.dart';
 
 enum Status { 
   solved,

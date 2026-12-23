@@ -1,3 +1,4 @@
+// تخزين Access Token وRefresh Token بشكل آمن بعيداً عن ملفات الواجهات.
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Storage reserved for access and refresh tokens once API authentication exists.

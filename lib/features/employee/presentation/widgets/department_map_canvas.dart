@@ -1,6 +1,12 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن مسؤول المؤسسة؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../data/employee_reports_data.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 
 class DepartmentMapCanvas extends StatelessWidget {
   const DepartmentMapCanvas({super.key, required this.visible, required this.selectedReportId,
@@ -27,9 +33,9 @@ class DepartmentMapCanvas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppRadius.radius18),
       child: SizedBox(
-        height: 310,
+        height: AppSizes.size310,
         child: LayoutBuilder(
           builder: (context, constraints) {
             return Stack(
@@ -42,15 +48,15 @@ class DepartmentMapCanvas extends StatelessWidget {
                   ),
                 ),
                 const Positioned(
-                  top: 82,
-                  left: 0,
-                  right: 0,
+                  top: AppSpacing.gap82,
+                  left: AppSpacing.none,
+                  right: AppSpacing.none,
                   child: Center(
                     child: Text(
                       'شارع الملك عبدالله',
                       style: TextStyle(
                         color: AppColors.text,
-                        fontSize: 11,
+                        fontSize: AppFontSizes.micro,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -70,10 +76,10 @@ class DepartmentMapCanvas extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: _statusColor(report.status),
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
+                          border: Border.all(color: AppColors.white, width: AppSizes.size3),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: .16),
+                              color: AppColors.black.withValues(alpha: .16),
                               blurRadius: 4,
                             ),
                           ],
@@ -83,11 +89,11 @@ class DepartmentMapCanvas extends StatelessWidget {
                   );
                 }),
                 Positioned(
-                  left: 12,
-                  bottom: 12,
+                  left: AppSpacing.between,
+                  bottom: AppSpacing.between,
                   child: Material(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     child: Column(
                       children: [
                         IconButton(
@@ -118,10 +124,10 @@ class _IllustratedMapPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final background = Paint()..color = const Color(0xFFE5F0EC);
+    final background = Paint()..color = AppColors.departmentMapBackground;
     canvas.drawRect(Offset.zero & size, background);
 
-    final blocks = Paint()..color = const Color(0xFFD2E5DC);
+    final blocks = Paint()..color = AppColors.departmentMapBlocks;
     final blockRects = [
       Rect.fromLTWH(size.width * .04, size.height * .08, size.width * .20, size.height * .18),
       Rect.fromLTWH(size.width * .42, size.height * .06, size.width * .16, size.height * .18),
@@ -134,13 +140,13 @@ class _IllustratedMapPainter extends CustomPainter {
     ];
     for (final rect in blockRects) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, const Radius.circular(9)),
+        RRect.fromRectAndRadius(rect, const Radius.circular(AppRadius.radius9)),
         blocks,
       );
     }
 
     final road = Paint()
-      ..color = Colors.white
+      ..color = AppColors.white
       ..strokeWidth = 17
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;

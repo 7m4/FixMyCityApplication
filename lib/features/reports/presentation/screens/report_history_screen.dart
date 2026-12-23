@@ -1,10 +1,11 @@
-import 'package:fix_my_city_application/core/widgets/status_box.dart';
+// عرض سجل تغيرات الحالة المسترجع من الخادم.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_bar.dart';
 
-import '../../../../core/widgets/app_card.dart';
-
-import '../../data/repositories/report_repository.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/core/widgets/app_card.dart';
+import 'package:fix_my_city_application/core/widgets/status_box.dart';
+import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
 
 class ReportHistoryScreen extends StatefulWidget {
   const ReportHistoryScreen({required this.report, super.key, this.loadHistory});
@@ -42,17 +43,17 @@ class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
           ]));
         }
         final records = snapshot.data ?? [];
-        return ListView(padding: const EdgeInsets.all(20), children: [
+        return ListView(padding: const EdgeInsets.all(AppSpacing.page), children: [
           Text("رقم البلاغ# ${widget.report['trackingNumber'] ?? widget.report['id']}"),
-          const SizedBox(height: 15),
+          const SizedBox(height: AppSpacing.gap15),
           if (records.isEmpty) const Text('لا توجد تحديثات للبلاغ'),
           for (final record in records) Padding(
-            padding: const EdgeInsets.only(bottom: 15),
+            padding: const EdgeInsets.only(bottom: AppSpacing.gap15),
             child: AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(record['actionDate']?.toString() ?? '-'),
               StatusBox(textStatus: reportStatusLabel(record['newStatus'])),
               if (record['oldStatus'] != null) Text('الحالة السابقة: ${reportStatusLabel(record['oldStatus'])}'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.between),
               const Text('ملاحظات العملية'),
               Text(record['updateNotes']?.toString() ?? 'لا توجد ملاحظات'),
             ])),

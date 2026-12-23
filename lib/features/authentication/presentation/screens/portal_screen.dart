@@ -1,12 +1,15 @@
+// شاشة ضمن المصادقة؛ تعرض البيانات وتستقبل أحداث المستخدم.
 import 'package:material_ui/material_ui.dart';
-import '../widgets/portal_card.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/admin_shell.dart';
 import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../admin/presentation/screens/admin_shell.dart';
-import '../../../employee/presentation/screens/employee_shell.dart';
-import '../../../home/presentation/screens/app_shell.dart';
+import 'package:fix_my_city_application/features/authentication/presentation/widgets/portal_card.dart';
+import 'package:fix_my_city_application/features/employee/presentation/screens/employee_shell.dart';
+import 'package:fix_my_city_application/features/home/presentation/screens/app_shell.dart';
 
 class PortalScreen extends StatefulWidget {
   const PortalScreen({super.key});
@@ -31,23 +34,23 @@ class _PortalScreenState extends State<PortalScreen> {
     return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpacing.gap18),
             const Text('اختر بوابتك', style: AppTextStyles.heading),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             const Text('تظهر البوابات الإدارية وفق الأدوار التي يمنحها الخادم.',
               style: TextStyle(color: AppColors.text)),
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpacing.gap18),
             Expanded(child: SingleChildScrollView(child: Column(children: [
               for (final entry in entries) ...[
                 PortalCard(icon: entry.$2, title: entry.$3, subtitle: entry.$4,
                   selected: _selectedPortal == entry.$1,
                   onTap: () => setState(() => _selectedPortal = entry.$1)),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.between),
               ]
             ]))),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.gap14),
             AppButton(label: 'دخول', onPressed: () {
               final destination = switch (_selectedPortal) {
                 1 when _session.canUseEmployee => const EmployeeShell(),

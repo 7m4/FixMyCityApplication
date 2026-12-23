@@ -1,10 +1,14 @@
+// إدارة تحميل الإشعارات وعرضها والانتقال إلى تفاصيل البلاغ.
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/network/api_client.dart';
-import '../../../../core/widgets/app_bar.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../reports/presentation/screens/report_details_screen.dart';
-import '../../../employee/data/organization_report_repository.dart';
+import 'package:fix_my_city_application/core/network/api_client.dart';
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
+import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
+import 'package:fix_my_city_application/features/notifications/data/repositories/notifications_repository.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key, this.organizationMode = false});
@@ -37,17 +41,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     });
     final page = refresh ? 1 : _page;
     try {
-      final response = await ApiClient.instance.get(
-        '/api/Notifications/list',
-        query: {'pageNumber': '$page', 'pageSize': '$_pageSize'},
+      // تستدعي الشاشة Repository؛ تفاصيل URL وJSON موجودة في طبقة data.
+      final items = await const NotificationsRepository().getNotifications(
+        page: page, size: _pageSize,
       );
-      final data = response['data'];
-      if (data is! List) {
-        throw const ApiException('استجابة غير صالحة من الخادم.');
-      }
-      final items = data
-          .map((item) => Map<String, dynamic>.from(item as Map))
-          .toList();
       if (!mounted) return;
       setState(() {
         if (refresh) _items.clear();
@@ -80,19 +77,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       onRefresh: () => _load(refresh: true),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.md),
         children: [
           if (_items.isEmpty && !_loading && _error == null)
             const Padding(
-              padding: EdgeInsets.all(24),
+              padding: EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 children: [
                   Icon(
                     Icons.notifications_none,
-                    size: 56,
+                    size: AppSizes.largeButtonHeight,
                     color: AppColors.primary,
                   ),
-                  SizedBox(height: 16),
+                  SizedBox(height: AppSpacing.md),
                   Text('لا توجد إشعارات'),
                 ],
               ),

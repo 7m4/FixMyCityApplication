@@ -1,14 +1,18 @@
+// Repository المواطن: كل ميثود تربط عملية من التطبيق بـ Endpoint في الخادم.
 import 'dart:typed_data';
+
 import 'package:latlong2/latlong.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../report_creation/data/models/creation_options.dart';
-import '../models/user_report_list_item.dart';
-export '../../../report_creation/data/models/creation_options.dart';
-export '../models/user_report_list_item.dart';
+
+import 'package:fix_my_city_application/core/network/api_client.dart';
+import 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
+import 'package:fix_my_city_application/features/reports/data/models/user_report_list_item.dart';
+export 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
+export 'package:fix_my_city_application/features/reports/data/models/user_report_list_item.dart';
 
 class ReportRepository {
   const ReportRepository();
 
+  // GET: نرسل الموقع ونحوّل JSON المسترجع إلى Models.
   Future<CreationOptions> getCreationOptions(LatLng location) async {
     final response = await ApiClient.instance.get(
       '/api/Reports/creation-options',
@@ -31,6 +35,7 @@ class ReportRepository {
     );
   }
 
+  // POST: يرسل ApiClient الصورة والحقول كـ multipart/form-data.
   Future<String> createReport({
     required OrganizationOption organization,
     required IssueOption issue,
@@ -52,11 +57,8 @@ class ReportRepository {
     }
     return data['trackingNumber'].toString();
   }
-}
 
-
-/// Pagination is performed on the server; no total count is required.
-extension UserReportsRepository on ReportRepository {
+  /// جلب بلاغات المواطن؛ التقسيم إلى صفحات يتم على الخادم.
   Future<List<UserReportListItem>> getMyReports({
     required int page,
     int size = 10,
@@ -76,10 +78,8 @@ extension UserReportsRepository on ReportRepository {
       return UserReportListItem.fromJson(item);
     }).toList();
   }
-}
 
-
-extension ReportDetailsRepository on ReportRepository {
+  // عمليات تفاصيل البلاغ والسجل والصور والحالة.
   Future<Map<String, dynamic>> getDetails(String id) async {
     final response = await ApiClient.instance.get('/api/Reports/${Uri.encodeComponent(id)}');
     return _reportObject(response);

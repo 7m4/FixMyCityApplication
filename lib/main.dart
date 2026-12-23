@@ -1,8 +1,10 @@
-import 'package:material_ui/material_ui.dart';
-import 'core/theme/app_theme.dart';
-import 'core/network/api_client.dart';
+// نقطة دخول التطبيق: إعداد الثيم واللغة العربية ومسار تهيئة عنوان الخادم.
 import 'package:flutter/foundation.dart';
-import 'features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:fix_my_city_application/core/network/api_client.dart';
+import 'package:fix_my_city_application/core/theme/app_theme.dart';
+import 'package:fix_my_city_application/features/onboarding/presentation/screens/welcome_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

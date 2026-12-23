@@ -1,8 +1,11 @@
+// شاشة ضمن بلاغات المواطن؛ تعرض البيانات وتستقبل أحداث المستخدم.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_bar.dart';
-import '../../../../core/widgets/app_message_state.dart';
-import '../../logic/controllers/reports_controller.dart';
-import '../widgets/reports_list.dart';
+
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/core/widgets/app_message_state.dart';
+import 'package:fix_my_city_application/features/reports/logic/controllers/reports_controller.dart';
+import 'package:fix_my_city_application/features/reports/presentation/widgets/reports_list.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key, this.refreshRevision = 0});
@@ -66,7 +69,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               CircularProgressIndicator(),
-              SizedBox(height: 16),
+              SizedBox(height: AppSpacing.md),
               Text('جاري تحميل بلاغاتك...'),
             ],
           ))

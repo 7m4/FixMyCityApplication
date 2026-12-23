@@ -1,3 +1,4 @@
+// شريط عنوان مشترك مع زر رجوع قابل للتخصيص.
 import 'package:material_ui/material_ui.dart';
 
 class AppHeader extends StatelessWidget implements PreferredSizeWidget {

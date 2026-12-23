@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="130" height="130" viewBox="0 0 130 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 49">
+<circle id="Success outer ring" cx="65" cy="65" r="65" fill="#E3F2EB"/>
+<circle id="Success inner circle" cx="65" cy="65" r="50" fill="#2E7A59"/>
+<g id="Group 48">
+<line id="Check mark left" x1="59.3237" y1="84.2016" x2="38.725" y2="59.5754" stroke-width="6" stroke="white"/>
+<line id="Check mark right" x1="93.0949" y1="48.2414" x2="56.9207" y2="82.3294" stroke-width="6" stroke="white"/>
+</g>
+</g>
+</svg>

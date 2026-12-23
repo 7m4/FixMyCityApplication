@@ -1,5 +1,8 @@
+// حقل إدخال مشترك يطبق نمط العنوان والتلميح والتحقق.
 import 'package:material_ui/material_ui.dart';
-import '../theme/app_text_styles.dart';
+
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 
 class CustomTextField extends StatelessWidget {
   final String label;
@@ -31,7 +34,7 @@ class CustomTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: AppTextStyles.fieldLabel),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,

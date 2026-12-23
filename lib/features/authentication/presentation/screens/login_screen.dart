@@ -1,10 +1,14 @@
+// شاشة تسجيل الدخول: تربط قيم حقول النموذج بـ LoginController.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../logic/controllers/login_controller.dart';
-import '../widgets/login_form.dart';
-import '../widgets/login_header.dart';
-import 'portal_screen.dart';
-import 'register_screen.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/features/authentication/logic/controllers/login_controller.dart';
+import 'package:fix_my_city_application/features/authentication/presentation/screens/portal_screen.dart';
+import 'package:fix_my_city_application/features/authentication/presentation/screens/register_screen.dart';
+import 'package:fix_my_city_application/features/authentication/presentation/widgets/login_form.dart';
+import 'package:fix_my_city_application/features/authentication/presentation/widgets/login_header.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -64,11 +68,11 @@ class _LoginScreenState extends State<LoginScreen> {
     child: Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(children: [
-          const SizedBox(height: 72),
+          const SizedBox(height: AppSizes.size72),
           const LoginHeader(),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.lg),
           LoginForm(
             formKey: _formKey,
             identityController: _identityController,

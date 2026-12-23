@@ -1,8 +1,11 @@
+// عرض بلاغات المؤسسة مع الفلاتر والترقيم واختيار البلاغ.
 import 'package:material_ui/material_ui.dart';
 
-import '../../../reports/data/repositories/report_repository.dart' as shared;
-import '../../data/organization_report_repository.dart';
-import '../../../reports/presentation/screens/report_details_screen.dart'
+import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart' as shared;
+import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart'
     as citizen;
 
 class OrganizationReportsScreen extends StatefulWidget {
@@ -34,13 +37,13 @@ class _OrganizationReportsScreenState extends State<OrganizationReportsScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
               const Expanded(
                 child: Text(
                   'بلاغات المؤسسة',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: AppFontSizes.titleLarge, fontWeight: FontWeight.bold),
                 ),
               ),
               IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
@@ -48,7 +51,7 @@ class _OrganizationReportsScreenState extends State<OrganizationReportsScreen> {
           ),
         ),
         Wrap(
-          spacing: 8,
+          spacing: AppSpacing.sm,
           children: [
             for (final status in <int?>[null, 0, 1, 3, 4, 5])
               ChoiceChip(

@@ -1,10 +1,13 @@
+// مراجعة البلاغات المحتمل تكرارها أو المرتبطة، وتحديث العلاقة باستخدام Repository.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../data/employee_reports_data.dart';
-import '../../data/organization_report_repository.dart';
-import '../../../reports/data/repositories/report_repository.dart' as shared;
-import '../../../reports/presentation/screens/report_details_screen.dart' as citizen;
-import '../widgets/duplicate_report_cards.dart';
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
+import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart' as shared;
+import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart' as citizen;
+import 'package:fix_my_city_application/features/employee/presentation/widgets/duplicate_report_cards.dart';
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 
 /// The opened report is the possible child; candidate IDs are older parents.
 /// All decisions are persisted by the server, never by editing local samples.
@@ -140,21 +143,21 @@ class _DuplicateReportsScreenState extends State<DuplicateReportsScreen> {
             ]));
           }
           final data = snapshot.data!;
-          return ListView(padding: const EdgeInsets.all(16), children: [
+          return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
             PrimaryDuplicateReportCard(primaryReport: _candidate(data.details)),
             if (_busy) const LinearProgressIndicator(),
             if (_actionError.isNotEmpty) Text(_actionError, style: const TextStyle(color: AppColors.error)),
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpacing.gap18),
             if (data.parent != null) ...[
-              const Text('البلاغ الأساسي المرتبط', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              const Text('البلاغ الأساسي المرتبط', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppFontSizes.subtitle)),
               _linkedTile(data.parent!, isParent: true, current: data.details),
             ],
-            const Text('البلاغات المرتبطة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            const Text('البلاغات المرتبطة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppFontSizes.subtitle)),
             if (data.children.isEmpty) const Text('لا توجد بلاغات مرتبطة.')
             else for (final child in data.children) _linkedTile(child),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpacing.page),
             if (data.parent == null && data.children.isEmpty && shared.reportStatusLabel(data.details['status']) == 'جديد') ...[
-              const Text('بلاغات محتمل تكرارها', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              const Text('بلاغات محتمل تكرارها', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppFontSizes.subtitle)),
               const Text('راجع البلاغ الأقدم أولاً قبل ربط البلاغ الحالي به.'),
               if (data.potential.isEmpty) const Text('لا توجد بلاغات محتمل تكرارها.')
               else for (final candidate in data.potential)

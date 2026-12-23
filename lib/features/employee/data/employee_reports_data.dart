@@ -1,3 +1,4 @@
+// طبقة البيانات ضمن مسؤول المؤسسة؛ تحويل واسترجاع بيانات الميزة.
 class SampleReport {
   SampleReport({
     required this.id,

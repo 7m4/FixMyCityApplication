@@ -1,8 +1,11 @@
+// قائمة أنواع المشاكل وإدارة الأنواع.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/widgets/app_bar.dart';
-import '../../data/models/admin_models.dart';
-import '../../data/repositories/admin_repository.dart';
-import 'report_type_form_screen.dart';
+
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/widgets/app_bar.dart';
+import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_application/features/admin/data/repositories/admin_repository.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/report_type_form_screen.dart';
 
 class ReportTypesScreen extends StatefulWidget {
   const ReportTypesScreen({super.key, this.repository = const AdminRepository()});
@@ -71,14 +74,14 @@ class _ReportTypesScreenState extends State<ReportTypesScreen> {
       appBar: const AppHeader(title: 'إدارة أنواع البلاغات'),
       floatingActionButton: FloatingActionButton(onPressed: _loading ? null : () => _edit(), child: const Icon(Icons.add)),
       body: Column(children: [
-        Padding(padding: const EdgeInsets.all(16), child: Row(children: [
+        Padding(padding: const EdgeInsets.all(AppSpacing.md), child: Row(children: [
           Expanded(child: TextField(onChanged: (value) => setState(() => _query = value),
             decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'البحث في الأنواع المعروضة'))),
           IconButton(onPressed: _loading ? null : () => _load(), icon: const Icon(Icons.refresh), tooltip: 'تحديث'),
         ])),
         if (_loading) const LinearProgressIndicator(),
         if (_error != null) ListTile(title: Text(_error!), trailing: TextButton(onPressed: () => _load(), child: const Text('إعادة المحاولة'))),
-        Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 100), children: [
+        Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.none, AppSpacing.md, AppSpacing.gap100), children: [
           if (!_loading && types.isEmpty) const Center(child: Text('لا توجد أنواع بلاغات.')),
           for (final type in types) Card(child: ListTile(
             title: Text(type.name), subtitle: Text('${type.code}\n${type.description}'),

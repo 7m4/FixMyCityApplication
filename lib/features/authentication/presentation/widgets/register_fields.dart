@@ -1,5 +1,8 @@
+// عنصر عرض قابل لإعادة الاستخدام ضمن المصادقة؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/app_colors.dart';
+
+import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 
 class RegisterFields extends StatelessWidget {
   const RegisterFields({super.key, required this.step, required this.firstName,
@@ -20,21 +23,21 @@ class RegisterFields extends StatelessWidget {
                 TextFormField(controller: firstName,
                   decoration: const InputDecoration(labelText: 'الاسم الأول'),
                   validator: requiredField),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.between),
                 TextFormField(controller: middleName,
                   decoration: const InputDecoration(labelText: 'اسم الأب')),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.between),
                 TextFormField(controller: lastName,
                   decoration: const InputDecoration(labelText: 'اسم العائلة'),
                   validator: requiredField),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.between),
                 TextFormField(controller: identity,
                   keyboardType: TextInputType.number,
                   textDirection: TextDirection.ltr,
                   decoration: const InputDecoration(labelText: 'رقم الهوية'),
                   validator: (v) => v == null || v.trim().length != 9
                     ? 'يجب أن يتكون رقم الهوية من 9 أرقام' : null),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.between),
                 OutlinedButton.icon(onPressed: onChooseBirthDate,
                   icon: const Icon(Icons.calendar_today),
                   label: Text(birthDate == null ? 'اختر تاريخ الميلاد'
@@ -45,7 +48,7 @@ class RegisterFields extends StatelessWidget {
                   decoration: const InputDecoration(labelText: 'رقم الهاتف'),
                   validator: (v) => v == null || !RegExp(r'^\+?[0-9]{9,15}$').hasMatch(v.trim())
                     ? 'أدخل رقم هاتف من 9 إلى 15 رقماً' : null),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
                 TextFormField(controller: email,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(labelText: 'البريد الإلكتروني'),
@@ -64,7 +67,7 @@ class RegisterFields extends StatelessWidget {
                     }
                     return null;
                   }),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.between),
                 const Text('سيتم إنشاء حساب حقيقي على الخادم.',
                   style: TextStyle(color: AppColors.text)),
               ],

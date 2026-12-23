@@ -1,11 +1,12 @@
+// عميل HTTP موحد: Base URL وJWT وJSON ورفع الصور ومعالجة أخطاء الخادم.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import '../services/secure_token_storage.dart';
-
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'package:fix_my_city_application/core/services/secure_token_storage.dart';
 
 class ApiException implements Exception {
   final String message;
@@ -74,6 +75,7 @@ class ApiClient {
   Future<Map<String, dynamic>> put(String path, {Map<String, dynamic>? body}) =>
       _request('PUT', path, body: body);
 
+  // جميع طلبات JSON تمر هنا: نكوّن الرابط ونضيف JWT ثم نفك استجابة الخادم.
   Future<Map<String, dynamic>> _request(
     String method,
     String path, {
@@ -199,6 +201,7 @@ class ApiClient {
 
   Future<bool>? _refreshInFlight;
 
+  // عند انتهاء Access Token نحاول تجديده، ثم إعادة الطلب مرة واحدة.
   Future<bool> _refreshAfterUnauthorized(String? failedToken) async {
     final current = await _storage.readAccessToken();
     final pending = _refreshInFlight;
@@ -213,6 +216,7 @@ class ApiClient {
     }
   }
 
+  // رفع البلاغ يختلف عن JSON: نرسل الحقول مع محتوى الملف في طلب Multipart.
   Future<Map<String, dynamic>> uploadReport({
     required int organizationId,
     required int issueTypeId,
@@ -299,6 +303,7 @@ class ApiClient {
     }
   }
 
+  // تحويل النص إلى Map؛ إذا كانت الاستجابة غير صالحة نرجع خطأ مفهوماً.
   Map<String, dynamic> _decode(String source, int status) {
     if (source.trim().isEmpty) return {};
     try {
@@ -310,6 +315,7 @@ class ApiClient {
     }
   }
 
+  // تفسير الاستجابة العامة من .NET وتحويل الأخطاء إلى ApiException.
   Map<String, dynamic> _unwrap(Map<String, dynamic> response, int status) {
     if (status < 200 || status >= 300 || response['isSuccessed'] == false) {
       final errors = response['errors'];
