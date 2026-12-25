@@ -322,6 +322,12 @@ class ApiClient {
     }
   }
 
+  // تجديد الجلسة عند بدء التطبيق إذا انتهت صلاحية Access Token.
+  Future<bool> refreshSession() async {
+    final currentToken = await _storage.readAccessToken();
+    return _refreshAfterUnauthorized(currentToken);
+  }
+
   // ==================== Logout ====================
 
   Future<void> logout() async {
