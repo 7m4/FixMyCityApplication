@@ -51,7 +51,7 @@ class ReportRepository {
       'createdAt': DateTime.now().toIso8601String(),
       'status': 'قيد المراجعة',
       'description': description,
-      'attachments': [],
+      'attachments': [{'path': imagePath}],
     });
     return id;
   }
