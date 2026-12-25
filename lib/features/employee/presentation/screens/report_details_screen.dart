@@ -40,7 +40,12 @@ class ReportDetailsScreen extends StatelessWidget {
       children: [
         _buildHeader(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.page, AppSpacing.md, AppSpacing.page),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.page,
+            AppSpacing.md,
+            AppSpacing.page,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -142,7 +147,9 @@ class ReportDetailsScreen extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       ...report.actionHistory.map(
                         (entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.gap7),
+                          padding: const EdgeInsets.only(
+                            bottom: AppSpacing.gap7,
+                          ),
                           child: Text(
                             entry,
                             textAlign: TextAlign.right,
@@ -174,7 +181,9 @@ class ReportDetailsScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.gap10),
               _actionButton(
                 context,
-                potentialCount == null ? 'إدارة البلاغات المكررة والمرتبطة' : 'مراجعة التكرار ($potentialCount)',
+                potentialCount == null
+                    ? 'إدارة البلاغات المكررة والمرتبطة'
+                    : 'مراجعة التكرار ($potentialCount)',
                 onPressed: onReviewDuplicates,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -188,7 +197,6 @@ class ReportDetailsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-
             ],
           ),
         ),

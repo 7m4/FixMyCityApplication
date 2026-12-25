@@ -147,8 +147,6 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                   children: [
                     Text('حالة البلاغ:'),
                     SizedBox(height: AppSpacing.gap10),
-
-                    //StatusBox(Status.solved), // Replace with the actual status from the report
                     StatusChip(status: report['status']),
                   ],
                 ),
@@ -218,16 +216,7 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
                       fontSize: AppFontSizes.caption,
                     ),
                   ),
-                  Text(
-                    report['latitude'] != null && report['longitude'] != null
-                        ? '${report['latitude']}, ${report['longitude']}'
-                        : 'غير متاح',
-                    style: const TextStyle(
-                      color: AppColors.navy,
-                      fontWeight: FontWeight.w600,
-                      height: 1.6,
-                    ),
-                  ),
+
                   const SizedBox(height: AppSpacing.between),
                   ReportDetailsMap(report: report),
                 ],

@@ -4,11 +4,84 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/network/api_client.dart';
 import 'package:fix_my_city_application/core/theme/app_theme.dart';
+import 'package:fix_my_city_application/features/authentication/presentation/screens/login_screen.dart';
+import 'package:fix_my_city_application/features/home/presentation/screens/home_screen.dart';
 import 'package:fix_my_city_application/features/onboarding/presentation/screens/welcome_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const FixMyCityApp());
+}
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key, required this.loadBaseUrlFirst});
+
+  final bool loadBaseUrlFirst;
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  bool _checking = true;
+  bool _isAuthenticated = false;
+  bool _hasSeenOnboarding = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolveSession();
+  }
+
+  Future<void> _resolveSession() async {
+    try {
+      if (widget.loadBaseUrlFirst) {
+        await ApiClient.loadBaseUrl();
+      }
+
+      final seenOnboarding = await _hasSeenOnboardingFlag();
+      final validToken = await _hasValidToken();
+
+      if (!mounted) return;
+      setState(() {
+        _hasSeenOnboarding = seenOnboarding;
+        _isAuthenticated = validToken;
+        _checking = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _hasSeenOnboarding = false;
+        _isAuthenticated = false;
+        _checking = false;
+      });
+    }
+  }
+
+  Future<bool> _hasSeenOnboardingFlag() async {
+    // اقرأ المفتاح من SharedPreferences (مثلاً 'onboarding_completed' -> bool).
+    // عند إنهاء صفحات الترحيب أو الضغط على "تخطي"، خزّن true.
+    return false;
+  }
+
+  Future<bool> _hasValidToken() async {
+    // 1. اقرأ التوكن من التخزين الآمن؛ إذا كان فارغاً أرجع false.
+    // 2. تحقق من صلاحية JWT (exp مع هامش أمان) أو جرّب refreshToken.
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_checking) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (_isAuthenticated) {
+      return HomeScreen(onOpenReports: () {});
+    }
+
+    return _hasSeenOnboarding ? const LoginScreen() : const WelcomeScreen();
+  }
 }
 
 class FixMyCityApp extends StatelessWidget {
@@ -23,8 +96,13 @@ class FixMyCityApp extends StatelessWidget {
       locale: const Locale('ar', 'JO'),
       supportedLocales: const [Locale('ar', 'JO')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (context, child) => Directionality(textDirection: TextDirection.rtl, child: child ?? const SizedBox.shrink()),
-      home: kReleaseMode ? const WelcomeScreen() : const ServerConfigurationGate(),
+      builder: (context, child) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: kReleaseMode
+          ? const AuthGate(loadBaseUrlFirst: true)
+          : const ServerConfigurationGate(),
     );
   }
 }
@@ -33,7 +111,8 @@ class ServerConfigurationGate extends StatefulWidget {
   const ServerConfigurationGate({super.key});
 
   @override
-  State<ServerConfigurationGate> createState() => _ServerConfigurationGateState();
+  State<ServerConfigurationGate> createState() =>
+      _ServerConfigurationGateState();
 }
 
 class _ServerConfigurationGateState extends State<ServerConfigurationGate> {
@@ -84,20 +163,27 @@ class _ServerConfigurationGateState extends State<ServerConfigurationGate> {
             ),
             actions: [
               TextButton(
-                onPressed: saving ? null : () async {
-                  update(() { saving = true; error = null; });
-                  try {
-                    await ApiClient.configureBaseUrl(_controller.text);
-                    if (dialogContext.mounted) Navigator.of(dialogContext).pop();
-                  } catch (_) {
-                    if (dialogContext.mounted) {
-                      update(() {
-                        saving = false;
-                        error = 'Invalid URL or unable to save configuration.';
-                      });
-                    }
-                  }
-                },
+                onPressed: saving
+                    ? null
+                    : () async {
+                        update(() {
+                          saving = true;
+                          error = null;
+                        });
+                        try {
+                          await ApiClient.configureBaseUrl(_controller.text);
+                          if (dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop();
+                          }
+                        } catch (_) {
+                          if (dialogContext.mounted) {
+                            update(() {
+                              saving = false;
+                              error = 'Invalid URL or unable to save configuration.';
+                            });
+                          }
+                        }
+                      },
                 child: Text(saving ? 'Saving...' : 'Connect'),
               ),
             ],
@@ -110,6 +196,6 @@ class _ServerConfigurationGateState extends State<ServerConfigurationGate> {
 
   @override
   Widget build(BuildContext context) => _ready
-      ? const WelcomeScreen()
+      ? const AuthGate(loadBaseUrlFirst: false)
       : const Scaffold(body: Center(child: CircularProgressIndicator()));
 }

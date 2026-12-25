@@ -1,4 +1,7 @@
 // إدارة تحميل الإشعارات وعرضها والانتقال إلى تفاصيل البلاغ.
+import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_application/core/widgets/section_title.dart';
+import 'package:fix_my_city_application/features/notifications/presentation/widgets/notification_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/network/api_client.dart';
@@ -26,6 +29,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   bool _hasMore = true;
   String? _error;
   bool _retryRefresh = false;
+  final List _unreadNotifications = [];
+  final List _readNotifications = [];
 
   @override
   void initState() {
@@ -43,12 +48,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     try {
       // تستدعي الشاشة Repository؛ تفاصيل URL وJSON موجودة في طبقة data.
       final items = await const NotificationsRepository().getNotifications(
-        page: page, size: _pageSize,
+        page: page,
+        size: _pageSize,
       );
       if (!mounted) return;
       setState(() {
-        if (refresh) _items.clear();
+        if (refresh) {
+          _items.clear();
+          _unreadNotifications.clear();
+          _readNotifications.clear();
+        }
         _items.addAll(items);
+        for (final item in items) {
+          final isRead = item['isRead'] == true;
+          if (isRead) {
+            _readNotifications.add(item);
+          } else {
+            _unreadNotifications.add(item);
+          }
+        }
         _page = page + 1;
         _hasMore = items.length == _pageSize;
       });
@@ -65,11 +83,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
-  bool _hasReportId(Map<String, dynamic> item) {
-    final id = item['reportId'];
-    return id is String && id.isNotEmpty;
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: const AppHeader(title: 'الإشعارات'),
@@ -79,7 +92,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          if (_items.isEmpty && !_loading && _error == null)
+          SectionTitle(
+            title: "مركز الإشعارات",
+            subtitle: "تابع اخر التحديثات المتعلقة بالبلاغات",
+          ),
+          SizedBox(height: AppSpacing.gap10),
+          if (_unreadNotifications.isEmpty && !_loading && _error == null)
             const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -94,37 +112,62 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ],
               ),
             ),
-          for (final item in _items)
-            Card(
-              child: ListTile(
-                leading: Icon(
-                  item['isRead'] == true
-                      ? Icons.notifications_none
-                      : Icons.notifications,
-                  color: AppColors.primary,
+          Row(
+            children: [
+              Text("جديد", style: AppTextStyles.reportHeading),
+              SizedBox(width: AppSpacing.gap10),
+              Text(
+                "لديك ${_items.length} غير مقروءة",
+                style: AppTextStyles.fieldHint,
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.gap15),
+
+          for (final item in _unreadNotifications)
+            Column(
+              children: [
+                NotificationRow(
+                  item: item,
+                  organizationMode: widget.organizationMode,
                 ),
-                title: Text(item['title']?.toString() ?? ''),
-                onTap: _hasReportId(item)
-                    ? () => Navigator.push(
-                        context,
-                        MaterialPageRoute<void>(
-                          builder: (_) => ReportDetailsScreen(
-                            report: {'id': item['reportId']},
-                            loadDetails: widget.organizationMode ? const OrganizationReportRepository().details : null,
-                            loadHistory: widget.organizationMode ? const OrganizationReportRepository().history : null,
-                          ),
-                        ),
-                      )
-                    : null,
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(item['message']?.toString() ?? ''),
-                    Text(item['createdAt']?.toString() ?? ''),
-                  ],
-                ),
+                SizedBox(height: AppSpacing.gap7),
+              ],
+            ),
+          Row(
+            children: [
+              Text("مقروءة", style: AppTextStyles.reportHeading),
+              SizedBox(width: AppSpacing.gap10),
+              // Text(
+              //   "لديك ${_items.length} غير مقروءة",
+              //   style: AppTextStyles.fieldHint,
+              // ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.gap35),
+
+          if (_readNotifications.isEmpty && !_loading && _error == null)
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                children: [
+                  SizedBox(height: AppSpacing.md),
+                  Text('لا يوجد اشعارات مقروءة بعد'),
+                ],
               ),
             ),
+
+          for (final item in _readNotifications)
+            Column(
+              children: [
+                NotificationRow(
+                  item: item,
+                  organizationMode: widget.organizationMode,
+                ),
+                SizedBox(height: AppSpacing.gap7),
+              ],
+            ),
+
           if (_loading) const Center(child: CircularProgressIndicator()),
           if (_error != null) ...[
             Text(_error!, textAlign: TextAlign.center),

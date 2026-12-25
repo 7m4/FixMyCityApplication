@@ -17,8 +17,9 @@ class UserReportListItem {
   });
 
   factory UserReportListItem.fromJson(Map value) {
-    int asInt(dynamic value) =>
-        value is num ? value.toInt() : int.tryParse(value?.toString() ?? '') ?? 0;
+    int asInt(dynamic value) => value is num
+        ? value.toInt()
+        : int.tryParse(value?.toString() ?? '') ?? 0;
     return UserReportListItem(
       id: value['id']?.toString() ?? '',
       trackingNumber: value['trackingNumber']?.toString() ?? '',
@@ -59,4 +60,3 @@ class UserReportListItem {
         '${two(date.hour)}:${two(date.minute)}';
   }
 }
-

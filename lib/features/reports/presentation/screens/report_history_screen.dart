@@ -1,5 +1,6 @@
 // عرض سجل تغيرات الحالة المسترجع من الخادم.
-import 'package:fix_my_city_application/core/widgets/status_chip.dart';
+import 'package:fix_my_city_application/core/widgets/section_title.dart';
+import 'package:fix_my_city_application/features/reports/presentation/widgets/report_history_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
@@ -60,8 +61,10 @@ class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
         return ListView(
           padding: const EdgeInsets.all(AppSpacing.page),
           children: [
+            SectionTitle(title: "التحديثات الزمنية"),
+            SizedBox(height: AppSpacing.gap10),
             Text(
-              "رقم البلاغ# ${widget.report['trackingNumber'] ?? widget.report['id']}",
+              "رقم البلاغ: ${widget.report['trackingNumber'] ?? widget.report['id']}",
             ),
             const SizedBox(height: AppSpacing.gap15),
             if (records.isEmpty) const Text('لا توجد تحديثات للبلاغ'),
@@ -69,23 +72,11 @@ class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.gap15),
                 child: AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(record['actionDate']?.toString() ?? '-'),
-                      StatusChip(
-                        status: reportStatusLabel(record['newStatus']),
-                      ),
-                      if (record['oldStatus'] != null)
-                        Text(
-                          'الحالة السابقة: ${reportStatusLabel(record['oldStatus'])}',
-                        ),
-                      const SizedBox(height: AppSpacing.between),
-                      const Text('ملاحظات العملية'),
-                      Text(
+                  child: ReportHistoryRow(
+                    date: record['actionDate']?.toString() ?? '-',
+                    status: record['newStatus'],
+                    Note:
                         record['updateNotes']?.toString() ?? 'لا توجد ملاحظات',
-                      ),
-                    ],
                   ),
                 ),
               ),
