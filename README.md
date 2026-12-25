@@ -14,7 +14,7 @@ flutter run
 
 ## Demo behavior
 
-- Any valid non-empty login form values open the demo portals.
+- Any credentials that pass the existing form validation open the demo portals.
 - The demo login exposes the Citizen, Organization Manager, and System Admin portals.
 - Reports, notifications, organization settings, and report actions use local sample data.
 - Changes made during a session are in memory and reset when the app restarts.
