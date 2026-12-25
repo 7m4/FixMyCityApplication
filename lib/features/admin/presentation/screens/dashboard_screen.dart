@@ -6,6 +6,7 @@ import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_dashboard_summary.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
+import 'package:fix_my_city_application/core/widgets/portal_header.dart';
 
 class DashboardScreen extends StatelessWidget {
   final int? total;
@@ -33,7 +34,7 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomScrollView(
       slivers: [
-        const SliverToBoxAdapter(child: AdminHeader()),
+        const SliverToBoxAdapter(child: PortalHeader(subtitle: 'بوابة المسؤول العام', icon: Icons.location_city)),
         const SliverToBoxAdapter(
           child: AdminPageHeader(
             'لوحة المسؤول العام',

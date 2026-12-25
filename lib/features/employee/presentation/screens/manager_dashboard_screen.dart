@@ -119,7 +119,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
         children: _filters.map((filter) {
           final selected = widget.selectedStatus == filter.$1;
           return Padding(
-            padding: const EdgeInsetsDirectional.only(end: 7),
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.gap7),
             child: ChoiceChip(
               label: Text(filter.$2),
               selected: selected,

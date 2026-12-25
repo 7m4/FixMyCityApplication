@@ -1,7 +1,6 @@
-// شاشة الترحيب الأولى، وتحفظ تخطيها حتى لا تظهر عند التشغيل التالي.
+// شاشة الترحيب الأولى.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/services/secure_token_storage.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_radius.dart';
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
@@ -14,9 +13,7 @@ import 'package:fix_my_city_application/features/onboarding/presentation/widgets
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
-  Future<void> _skip(BuildContext context) async {
-    await const SecureTokenStorage().saveOnboardingCompleted();
-    if (!context.mounted) return;
+  void _skip(BuildContext context) {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -49,20 +46,13 @@ class WelcomeScreen extends StatelessWidget {
           child: const Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.play_circle_outline,
-                color: AppColors.primary,
-                size: AppSizes.size72,
-              ),
+              Icon(Icons.play_circle_outline, color: AppColors.primary, size: AppSizes.size72),
               SizedBox(height: AppSpacing.md),
-              Text(
-                'فيديو تعريفي',
-                style: TextStyle(
-                  color: AppColors.navy,
-                  fontWeight: FontWeight.bold,
-                  fontSize: AppFontSizes.subtitle,
-                ),
-              ),
+              Text('فيديو تعريفي', style: TextStyle(
+                color: AppColors.navy,
+                fontWeight: FontWeight.bold,
+                fontSize: AppFontSizes.subtitle,
+              )),
               SizedBox(height: AppSpacing.sm),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),

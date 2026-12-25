@@ -7,6 +7,7 @@ import 'package:fix_my_city_application/features/admin/data/models/admin_models.
 import 'package:fix_my_city_application/features/admin/logic/controllers/admin_controller.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_map_canvas.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
+import 'package:fix_my_city_application/core/widgets/portal_header.dart';
 
 class ReportsMapScreen extends StatefulWidget {
   final List<CityReport> reports;
@@ -38,7 +39,7 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
 
     return Column(
       children: [
-        const AdminHeader(),
+        const PortalHeader(subtitle: 'بوابة المسؤول العام', icon: Icons.location_city),
         const AdminPageHeader(
           'خريطة البلاغات العامة',
           'استعرض البلاغات حسب القسم والموقع',

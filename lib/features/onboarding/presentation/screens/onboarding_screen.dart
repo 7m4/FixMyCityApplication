@@ -1,7 +1,6 @@
-// شاشة شرح التطبيق، وتحفظ إكمال الشرح أو تخطيه.
+// شاشة شرح التطبيق.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/services/secure_token_storage.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_radius.dart';
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
@@ -26,7 +25,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ('الموقع والقسم', 'حدّد مكان المشكلة بدقة على الخريطة ثم اختر القسم الإداري المسؤول.', Icons.map_outlined),
     ('نوع المشكلة وتفاصيلها', 'اختر فئة المشكلة وأرفق صورة واضحة واكتب وصفاً مختصراً.', Icons.photo_camera_outlined),
     ('مراجعة البلاغ وإرساله', 'راجع تفاصيل البلاغ قبل الإرسال واحتفظ برقم التتبع بعد نجاح العملية.', Icons.fact_check_outlined),
-    ('المتابعة والإشعارات', 'تابع حالة البلاغ وسجل التحديثات، وستصلك إشعارات عند حدوث تغيير.', Icons.notifications_active_outlined),
+    ('المتابعة والإشعارات', 'تابع حالة البلاغ وسجل التحديثات، وستظهر لك إشعارات تجريبية عند حدوث تغيير.', Icons.notifications_active_outlined),
   ];
 
   @override
@@ -35,9 +34,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  Future<void> _finishOnboarding() async {
-    await const SecureTokenStorage().saveOnboardingCompleted();
-    if (!mounted) return;
+  void _finishOnboarding() {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -81,21 +78,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               children: [
                 Icon(item.$3, size: AppSizes.size76, color: AppColors.primary),
                 const SizedBox(height: AppSpacing.gap28),
-                Text(
-                  item.$1,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.screenTitle,
-                ),
+                Text(item.$1, textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
                 const SizedBox(height: AppSpacing.md),
-                Text(
-                  item.$2,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.text,
-                    height: 1.8,
-                    fontSize: AppFontSizes.bodyCompact,
-                  ),
-                ),
+                Text(item.$2, textAlign: TextAlign.center, style: const TextStyle(
+                  color: AppColors.text,
+                  height: 1.8,
+                  fontSize: AppFontSizes.bodyCompact,
+                )),
               ],
             ),
           );

@@ -6,6 +6,7 @@ import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
+import 'package:fix_my_city_application/core/widgets/portal_header.dart';
 
 class AdminAccountScreen extends StatelessWidget {
   final VoidCallback onLogout;
@@ -13,7 +14,7 @@ class AdminAccountScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-    const AdminHeader(),
+    const PortalHeader(subtitle: 'بوابة المسؤول العام', icon: Icons.location_city),
     const AdminPageHeader('حسابي', 'بيانات حساب المسؤول العام'),
     Card(color: AppColors.white, elevation: 0, margin: const EdgeInsets.all(AppSpacing.gap18), child: const Padding(
       padding: EdgeInsets.all(AppSpacing.gap18),

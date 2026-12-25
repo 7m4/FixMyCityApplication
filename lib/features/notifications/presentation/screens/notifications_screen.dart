@@ -1,16 +1,13 @@
-// إدارة تحميل الإشعارات وعرضها والانتقال إلى تفاصيل البلاغ.
+// إدارة تحميل الإشعارات التجريبية وعرضها والانتقال إلى تفاصيل البلاغ.
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/section_title.dart';
 import 'package:fix_my_city_application/features/notifications/presentation/widgets/notification_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/network/api_client.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
-import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
 import 'package:fix_my_city_application/features/notifications/data/repositories/notifications_repository.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -46,7 +43,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     });
     final page = refresh ? 1 : _page;
     try {
-      // تستدعي الشاشة Repository؛ تفاصيل URL وJSON موجودة في طبقة data.
       final items = await const NotificationsRepository().getNotifications(
         page: page,
         size: _pageSize,
@@ -60,8 +56,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         }
         _items.addAll(items);
         for (final item in items) {
-          final isRead = item['isRead'] == true;
-          if (isRead) {
+          if (item['isRead'] == true) {
             _readNotifications.add(item);
           } else {
             _unreadNotifications.add(item);
@@ -70,13 +65,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         _page = page + 1;
         _hasMore = items.length == _pageSize;
       });
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _retryRefresh = refresh;
-        _error = error is ApiException
-            ? error.message
-            : 'تعذر تحميل الإشعارات.';
+        _error = 'تعذر تحميل الإشعارات التجريبية.';
       });
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -92,95 +85,53 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          SectionTitle(
-            title: "مركز الإشعارات",
-            subtitle: "تابع اخر التحديثات المتعلقة بالبلاغات",
-          ),
-          SizedBox(height: AppSpacing.gap10),
+          SectionTitle(title: 'مركز الإشعارات', subtitle: 'تابع اخر التحديثات المتعلقة بالبلاغات'),
+          const SizedBox(height: AppSpacing.gap10),
           if (_unreadNotifications.isEmpty && !_loading && _error == null)
             const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.notifications_none,
-                    size: AppSizes.largeButtonHeight,
-                    color: AppColors.primary,
-                  ),
-                  SizedBox(height: AppSpacing.md),
-                  Text('لا توجد إشعارات'),
-                ],
-              ),
+              child: Column(children: [
+                Icon(Icons.notifications_none, size: AppSizes.largeButtonHeight, color: AppColors.primary),
+                SizedBox(height: AppSpacing.md),
+                Text('لا توجد إشعارات'),
+              ]),
             ),
-          Row(
-            children: [
-              Text("جديد", style: AppTextStyles.reportHeading),
-              SizedBox(width: AppSpacing.gap10),
-              Text(
-                "لديك ${_items.length} غير مقروءة",
-                style: AppTextStyles.fieldHint,
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.gap15),
-
+          Row(children: [
+            Text('جديد', style: AppTextStyles.reportHeading),
+            const SizedBox(width: AppSpacing.gap10),
+            Text('لديك ${_unreadNotifications.length} غير مقروءة', style: AppTextStyles.fieldHint),
+          ]),
+          const SizedBox(height: AppSpacing.gap15),
           for (final item in _unreadNotifications)
-            Column(
-              children: [
-                NotificationRow(
-                  item: item,
-                  organizationMode: widget.organizationMode,
-                ),
-                SizedBox(height: AppSpacing.gap7),
-              ],
-            ),
-          Row(
-            children: [
-              Text("مقروءة", style: AppTextStyles.reportHeading),
-              SizedBox(width: AppSpacing.gap10),
-              // Text(
-              //   "لديك ${_items.length} غير مقروءة",
-              //   style: AppTextStyles.fieldHint,
-              // ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.gap35),
-
+            Column(children: [
+              NotificationRow(item: item, organizationMode: widget.organizationMode),
+              const SizedBox(height: AppSpacing.gap7),
+            ]),
+          Row(children: [
+            Text('مقروءة', style: AppTextStyles.reportHeading),
+            const SizedBox(width: AppSpacing.gap10),
+          ]),
+          const SizedBox(height: AppSpacing.gap35),
           if (_readNotifications.isEmpty && !_loading && _error == null)
             const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                children: [
-                  SizedBox(height: AppSpacing.md),
-                  Text('لا يوجد اشعارات مقروءة بعد'),
-                ],
-              ),
+              child: Column(children: [
+                SizedBox(height: AppSpacing.md),
+                Text('لا يوجد اشعارات مقروءة بعد'),
+              ]),
             ),
-
           for (final item in _readNotifications)
-            Column(
-              children: [
-                NotificationRow(
-                  item: item,
-                  organizationMode: widget.organizationMode,
-                ),
-                SizedBox(height: AppSpacing.gap7),
-              ],
-            ),
-
+            Column(children: [
+              NotificationRow(item: item, organizationMode: widget.organizationMode),
+              const SizedBox(height: AppSpacing.gap7),
+            ]),
           if (_loading) const Center(child: CircularProgressIndicator()),
           if (_error != null) ...[
             Text(_error!, textAlign: TextAlign.center),
-            TextButton(
-              onPressed: () => _load(refresh: _retryRefresh),
-              child: const Text('إعادة المحاولة'),
-            ),
+            TextButton(onPressed: () => _load(refresh: _retryRefresh), child: const Text('إعادة المحاولة')),
           ],
           if (!_loading && _error == null && _hasMore && _items.isNotEmpty)
-            TextButton(
-              onPressed: () => _load(),
-              child: const Text('عرض المزيد'),
-            ),
+            TextButton(onPressed: () => _load(), child: const Text('عرض المزيد')),
         ],
       ),
     ),

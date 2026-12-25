@@ -1,7 +1,6 @@
-// طبقة البيانات ضمن الإشعارات؛ تحويل واسترجاع بيانات الميزة.
-import 'package:fix_my_city_application/core/network/api_client.dart';
+// بيانات إشعارات محلية للعرض دون الاتصال بالخادم.
+import 'package:fix_my_city_application/core/testing/test_data_loader.dart';
 
-/// مسؤول عن الاتصال بالخادم فقط. الشاشة هي التي تعرض القائمة وحالة التحميل.
 class NotificationsRepository {
   const NotificationsRepository();
 
@@ -9,18 +8,13 @@ class NotificationsRepository {
     required int page,
     required int size,
   }) async {
-    final response = await ApiClient.instance.get(
-      '/api/Notifications/list',
-      query: {
-        'pageNumber': '$page',
-        'pageSize': '$size',
-      },
-    );
-
-    final data = response['data'];
-    if (data is! List) {
-      throw const ApiException('استجابة غير صالحة من الخادم.');
-    }
-    return data.map((item) => Map<String, dynamic>.from(item as Map)).toList();
+    final items = await TestDataLoader.loadList('notifications.json');
+    final normalized = items.map((item) => {
+      ...item,
+      'createdAt': item['createdAt'] ?? item['date'] ?? '',
+    }).toList();
+    final start = (page - 1) * size;
+    if (start >= normalized.length) return [];
+    return normalized.skip(start).take(size).toList();
   }
 }

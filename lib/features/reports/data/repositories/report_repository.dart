@@ -1,45 +1,35 @@
-// Repository المواطن: كل ميثود تربط عملية من التطبيق بـ Endpoint في الخادم.
+// بيانات بلاغات تجريبية محلية؛ تحافظ على واجهة Repository التي تستخدمها الشاشات.
 import 'dart:typed_data';
 
-import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
-import 'package:fix_my_city_application/features/reports/data/models/report_statistics.dart';
 import 'package:latlong2/latlong.dart';
 
-import 'package:fix_my_city_application/core/network/api_client.dart';
+import 'package:fix_my_city_application/core/testing/local_report_store.dart';
+import 'package:fix_my_city_application/core/testing/test_data_loader.dart';
 import 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
+import 'package:fix_my_city_application/features/reports/data/models/report_statistics.dart';
 import 'package:fix_my_city_application/features/reports/data/models/user_report_list_item.dart';
+
 export 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
 export 'package:fix_my_city_application/features/reports/data/models/user_report_list_item.dart';
 
 class ReportRepository {
   const ReportRepository();
 
-  // GET: نرسل الموقع ونحوّل JSON المسترجع إلى Models.
   Future<CreationOptions> getCreationOptions(LatLng location) async {
-    final response = await ApiClient.instance.get(
-      '/api/Reports/creation-options',
-      query: {
-        'Latitude': location.latitude.toString(),
-        'Longitude': location.longitude.toString(),
-      },
-    );
-    final data = response['data'];
-    if (data is! Map) throw const ApiException('تعذر قراءة الجهات والمشاكل.');
-    final orgs = data['organizations'];
-    final issues = data['issueTypes'];
-    final regionNo = data['region'];
-    return CreationOptions(
-      orgs is List
-          ? orgs.whereType<Map>().map(OrganizationOption.fromJson).toList()
-          : [],
-      issues is List
-          ? issues.whereType<Map>().map(IssueOption.fromJson).toList()
-          : [],
-      regionNo,
-    );
+    const organizations = [
+      OrganizationOption(1, 'مديرية الأشغال العامة'),
+      OrganizationOption(2, 'دائرة النظافة والبيئة'),
+      OrganizationOption(3, 'دائرة الكهرباء والإنارة'),
+    ];
+    const issues = [
+      IssueOption(1, 1, 'أضرار الطرق والحفر'),
+      IssueOption(2, 1, 'أضرار الأرصفة'),
+      IssueOption(3, 2, 'النظافة العامة'),
+      IssueOption(4, 3, 'الإنارة العامة'),
+    ];
+    return const CreationOptions(organizations, issues, 2);
   }
 
-  // POST: يرسل ApiClient الصورة والحقول كـ multipart/form-data.
   Future<String> createReport({
     required OrganizationOption organization,
     required IssueOption issue,
@@ -47,104 +37,106 @@ class ReportRepository {
     required String description,
     required String imagePath,
   }) async {
-    final response = await ApiClient.instance.uploadReport(
-      organizationId: organization.id,
-      issueTypeId: issue.id,
-      latitude: location.latitude,
-      longitude: location.longitude,
-      description: description,
-      imagePath: imagePath,
-    );
-    final data = response['data'];
-    if (data is! Map || data['trackingNumber'] == null) {
-      throw const ApiException('لم يرجع الخادم رقم تتبع البلاغ.');
-    }
-    return data['trackingNumber'].toString();
+    final id = 'FMC-DEMO-${DateTime.now().millisecondsSinceEpoch}';
+    LocalReportStore.add({
+      'id': id,
+      'trackingNumber': id,
+      'title': issue.name,
+      'category': issue.name,
+      'issueType': issue.id,
+      'organizationName': organization.id,
+      'department': organization.name,
+      'location': '${location.latitude.toStringAsFixed(5)}, ${location.longitude.toStringAsFixed(5)}',
+      'date': DateTime.now().toIso8601String(),
+      'createdAt': DateTime.now().toIso8601String(),
+      'status': 'قيد المراجعة',
+      'description': description,
+      'attachments': [],
+    });
+    return id;
   }
 
-  /// جلب بلاغات المواطن؛ التقسيم إلى صفحات يتم على الخادم.
   Future<List<UserReportListItem>> getMyReports({
     required int page,
     int size = 10,
   }) async {
-    final response = await ApiClient.instance.get(
-      '/api/Reports/my',
-      query: {'Page': '$page', 'Size': '$size'},
-    );
-    final data = response['data'];
-    if (data is! List) {
-      throw const ApiException('تعذر قراءة قائمة البلاغات من الخادم.');
-    }
-    return data.map((item) {
-      if (item is! Map) {
-        throw const ApiException('بيانات البلاغات المسترجعة غير صالحة.');
-      }
-      return UserReportListItem.fromJson(item);
-    }).toList();
+    final rows = await _allReports();
+    final start = (page - 1) * size;
+    return rows.skip(start).take(size).map((row) => UserReportListItem(
+      id: row['id'].toString(),
+      trackingNumber: (row['trackingNumber'] ?? row['id']).toString(),
+      issueTypeId: int.tryParse(row['issueType']?.toString() ?? '') ?? 1,
+      organizationId: int.tryParse(row['organizationName']?.toString() ?? '') ?? 1,
+      status: row['status']?.toString() ?? 'قيد المراجعة',
+      createdAt: DateTime.tryParse((row['createdAt'] ?? row['date'] ?? '').toString()),
+    )).toList();
   }
 
-  // عمليات تفاصيل البلاغ والسجل والصور والحالة.
   Future<Map<String, dynamic>> getDetails(String id) async {
-    final response = await ApiClient.instance.get(
-      '/api/Reports/${Uri.encodeComponent(id)}',
-    );
-    return _reportObject(response);
+    final rows = await _allReports();
+    final row = rows.where((item) => item['id'].toString() == id).firstOrNull;
+    if (row == null) throw StateError('البلاغ غير موجود في البيانات التجريبية.');
+    return {
+      ...row,
+      'trackingNumber': row['trackingNumber'] ?? row['id'],
+      'issueType': row['category'] ?? row['issueType'] ?? '',
+      'organizationName': row['department'] ?? '',
+      'attachments': row['attachments'] ?? [],
+    };
   }
 
-  Future<List<Map<String, dynamic>>> getHistory(String id) async {
-    final response = await ApiClient.instance.get(
-      '/api/Reports/${Uri.encodeComponent(id)}/history',
-    );
-    final data = response['data'];
-    if (data is! List) throw const ApiException('تعذر قراءة سجل البلاغ.');
-    return data.map((item) => Map<String, dynamic>.from(item as Map)).toList();
-  }
+  Future<List<Map<String, dynamic>>> getHistory(String id) async => [
+    {'status': 'تم استلام البلاغ', 'createdAt': '2026-11-15T10:30:00', 'notes': 'تم تسجيل البلاغ محلياً.'},
+    {'status': 'قيد المراجعة', 'createdAt': '2026-11-15T11:00:00', 'notes': 'بانتظار مراجعة الجهة المختصة.'},
+  ];
 
-  Future<Uint8List> getAttachment(
-    String reportId,
-    String imageName,
-  ) => ApiClient.instance.getImage(
-    '/api/Reports/${Uri.encodeComponent(reportId)}/attachments/${Uri.encodeComponent(imageName)}',
-  );
+  Future<Uint8List> getAttachment(String reportId, String imageName) async =>
+      Uint8List(0);
 
-  Future<void> updateStatus(String id, int status, String notes) async {
-    if (!const [0, 1, 3, 4, 5].contains(status) ||
-        (status == 5 && notes.trim().isEmpty)) {
-      throw const ApiException('الحالة أو سبب الرفض غير صالح.');
-    }
-    await ApiClient.instance.patch(
-      '/api/Reports/${Uri.encodeComponent(id)}/status',
-      body: {'status': status, 'notes': notes.trim()},
-    );
-  }
+  Future<void> updateStatus(String id, int status, String notes) async {}
 
   Future<ReportStatistics> getStatistics() async {
+    final rows = await _allReports();
+    final resolved = rows.where((row) => row['status'] == 'تم الحل').length;
+    final rejected = rows.where((row) => row['status'] == 'مرفوض').length;
+    final pending = rows.where((row) => row['status'] == 'قيد المراجعة').length;
     return ReportStatistics(
-      totalReports: 10,
-      completedReports: 3,
-      rejectedReports: 4,
-      underreviewReports: 2,
-      inprogressReports: 1,
+      totalReports: rows.length,
+      completedReports: resolved,
+      rejectedReports: rejected,
+      underreviewReports: pending,
+      inprogressReports: rows.length - resolved - rejected - pending,
     );
   }
-}
 
-Map<String, dynamic> _reportObject(Map<String, dynamic> response) {
-  final data = response['data'];
-  if (data is! Map) throw const ApiException('تعذر قراءة بيانات البلاغ.');
-  return Map<String, dynamic>.from(data);
+  Future<List<Map<String, dynamic>>> _allReports() async {
+    final samples = await TestDataLoader.loadList('reports.json');
+    return [
+      ...LocalReportStore.reports,
+      ...samples.map((row) => {
+        ...row,
+        'trackingNumber': row['id'],
+        'issueType': 1,
+        'organizationName': 1,
+        'createdAt': row['date'],
+        'attachments': [],
+      }),
+    ];
+  }
 }
 
 String reportStatusLabel(dynamic status) {
   switch (status.toString().toLowerCase()) {
     case '0':
     case 'underreview':
+    case 'قيد المراجعة':
       return 'بانتظار الموافقة';
     case '1':
     case 'new':
       return 'جديد';
     case '3':
     case 'inprogress':
+    case 'قيد العمل':
       return 'قيد التنفيذ';
     case '4':
     case 'resolved':

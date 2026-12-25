@@ -5,15 +5,6 @@ import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_radius.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/widgets/portal_header.dart';
-
-class AdminHeader extends StatelessWidget {
-  const AdminHeader({super.key});
-  @override
-  Widget build(BuildContext context) => const PortalHeader(
-    subtitle: 'بوابة المسؤول العام', icon: Icons.location_city,
-  );
-}
 
 class AdminPageHeader extends StatelessWidget {
   final String title;

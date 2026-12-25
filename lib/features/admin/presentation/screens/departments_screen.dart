@@ -8,6 +8,7 @@ import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
+import 'package:fix_my_city_application/core/widgets/portal_header.dart';
 
 class DepartmentsScreen extends StatefulWidget {
   const DepartmentsScreen({super.key, required this.departments, required this.onAdd,
@@ -31,7 +32,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
     final filtered = widget.departments.where((d) =>
       d.name.contains(_query) || d.manager.contains(_query)).toList();
     return Column(children: [
-      const AdminHeader(),
+      const PortalHeader(subtitle: 'بوابة المسؤول العام', icon: Icons.location_city),
       const AdminPageHeader('إدارة الأقسام', 'تابع الأقسام والمؤسسات المسؤولة'),
       Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gap18), child: Row(children: [
         Expanded(child: TextField(onChanged: (value) => setState(() => _query = value),
