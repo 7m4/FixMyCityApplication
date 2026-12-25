@@ -1,4 +1,5 @@
 {
     "dart.flutterHotReloadOnSave": "all",
-    "dart.hotReloadOnSave": "all"
+    "dart.hotReloadOnSave": "all",
+    "cmake.ignoreCMakeListsMissing": true
 }

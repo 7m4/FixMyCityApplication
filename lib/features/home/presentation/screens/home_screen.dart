@@ -1,14 +1,16 @@
 // الصفحة الرئيسية للمواطن؛ تعرض ملخص أحدث البلاغات وتفتح قائمة البلاغات.
+import 'package:fix_my_city_application/core/widgets/app_card.dart';
+import 'package:fix_my_city_application/core/widgets/section_title.dart';
+import 'package:fix_my_city_application/features/home/presentation/widgets/report_list_item_row.dart';
+import 'package:fix_my_city_application/features/reports/data/models/report_statistics.dart';
+import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/core/widgets/app_card.dart';
 import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
 import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
-import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -26,7 +28,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late Future<List<UserReportListItem>> _recent;
+  late Future<List<UserReportListItem>> _recentReports;
+  late Future<ReportStatistics> _statistics;
 
   @override
   void initState() {
@@ -40,10 +43,25 @@ class _HomeScreenState extends State<HomeScreen> {
     if (oldWidget.refreshRevision != widget.refreshRevision) _load();
   }
 
+  void _loadStatistics() {
+    setState(() {
+      _statistics = ReportRepository().getStatistics();
+    });
+  }
+
+  void _loadRecentReports() {
+    setState(() {
+      _recentReports =
+          widget.loadRecent?.call() ??
+          const ReportRepository().getMyReports(page: 1, size: 3);
+    });
+  }
+
   void _load() {
-    _recent =
+    _recentReports =
         widget.loadRecent?.call() ??
         const ReportRepository().getMyReports(page: 1, size: 3);
+    _statistics = const ReportRepository().getStatistics();
   }
 
   @override
@@ -54,7 +72,12 @@ class _HomeScreenState extends State<HomeScreen> {
       showBackButton: false,
     ),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.page, AppSpacing.page, AppSpacing.gap100),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.page,
+        AppSpacing.page,
+        AppSpacing.gap100,
+      ),
       children: [
         Text(
           'مرحباً، ${AuthSession.instance.firstName}',
@@ -70,72 +93,131 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(color: AppColors.text),
         ),
         const SizedBox(height: AppSpacing.gap18),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'ملخص البلاغات',
-                style: TextStyle(
-                  color: AppColors.navy,
-                  fontWeight: FontWeight.bold,
-                  fontSize: AppFontSizes.subtitleLarge,
+        FutureBuilder<ReportStatistics>(
+          future: _statistics,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError || !snapshot.hasData) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      snapshot.error?.toString() ?? 'تعذر تحميل أنواع البلاغات',
+                    ),
+                    TextButton(
+                      onPressed: () => _loadStatistics(),
+                      child: const Text('إعادة المحاولة'),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              FutureBuilder<List<UserReportListItem>>(
-                future: _recent,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return const LinearProgressIndicator();
-                  }
-                  if (snapshot.hasError) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('تعذر تحميل آخر البلاغات.'),
-                        TextButton(
-                          onPressed: () => setState(_load),
-                          child: const Text('إعادة المحاولة'),
-                        ),
-                      ],
-                    );
-                  }
-                  final reports = snapshot.data ?? const [];
-                  if (reports.isEmpty) return const Text('لا توجد بلاغات بعد.');
-                  return Column(
+              );
+            }
+            ReportStatistics statisticsData = snapshot.data!;
+            return AppCard(
+              backgroundColor: AppColors.primary,
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      for (final item in reports.take(3))
-                        Material(
-                          type: MaterialType.transparency,
-                          child: ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(
-                              item.trackingNumber,
-                              textDirection: TextDirection.ltr,
-                              textAlign: TextAlign.start,
+                      Text(
+                        "إجمالي البلاغات",
+                        style: AppTextStyles.primaryButton,
+                      ),
+                      Text(
+                        "${statisticsData.totalReports}",
+                        style: AppTextStyles.primaryButton,
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.gap25),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: AppCard(
+                          backgroundColor: AppColors.legacyHeaderAccent,
+
+                          child: Text(
+                            style: TextStyle(
+                              color: AppColors.white,
+                              fontWeight: FontWeight(700),
                             ),
-                            subtitle: Text(item.statusLabel),
-                            onTap: item.id.isEmpty
-                                ? null
-                                : () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => ReportDetailsScreen(
-                                        report: {'id': item.id},
-                                      ),
-                                    ),
-                                  ),
+                            "${statisticsData.completedReports + statisticsData.rejectedReports} مُنجز",
                           ),
                         ),
+                      ),
+                      SizedBox(width: AppSpacing.gap15),
+                      Expanded(
+                        child: AppCard(
+                          backgroundColor: AppColors.legacyHeaderAccent,
+                          child: Text(
+                            style: TextStyle(
+                              color: AppColors.white,
+                              fontWeight: FontWeight(700),
+                            ),
+                            "${statisticsData.totalReports - statisticsData.completedReports - statisticsData.rejectedReports} قيد المعالجة",
+                          ),
+                        ),
+                      ),
                     ],
-                  );
-                },
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         ),
         const SizedBox(height: AppSpacing.gap22),
+        const SectionTitle(title: "أحدث البلاغات"),
+        FutureBuilder<List<UserReportListItem>>(
+          future: _recentReports,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError || !snapshot.hasData) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      snapshot.error?.toString() ?? 'تعذر تحميل أنواع البلاغات',
+                    ),
+                    TextButton(
+                      onPressed: () => _loadStatistics(),
+                      child: const Text('إعادة المحاولة'),
+                    ),
+                  ],
+                ),
+              );
+            }
+            List<UserReportListItem> reports = snapshot.data!;
+            return Column(
+              children: reports.map((r) {
+                return Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.gap22),
+                  child: ReportListItemRow(
+                    issueType: "${r.issueTypeId}", // أو r.title حسب اسم الحقل في UserReportListItem
+                    trackingNumber: r.trackingNumber,
+                    dateTime: r.createdAt.toString(),
+                    status: r.status,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            ReportDetailsScreen(report: {'id': r.id}),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+
         TextButton(
           onPressed: widget.onOpenReports,
           child: const Text('الانتقال إلى بلاغاتي'),

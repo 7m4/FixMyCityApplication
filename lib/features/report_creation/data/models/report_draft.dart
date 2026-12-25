@@ -8,6 +8,7 @@ import 'package:fix_my_city_application/features/report_creation/data/models/cre
 /// لا يتم إرسالها إلى الخادم إلا عند الضغط على زر الإرسال.
 class ReportDraft {
   LatLng? location;
+  String? region;
   OrganizationOption? organization;
   IssueOption? issue;
   CreationOptions? options;
@@ -32,10 +33,13 @@ class ReportDraft {
     options = available;
     final selectedIssue = issue;
     if (selectedIssue != null &&
-        !available.issues.any((item) =>
-            item.id == selectedIssue.id && item.organizationId == value.id)) {
+        !available.issues.any(
+          (item) =>
+              item.id == selectedIssue.id && item.organizationId == value.id,
+        )) {
       issue = null;
     }
+    region = _getRegionNameByNumber(available.regionNo!);
   }
 
   bool get isComplete {
@@ -46,5 +50,36 @@ class ReportDraft {
         selectedIssue != null &&
         selectedIssue.organizationId == selectedOrganization.id &&
         photo != null;
+  }
+
+  String? _getRegionNameByNumber(int regionNo) {
+    switch (regionNo) {
+      case 1:
+        return "عمان";
+      case 2:
+        return "الزرقاء";
+      case 3:
+        return "إربد";
+      case 4:
+        return "البلقاء";
+      case 5:
+        return "مأدبا";
+      case 6:
+        return "المفرق";
+      case 7:
+        return "جرش";
+      case 8:
+        return "عجلون";
+      case 9:
+        return "الكرك";
+      case 10:
+        return "الطفيلة";
+      case 11:
+        return "معان";
+      case 12:
+        return "العقبة";
+      default:
+        return "مجهول";
+    }
   }
 }

@@ -11,12 +11,20 @@ class CustomPrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
   final Color? backgroundColor;
-  const CustomPrimaryButton({super.key, required this.text,
-    required this.onPressed, this.isLoading = false, this.backgroundColor});
+  const CustomPrimaryButton({
+    super.key,
+    required this.text,
+    required this.onPressed,
+    this.isLoading = false,
+    this.backgroundColor,
+  });
   @override
   Widget build(BuildContext context) => AppButton(
-    label: text, onPressed: onPressed, height: AppSizes.buttonHeight,
-    isLoading: isLoading, backgroundColor: backgroundColor ?? AppColors.primary,
+    label: text,
+    onPressed: onPressed,
+    height: AppSizes.buttonHeight,
+    isLoading: isLoading,
+    backgroundColor: backgroundColor ?? AppColors.primary,
     textStyle: AppTextStyles.primaryButton,
   );
 }

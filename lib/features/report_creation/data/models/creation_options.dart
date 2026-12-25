@@ -16,7 +16,12 @@ class IssueOption {
   final int organizationId;
   final String name;
   final String? description;
-  const IssueOption(this.id, this.organizationId, this.name, {this.description});
+  const IssueOption(
+    this.id,
+    this.organizationId,
+    this.name, {
+    this.description,
+  });
   factory IssueOption.fromJson(Map value) => IssueOption(
     (value['id'] as num).toInt(),
     (value['organizationId'] as num).toInt(),
@@ -28,7 +33,8 @@ class IssueOption {
 class CreationOptions {
   final List<OrganizationOption> organizations;
   final List<IssueOption> issues;
-  const CreationOptions(this.organizations, this.issues);
+  final int? regionNo;
+  const CreationOptions(this.organizations, this.issues, this.regionNo);
 
   CreationOptions forTransfer({
     int? currentOrganizationId,
@@ -47,6 +53,7 @@ class CreationOptions {
     return CreationOptions(
       eligible,
       issues.where((issue) => ids.contains(issue.organizationId)).toList(),
+      regionNo,
     );
   }
 }

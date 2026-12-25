@@ -16,12 +16,16 @@ class TestDataLoader {
     final decodedData = jsonDecode(jsonText);
 
     if (decodedData is! List) {
-      throw const FormatException('The test data file must contain a JSON list.');
+      throw const FormatException(
+        'The test data file must contain a JSON list.',
+      );
     }
 
     return decodedData.map((item) {
       if (item is! Map) {
-        throw const FormatException('Every item in the JSON list must be an object.');
+        throw const FormatException(
+          'Every item in the JSON list must be an object.',
+        );
       }
 
       return Map<String, dynamic>.from(item);

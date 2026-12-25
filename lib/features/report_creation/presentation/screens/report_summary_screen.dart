@@ -25,18 +25,33 @@ class ReportSummaryScreen extends StatelessWidget {
   final bool sending;
 
   const ReportSummaryScreen({
-    super.key, required this.draft, required this.onSubmit, required this.onBack,
-    required this.onEdit, required this.onChangePhoto, required this.onCancel,
+    super.key,
+    required this.draft,
+    required this.onSubmit,
+    required this.onBack,
+    required this.onEdit,
+    required this.onChangePhoto,
+    required this.onCancel,
     required this.sending,
   });
 
   void _previewImage(BuildContext context) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
-      backgroundColor: AppColors.black,
-      appBar: AppBar(title: const Text('معاينة الصورة')),
-      body: Center(child: InteractiveViewer(minScale: 1, maxScale: 5,
-        child: Image.file(File(draft.photo!.path), fit: BoxFit.contain))),
-    )));
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: AppColors.black,
+          appBar: AppBar(title: const Text('معاينة الصورة')),
+          body: Center(
+            child: InteractiveViewer(
+              minScale: 1,
+              maxScale: 5,
+              child: Image.file(File(draft.photo!.path), fit: BoxFit.contain),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -45,10 +60,17 @@ class ReportSummaryScreen extends StatelessWidget {
       title: 'مراجعة البلاغ',
       onBack: sending ? null : onBack,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xl),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.xs,
+          AppSpacing.lg,
+          AppSpacing.xl,
+        ),
         children: [
-          const Text('تأكد من صحة التفاصيل التالية قبل إرسال البلاغ.',
-            style: AppTextStyles.reportBody),
+          const Text(
+            'تأكد من صحة التفاصيل التالية قبل إرسال البلاغ.',
+            style: AppTextStyles.reportBody,
+          ),
           const SizedBox(height: AppSpacing.between),
           AppCard(
             padding: const EdgeInsets.all(AppSpacing.md),
@@ -57,36 +79,48 @@ class ReportSummaryScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Expanded(child: Text('تفاصيل البلاغ', style: TextStyle(
-                      fontSize: AppFontSizes.bodyCompact, fontWeight: FontWeight.bold,
-                      color: AppColors.navy,
-                    ))),
-                    TextButton(onPressed: sending ? null : onEdit, child: const Text('تعديل')),
+                    const Expanded(
+                      child: Text(
+                        'تفاصيل البلاغ',
+                        style: TextStyle(
+                          fontSize: AppFontSizes.bodyCompact,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.navy,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: sending ? null : onEdit,
+                      child: const Text('تعديل'),
+                    ),
                   ],
                 ),
                 const Divider(color: AppColors.border, height: AppSpacing.xs),
                 ReportSummaryItem('القسم المختص', draft.organization!.name),
                 ReportSummaryItem('نوع المشكلة', draft.issue!.name),
-                ReportSummaryItem('موقع البلاغ',
-                  '${draft.location!.latitude.toStringAsFixed(6)}, '
-                  '${draft.location!.longitude.toStringAsFixed(6)}'),
+                ReportSummaryItem('موقع البلاغ', '${draft.region}'),
                 const Divider(color: AppColors.border),
-                ReportSummaryItem('وصف المشكلة', draft.description.trim().isEmpty
-                  ? 'لم تتم إضافة وصف' : draft.description.trim()),
+                ReportSummaryItem(
+                  'وصف المشكلة',
+                  draft.description.trim().isEmpty
+                      ? 'لم يتم إضافة وصف'
+                      : draft.description.trim(),
+                ),
                 const Divider(color: AppColors.border),
                 const Text('الصورة المرفقة', style: AppTextStyles.reportLabel),
                 const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
-                    // نعرض صورة المواطن الحقيقية، لا المثال الوهمي في Figma.
                     InkWell(
                       onTap: sending ? null : () => _previewImage(context),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(AppRadius.radius10),
-                        child: Image.file(File(draft.photo!.path),
+                        child: Image.file(
+                          File(draft.photo!.path),
                           height: AppSizes.reportPhotoThumbnail,
                           width: AppSizes.reportPhotoThumbnail,
-                          fit: BoxFit.cover),
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -95,17 +129,29 @@ class ReportSummaryScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           TextButton(
-                            onPressed: sending ? null : () => _previewImage(context),
+                            onPressed: sending
+                                ? null
+                                : () => _previewImage(context),
                             child: const Text('معاينة الصورة'),
                           ),
-                          TextButton(onPressed: sending ? null : onChangePhoto,
-                            child: const Text('تغيير الصورة')),
+                          TextButton(
+                            onPressed: sending ? null : onChangePhoto,
+                            child: const Text('تغيير الصورة'),
+                          ),
                           Row(
                             children: [
-                              const Expanded(child: Text('تم إرفاق صورة',
-                                style: TextStyle(color: AppColors.reportPhotoSuccess,
-                                  fontSize: AppFontSizes.micro))),
-                              SvgPicture.asset('assets/figma/report_creation/photo_status.svg'),
+                              const Expanded(
+                                child: Text(
+                                  'تم إرفاق صورة',
+                                  style: TextStyle(
+                                    color: AppColors.reportPhotoSuccess,
+                                    fontSize: AppFontSizes.micro,
+                                  ),
+                                ),
+                              ),
+                              SvgPicture.asset(
+                                'assets/figma/report_creation/photo_status.svg',
+                              ),
                             ],
                           ),
                         ],
@@ -118,18 +164,23 @@ class ReportSummaryScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          const Text('بإرسال البلاغ، سيتم تحويله إلى الجهة المختصة لمراجعته.',
-            style: AppTextStyles.reportBody),
+          const Text(
+            'بإرسالك البلاغ، سيتم تحويله إلى الجهة المختصة لمراجعته.',
+            style: AppTextStyles.reportBody,
+          ),
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'إرسال البلاغ', loading: sending,
+            label: 'إرسال البلاغ',
+            loading: sending,
             textStyle: AppTextStyles.reportButton,
             onPressed: sending || !draft.isComplete ? null : onSubmit,
           ),
           const SizedBox(height: AppSpacing.between),
           AppButton(
-            label: 'العودة إلى الرئيسية', height: AppSizes.size48,
-            outlined: true, backgroundColor: AppColors.surface,
+            label: 'العودة إلى الرئيسية',
+            height: AppSizes.size48,
+            outlined: true,
+            backgroundColor: AppColors.surface,
             onPressed: sending ? null : onCancel,
           ),
         ],

@@ -20,24 +20,37 @@ class _AccountActionsState extends State<AccountActions> {
     setState(() => _busy = true);
     await AuthSession.instance.logout();
     if (!mounted) return;
-    Navigator.pushAndRemoveUntil(context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final user = AuthSession.instance;
-    return Column(mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('${user.firstName} ${user.lastName}'.trim(),
-          style: const TextStyle(color: AppColors.navy,
-            fontWeight: FontWeight.bold, fontSize: AppFontSizes.subtitle)),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '${user.firstName} ${user.lastName}'.trim(),
+          style: const TextStyle(
+            color: AppColors.navy,
+            fontWeight: FontWeight.bold,
+            fontSize: AppFontSizes.subtitle,
+          ),
+        ),
         if (user.email.isNotEmpty) Text(user.email),
         if (user.phoneNumber.isNotEmpty) Text(user.phoneNumber),
         const SizedBox(height: AppSpacing.page),
-        OutlinedButton.icon(onPressed: _busy ? null : _logout,
+        OutlinedButton.icon(
+          onPressed: _busy ? null : _logout,
           icon: const Icon(Icons.logout),
-          label: Text(_busy ? 'جارٍ تسجيل الخروج' : 'تسجيل الخروج')),
-      ]);
+          label: Text(_busy ? 'جارٍ تسجيل الخروج' : 'تسجيل الخروج'),
+        ),
+      ],
+    );
   }
 }

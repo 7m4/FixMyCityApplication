@@ -27,23 +27,32 @@ class AppMessageState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: theme.colorScheme.primary, size: AppSizes.size58),
-          const SizedBox(height: AppSpacing.md),
-          Text(title, textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.sm),
-          Text(description, textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium),
-          if (actionLabel != null && onAction != null) ...[
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: theme.colorScheme.primary, size: AppSizes.size58),
             const SizedBox(height: AppSpacing.md),
-            ElevatedButton.icon(
-              onPressed: onAction,
-              icon: const Icon(Icons.refresh),
-              label: Text(actionLabel!),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge,
             ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              description,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium,
+            ),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              ElevatedButton.icon(
+                onPressed: onAction,
+                icon: const Icon(Icons.refresh),
+                label: Text(actionLabel!),
+              ),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
@@ -56,12 +65,18 @@ class AppLoadingState extends StatelessWidget {
   Widget build(BuildContext context) => Center(
     child: Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const CircularProgressIndicator(),
-        const SizedBox(height: AppSpacing.md),
-        Text(message, textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium),
-      ]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CircularProgressIndicator(),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ],
+      ),
     ),
   );
 }

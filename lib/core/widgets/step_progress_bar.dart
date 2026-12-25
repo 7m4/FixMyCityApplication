@@ -28,7 +28,9 @@ class StepProgressBar extends StatelessWidget {
         return Expanded(
           child: Container(
             height: AppSizes.size5,
-            margin: EdgeInsets.only(left: index == totalSteps - 1 ? AppSpacing.none : AppSpacing.sm),
+            margin: EdgeInsets.only(
+              left: index == totalSteps - 1 ? AppSpacing.none : AppSpacing.sm,
+            ),
             decoration: BoxDecoration(
               color: isActive
                   ? (activeColor ?? AppColors.primary)

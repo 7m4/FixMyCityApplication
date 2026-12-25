@@ -10,40 +10,73 @@ class AdminRepository {
   static const _organizations = '/api/Admin/organizations';
   static const _issues = '/api/Admin/issues';
 
-  Future<List<Department>> getOrganizations({int page = 1, int size = 20, int? region}) async {
-    final result = await _api.get(_organizations, query: {
-      'page': '$page', 'size': '$size', if (region != null) 'Regions': '$region',
-    });
+  Future<List<Department>> getOrganizations({
+    int page = 1,
+    int size = 20,
+    int? region,
+  }) async {
+    final result = await _api.get(
+      _organizations,
+      query: {
+        'page': '$page',
+        'size': '$size',
+        if (region != null) 'Regions': '$region',
+      },
+    );
     return _list(result).map(Department.fromRow).toList();
   }
 
   Future<Department> getOrganization(Department row) async =>
-      Department.fromDetails(row, _object(await _api.get('$_organizations/${row.id}')));
+      Department.fromDetails(
+        row,
+        _object(await _api.get('$_organizations/${row.id}')),
+      );
 
   Future<void> createOrganization({
-    required String name, required String description, required List<int> regions,
-    required List<int> issueIds, String? managerId,
+    required String name,
+    required String description,
+    required List<int> regions,
+    required List<int> issueIds,
+    String? managerId,
   }) async {
     // CreateOrganizationCommand expects Region and a collection of OrganizationIssueType.
     // The server supplies its generated organization ID and creation timestamp when linking.
-    await _api.post('$_organizations/create', body: {
-      'name': name.trim(), 'description': description.trim(), 'region': regions,
-      'managerId': managerId,
-      'issues': [
-        for (final id in issueIds)
-          {'organizationId': 0, 'issueId': id, 'createdAt': DateTime.now().toUtc().toIso8601String(), 'isEnabled': true},
-      ],
-    });
+    await _api.post(
+      '$_organizations/create',
+      body: {
+        'name': name.trim(),
+        'description': description.trim(),
+        'region': regions,
+        'managerId': managerId,
+        'issues': [
+          for (final id in issueIds)
+            {
+              'organizationId': 0,
+              'issueId': id,
+              'createdAt': DateTime.now().toUtc().toIso8601String(),
+              'isEnabled': true,
+            },
+        ],
+      },
+    );
   }
 
-  Future<void> updateOrganization(int id, {
-    required String name, required String description,
-    required List<int> regions, required List<int> issueIds,
+  Future<void> updateOrganization(
+    int id, {
+    required String name,
+    required String description,
+    required List<int> regions,
+    required List<int> issueIds,
   }) async {
-    await _api.patch('$_organizations/$id/edit', body: {
-    'name': name.trim(), 'description': description.trim(),
-    'regions': regions, 'issuesTypes': issueIds,
-  });
+    await _api.patch(
+      '$_organizations/$id/edit',
+      body: {
+        'name': name.trim(),
+        'description': description.trim(),
+        'regions': regions,
+        'issuesTypes': issueIds,
+      },
+    );
   }
 
   Future<void> setOrganizationStatus(int id, bool active) async {
@@ -52,7 +85,8 @@ class AdminRepository {
 
   Future<List<ReportType>> getIssues({int page = 1, int size = 20}) async =>
       _list(await _api.get(_issues, query: {'page': '$page', 'size': '$size'}))
-          .map(ReportType.fromJson).toList();
+          .map(ReportType.fromJson)
+          .toList();
 
   Future<List<ReportType>> getAllIssues() async {
     const size = 100;
@@ -68,11 +102,30 @@ class AdminRepository {
       ReportType.fromJson(_object(await _api.get('$_issues/$id')));
 
   Future<void> createIssue(String name, String code, String description) async {
-    await _api.post('$_issues/create', body: {'name': name.trim(), 'code': code.trim(), 'description': description.trim()});
+    await _api.post(
+      '$_issues/create',
+      body: {
+        'name': name.trim(),
+        'code': code.trim(),
+        'description': description.trim(),
+      },
+    );
   }
 
-  Future<void> updateIssue(int id, String name, String code, String description) async {
-    await _api.patch('$_issues/$id/edit', body: {'name': name.trim(), 'code': code.trim(), 'description': description.trim()});
+  Future<void> updateIssue(
+    int id,
+    String name,
+    String code,
+    String description,
+  ) async {
+    await _api.patch(
+      '$_issues/$id/edit',
+      body: {
+        'name': name.trim(),
+        'code': code.trim(),
+        'description': description.trim(),
+      },
+    );
   }
 
   Future<OrganizationManager?> getManager(int organizationId) async {
@@ -82,11 +135,16 @@ class AdminRepository {
   }
 
   Future<void> addManager(int organizationId, String managerId) async {
-    await _api.post('$_organizations/$organizationId/managers', body: {'managerId': managerId.trim()});
+    await _api.post(
+      '$_organizations/$organizationId/managers',
+      body: {'managerId': managerId.trim()},
+    );
   }
 
   Future<void> removeManager(int organizationId, String managerId) async {
-    await _api.delete('$_organizations/$organizationId/managers/${Uri.encodeComponent(managerId)}');
+    await _api.delete(
+      '$_organizations/$organizationId/managers/${Uri.encodeComponent(managerId)}',
+    );
   }
 
   Map<String, dynamic> _object(Map<String, dynamic> response) {

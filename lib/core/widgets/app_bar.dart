@@ -2,8 +2,14 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppHeader extends StatelessWidget implements PreferredSizeWidget {
-  const AppHeader({super.key, required this.title, this.actions,
-    this.showBackButton = true, this.onBack, this.titleDirection});
+  const AppHeader({
+    super.key,
+    required this.title,
+    this.actions,
+    this.showBackButton = true,
+    this.onBack,
+    this.titleDirection,
+  });
   final String title;
   final List<Widget>? actions;
   final bool showBackButton;
@@ -15,9 +21,19 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) => AppBar(
-    title: Text(title, textDirection: titleDirection),
+    title: SizedBox(
+      width: double.infinity,
+      child: Text(
+        title,
+        textDirection: titleDirection,
+        textAlign: TextAlign.start,
+      ),
+    ),
     automaticallyImplyLeading: showBackButton,
-    leading: onBack == null || !showBackButton ? null : BackButton(onPressed: onBack),
+    leading: onBack == null || !showBackButton
+        ? null
+        : BackButton(onPressed: onBack),
     actions: actions,
+    centerTitle: false,
   );
 }

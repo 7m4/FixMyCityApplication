@@ -15,20 +15,39 @@ class PortalHeader extends StatelessWidget {
   Widget build(BuildContext context) => ColoredBox(
     color: AppColors.primary,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.gap18),
-      child: Row(children: [
-        if (icon != null) ...[
-          Icon(icon, color: AppColors.surface, size: AppSizes.size27),
-          const SizedBox(width: AppSpacing.gap10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.page,
+        vertical: AppSpacing.gap18,
+      ),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            Icon(icon, color: AppColors.surface, size: AppSizes.size27),
+            const SizedBox(width: AppSpacing.gap10),
+          ],
+          const Text(
+            'FixMyCity',
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              color: AppColors.surface,
+              fontSize: AppFontSizes.title21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.between),
+          Expanded(
+            child: Text(
+              subtitle,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                color: AppColors.surface,
+                fontSize: AppFontSizes.hint,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         ],
-        const Text('FixMyCity', textDirection: TextDirection.ltr,
-          style: TextStyle(color: AppColors.surface, fontSize: AppFontSizes.title21,
-            fontWeight: FontWeight.bold)),
-        const SizedBox(width: AppSpacing.between),
-        Expanded(child: Text(subtitle, textAlign: TextAlign.end,
-          style: const TextStyle(color: AppColors.surface, fontSize: AppFontSizes.hint,
-            fontWeight: FontWeight.w600))),
-      ]),
+      ),
     ),
   );
 }

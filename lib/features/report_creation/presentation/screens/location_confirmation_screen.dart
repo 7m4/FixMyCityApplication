@@ -16,7 +16,12 @@ import 'package:fix_my_city_application/features/report_creation/data/models/rep
 import 'package:fix_my_city_application/features/report_creation/logic/controllers/location_controller.dart';
 
 class LocationConfirmationScreen extends StatefulWidget {
-  const LocationConfirmationScreen({super.key, required this.draft, required this.onNext, required this.onBack});
+  const LocationConfirmationScreen({
+    super.key,
+    required this.draft,
+    required this.onNext,
+    required this.onBack,
+  });
   final ReportDraft draft;
   final VoidCallback onNext;
   final VoidCallback onBack;
@@ -28,7 +33,6 @@ class LocationConfirmationScreen extends StatefulWidget {
 
 class _LocationConfirmationScreenState
     extends State<LocationConfirmationScreen> {
-
   final MapController _mapController = MapController();
 
   bool _isLoading = false;
@@ -37,10 +41,7 @@ class _LocationConfirmationScreenState
   LatLng? _selectedLocation;
 
   // الموقع الافتراضي للخريطة: عمان
-  final LatLng _defaultLocation = const LatLng(
-    31.9539,
-    35.9106,
-  );
+  final LatLng _defaultLocation = const LatLng(31.9539, 35.9106);
 
   @override
   void initState() {
@@ -76,13 +77,10 @@ class _LocationConfirmationScreenState
       if (_isMapReady) {
         _mapController.move(_selectedLocation!, 17);
       }
-
     } on LocationAccessException catch (e) {
       _showMessage(e.message);
     } catch (e) {
-      _showMessage(
-        'تعذر تحديد موقعك. حاول مرة أخرى أو اختر الموقع يدوياً.',
-      );
+      _showMessage('تعذر تحديد موقعك. حاول مرة أخرى أو اختر الموقع يدوياً.');
     } finally {
       if (mounted) {
         setState(() {
@@ -96,9 +94,8 @@ class _LocationConfirmationScreenState
   void _showMessage(String message) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   // تحرير الموارد عند إغلاق الشاشة
@@ -117,10 +114,16 @@ class _LocationConfirmationScreenState
       showProgress: true,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xl,
+          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.lg,
+          AppSpacing.xl,
         ),
         children: [
-          const Text('حدد مكان المشكلة بدقة', style: AppTextStyles.reportHeading),
+          const Text(
+            'حدد مكان المشكلة بدقة',
+            style: AppTextStyles.reportHeading,
+          ),
           const Text(
             'حرّك الخريطة واضغط على موقع المشكلة لاختياره.',
             style: AppTextStyles.reportBody,
@@ -151,7 +154,8 @@ class _LocationConfirmationScreenState
                     ),
                     children: [
                       TileLayer(
-                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        urlTemplate:
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                         userAgentPackageName: 'com.example.fix_my_city',
                       ),
                       MarkerLayer(
@@ -174,7 +178,8 @@ class _LocationConfirmationScreenState
                     ],
                   ),
                   Positioned(
-                    top: AppSpacing.between, left: AppSpacing.between,
+                    top: AppSpacing.between,
+                    left: AppSpacing.between,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
@@ -182,17 +187,22 @@ class _LocationConfirmationScreenState
                       ),
                       child: const Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm, vertical: AppSpacing.gap6,
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.gap6,
                         ),
-                        child: Text('اضغط على الخريطة لتحديد الموقع',
+                        child: Text(
+                          'اضغط على الخريطة لتحديد الموقع',
                           style: TextStyle(
-                            color: AppColors.navy, fontSize: AppFontSizes.tiny,
-                          )),
+                            color: AppColors.navy,
+                            fontSize: AppFontSizes.tiny,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                   Positioned(
-                    bottom: AppSpacing.gap35, right: AppSpacing.md,
+                    bottom: AppSpacing.gap35,
+                    right: AppSpacing.md,
                     child: FloatingActionButton.small(
                       heroTag: 'gps_button',
                       backgroundColor: AppColors.white,
@@ -209,39 +219,34 @@ class _LocationConfirmationScreenState
             ),
           ),
           const SizedBox(height: AppSpacing.page),
-          AppCard(
-            radius: AppRadius.md,
-            padding: const EdgeInsets.all(AppSpacing.between),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('الموقع المحدد', style: AppTextStyles.reportValue),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  _selectedLocation == null
-                    ? 'اضغط على الخريطة لاختيار نقطة الموقع'
-                    : '${_selectedLocation!.latitude.toStringAsFixed(6)}, '
-                      '${_selectedLocation!.longitude.toStringAsFixed(6)}',
-                  style: AppTextStyles.reportLabel,
-                ),
-                if (_selectedLocation != null)
-                  const Text('تم تحديد الموقع', style: AppTextStyles.reportStep),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.page),
+          (_selectedLocation == null)
+              ? AppCard(
+                  radius: AppRadius.md,
+                  padding: const EdgeInsets.all(AppSpacing.between),
+                  child: Text(
+                    'اضغط على الخريطة لاختيار نقطة الموقع',
+                    style: AppTextStyles.reportButton,
+                  ),
+                )
+              : const SizedBox(height: AppSpacing.page),
           // الضغط على تأكيد الموقع هو التأكيد الصريح في تصميم Figma.
+          const SizedBox(height: AppSpacing.page),
           AppButton(
             label: 'تأكيد الموقع',
             textStyle: AppTextStyles.reportButton,
-            onPressed: _selectedLocation == null || _isLoading ? null : () {
-              widget.draft.confirmLocation(_selectedLocation!);
-              widget.onNext();
-            },
+            onPressed: _selectedLocation == null || _isLoading
+                ? null
+                : () {
+                    widget.draft.confirmLocation(_selectedLocation!);
+                    widget.onNext();
+                  },
           ),
           const SizedBox(height: AppSpacing.page),
-          const Text('يمكنك الرجوع وتعديل الموقع قبل إرسال البلاغ',
-            textAlign: TextAlign.center, style: AppTextStyles.reportLabel),
+          const Text(
+            'يمكنك الرجوع وتعديل الموقع قبل إرسال البلاغ',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.reportLabel,
+          ),
         ],
       ),
     );

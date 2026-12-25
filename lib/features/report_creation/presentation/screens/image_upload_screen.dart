@@ -19,7 +19,12 @@ class ImageUploadScreen extends StatefulWidget {
   final ReportDraft draft;
   final VoidCallback onNext;
   final VoidCallback onBack;
-  const ImageUploadScreen({super.key, required this.draft, required this.onNext, required this.onBack});
+  const ImageUploadScreen({
+    super.key,
+    required this.draft,
+    required this.onNext,
+    required this.onBack,
+  });
   @override
   State<ImageUploadScreen> createState() => _ImageUploadScreenState();
 }
@@ -37,7 +42,8 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر فتح الصور. تحقق من الأذونات.')));
+          const SnackBar(content: Text('تعذر فتح الصور. تحقق من الأذونات.')),
+        );
       }
     }
   }
@@ -55,12 +61,22 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
       step: 4,
       showProgress: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xl),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.lg,
+          AppSpacing.xl,
+        ),
         children: [
-          const Text('أرفق صورة توضّح المشكلة', style: AppTextStyles.reportHeading),
+          const Text(
+            'أرفق صورة توضّح المشكلة',
+            style: AppTextStyles.reportHeading,
+          ),
           const SizedBox(height: AppSpacing.sm),
-          const Text('تساعد الصورة الجهة المختصة على فهم المشكلة والتحقق منها بشكل أسرع.',
-            style: AppTextStyles.reportBody),
+          const Text(
+            'تساعد الصورة الجهة المختصة على فهم المشكلة والتحقق منها بشكل أسرع.',
+            style: AppTextStyles.reportBody,
+          ),
           const SizedBox(height: AppSpacing.md),
           ReportPhotoCard(
             photo: _photo,
@@ -69,13 +85,21 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           _photoAction(
-            label: 'التقاط صورة بالكاميرا', source: ImageSource.camera,
-            outlined: true, icon: SvgPicture.asset('assets/figma/report_creation/camera_small.svg'),
+            label: 'التقاط صورة بالكاميرا',
+            source: ImageSource.camera,
+            outlined: true,
+            icon: SvgPicture.asset(
+              'assets/figma/report_creation/camera_small.svg',
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           _photoAction(
-            label: 'اختيار صورة من المعرض', source: ImageSource.gallery,
-            icon: const Icon(Icons.photo_library_outlined, color: AppColors.white),
+            label: 'اختيار صورة من المعرض',
+            source: ImageSource.gallery,
+            icon: const Icon(
+              Icons.photo_library_outlined,
+              color: AppColors.white,
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           AppCard(
@@ -86,25 +110,45 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
                 Stack(
                   alignment: Alignment.center,
                   children: [
-                    SvgPicture.asset('assets/figma/report_creation/ai_circle.svg'),
-                    const Text('✦', style: TextStyle(color: AppColors.white, fontSize: AppFontSizes.subtitle)),
+                    SvgPicture.asset(
+                      'assets/figma/report_creation/ai_circle.svg',
+                    ),
+                    const Text(
+                      '!',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: AppFontSizes.subtitle,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                const Expanded(child: Text(
-                  'سيتم تحليل الصورة بالذكاء الاصطناعي للتحقق من نوع المشكلة.',
-                  style: TextStyle(color: AppColors.navy, fontSize: AppFontSizes.hint),
-                )),
+                const Expanded(
+                  child: Text(
+                    'أرفق صورة واضحة للمشكلة\nالصورة الواضحة تساعد الفريق المختص على مراجعة بلاغك ومعالجته بشكل أسرع.',
+                    style: TextStyle(
+                      color: AppColors.navy,
+                      fontSize: AppFontSizes.hint,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.md),
           // التصميم الأصلي لا يحتوي زر متابعة قبل إرفاق الصورة؛ الخادم يحتاجها.
           if (_photo != null)
-            AppButton(label: 'متابعة', textStyle: AppTextStyles.reportButton, onPressed: _next)
+            AppButton(
+              label: 'متابعة',
+              textStyle: AppTextStyles.reportButton,
+              onPressed: _next,
+            )
           else
-            const Text('إرفاق صورة مطلوب لإرسال البلاغ.',
-              textAlign: TextAlign.center, style: AppTextStyles.reportLabel),
+            const Text(
+              'إرفاق صورة مطلوب لإرسال البلاغ.',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.reportLabel,
+            ),
         ],
       ),
     );
@@ -112,23 +156,36 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
 
   // عناوين الأزرار على اليمين والأيقونة على اليسار كما في Figma.
   Widget _photoAction({
-    required String label, required ImageSource source,
-    required Widget icon, bool outlined = false,
+    required String label,
+    required ImageSource source,
+    required Widget icon,
+    bool outlined = false,
   }) {
     final child = Row(
       children: [
-        Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600,
-          fontSize: AppFontSizes.bodySmall))),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: AppFontSizes.bodySmall,
+            ),
+          ),
+        ),
         icon,
       ],
     );
     return SizedBox(
       height: AppSizes.buttonHeight,
       child: outlined
-        ? OutlinedButton(
-            style: OutlinedButton.styleFrom(backgroundColor: AppColors.surface),
-            onPressed: () => _choosePhoto(source), child: child)
-        : ElevatedButton(onPressed: () => _choosePhoto(source), child: child),
+          ? OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.surface,
+              ),
+              onPressed: () => _choosePhoto(source),
+              child: child,
+            )
+          : ElevatedButton(onPressed: () => _choosePhoto(source), child: child),
     );
   }
 }

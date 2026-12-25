@@ -8,12 +8,21 @@ class AppPage extends StatelessWidget {
   final Widget child;
   final Widget? bottomNavigationBar;
   final bool showBackButton;
-  const AppPage({super.key, required this.title, required this.child,
-    this.bottomNavigationBar, this.showBackButton = true});
+  const AppPage({
+    super.key,
+    required this.title,
+    required this.child,
+    this.bottomNavigationBar,
+    this.showBackButton = true,
+  });
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppHeader(title: title, showBackButton: showBackButton,
-      onBack: () => Navigator.maybePop(context)),
-    body: SafeArea(child: child), bottomNavigationBar: bottomNavigationBar,
+    appBar: AppHeader(
+      title: title,
+      showBackButton: showBackButton,
+      onBack: () => Navigator.maybePop(context),
+    ),
+    body: SafeArea(child: child),
+    bottomNavigationBar: bottomNavigationBar,
   );
 }
