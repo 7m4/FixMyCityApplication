@@ -1,11 +1,13 @@
-// نقطة دخول التطبيق: إعداد الثيم واللغة العربية ومسار تهيئة عنوان الخادم.
+// نقطة دخول التطبيق: إعداد الثيم واللغة وتحديد الشاشة المناسبة عند التشغيل.
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/network/api_client.dart';
+import 'package:fix_my_city_application/core/services/secure_token_storage.dart';
 import 'package:fix_my_city_application/core/theme/app_theme.dart';
+import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
 import 'package:fix_my_city_application/features/authentication/presentation/screens/login_screen.dart';
-import 'package:fix_my_city_application/features/home/presentation/screens/home_screen.dart';
+import 'package:fix_my_city_application/features/authentication/presentation/screens/portal_screen.dart';
 import 'package:fix_my_city_application/features/onboarding/presentation/screens/welcome_screen.dart';
 
 void main() {
@@ -39,13 +41,14 @@ class _AuthGateState extends State<AuthGate> {
         await ApiClient.loadBaseUrl();
       }
 
-      final seenOnboarding = await _hasSeenOnboardingFlag();
-      final validToken = await _hasValidToken();
+      const storage = SecureTokenStorage();
+      final seenOnboarding = await storage.hasSeenOnboarding();
+      final validSession = await AuthSession.instance.restoreSession();
 
       if (!mounted) return;
       setState(() {
         _hasSeenOnboarding = seenOnboarding;
-        _isAuthenticated = validToken;
+        _isAuthenticated = validSession;
         _checking = false;
       });
     } catch (_) {
@@ -58,27 +61,13 @@ class _AuthGateState extends State<AuthGate> {
     }
   }
 
-  Future<bool> _hasSeenOnboardingFlag() async {
-    // اقرأ المفتاح من SharedPreferences (مثلاً 'onboarding_completed' -> bool).
-    // عند إنهاء صفحات الترحيب أو الضغط على "تخطي"، خزّن true.
-    return false;
-  }
-
-  Future<bool> _hasValidToken() async {
-    // 1. اقرأ التوكن من التخزين الآمن؛ إذا كان فارغاً أرجع false.
-    // 2. تحقق من صلاحية JWT (exp مع هامش أمان) أو جرّب refreshToken.
-    return false;
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_checking) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    if (_isAuthenticated) {
-      return HomeScreen(onOpenReports: () {});
-    }
+    if (_isAuthenticated) return const PortalScreen();
 
     return _hasSeenOnboarding ? const LoginScreen() : const WelcomeScreen();
   }
