@@ -50,7 +50,7 @@ jobs:
       - name: Build APK
         run: |
           for attempt in 1 2 3; do
-            if flutter build apk --debug --dart-define=API_BASE_URL=http://192.168.1.5:5150; then
+            if flutter build apk --debug ; then
               exit 0
             fi
 
