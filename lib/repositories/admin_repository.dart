@@ -128,6 +128,11 @@ class AdminRepository {
     );
   }
 
+  Future<List<OrganizationManager>> getManagers(int organizationId) async {
+    final response = await _api.get('$_organizations/$organizationId/managers');
+    return _list(response).map(OrganizationManager.fromJson).toList();
+  }
+
   Future<OrganizationManager?> getManager(int organizationId) async {
     final result = await _api.get('$_organizations/$organizationId/manager');
     if (result['data'] == null) return null;
