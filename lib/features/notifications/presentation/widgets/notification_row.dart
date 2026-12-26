@@ -11,11 +11,11 @@ import 'package:material_ui/material_ui.dart';
 class NotificationRow extends StatelessWidget {
   final dynamic item;
   final bool organizationMode;
-  const NotificationRow({super.key, this.item, required this.organizationMode});
+  final Future<void> Function()? onMarkRead;
+  const NotificationRow({super.key, this.item, required this.organizationMode, this.onMarkRead});
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
     return Card(
       child: ListTile(
         leading: Stack(
@@ -32,22 +32,24 @@ class NotificationRow extends StatelessWidget {
           item['title']?.toString() ?? '',
           style: AppTextStyles.reportValue,
         ),
-        onTap: _hasReportId(item)
-            ? () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => emp.ReportDetailsScreen(
-                    report: {'id': item['reportId']},
-                    loadDetails: organizationMode
-                        ? const OrganizationReportRepository().details
-                        : null,
-                    loadHistory: organizationMode
-                        ? const OrganizationReportRepository().history
-                        : null,
-                  ),
-                ),
-              )
-            : null,
+        onTap: () async {
+          if (item['isRead'] != true) await onMarkRead?.call();
+          if (!_hasReportId(item) || !context.mounted) return;
+          await Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => emp.ReportDetailsScreen(
+                report: {'id': item['reportId']},
+                loadDetails: organizationMode
+                    ? const OrganizationReportRepository().details
+                    : null,
+                loadHistory: organizationMode
+                    ? const OrganizationReportRepository().history
+                    : null,
+              ),
+            ),
+          );
+        },
 
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
