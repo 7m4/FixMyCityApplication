@@ -132,7 +132,6 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
                       builder: (_) => DepartmentManagersScreen(
                         department: department,
                         repository: widget.repository,
-                        searchUser: widget.repository.searchUserByNationalId,
                       ),
                     ),
                   );
