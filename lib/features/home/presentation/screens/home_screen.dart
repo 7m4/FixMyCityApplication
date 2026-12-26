@@ -199,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     builder: (context, labelSnapshot) => ReportListItemRow(
                       issueType: labelSnapshot.data ?? 'نوع المشكلة ${r.issueTypeId}',
                       trackingNumber: r.trackingNumber,
-                      dateTime: r.createdAt?.toString() ?? '',
+                      dateTime: r.formattedDate,
                       status: r.status,
                       onTap: () => Navigator.push(
                         context,
