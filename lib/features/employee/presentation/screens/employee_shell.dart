@@ -238,19 +238,6 @@ class _EmployeeShellState extends State<EmployeeShell> {
     final pages = [
       Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-            child: Row(children: [
-              Expanded(child: DropdownButtonFormField<int>(
-                initialValue: _issueFilter ?? 0, isExpanded: true,
-                decoration: const InputDecoration(labelText: 'نوع المشكلة'),
-                items: [const DropdownMenuItem<int>(value: 0, child: Text('جميع الأنواع')),
-                  for (final id in (_knownIssues.keys.toList()..sort())) DropdownMenuItem(value: id, child: Text(_knownIssues[id]!))],
-                onChanged: (id) { _issueFilter = id == 0 ? null : id; _loadReports(); },
-              )),
-              IconButton(onPressed: _loading ? null : () => _loadReports(), icon: const Icon(Icons.refresh), tooltip: 'تحديث البلاغات'),
-            ]),
-          ),
           Expanded(
             child: ManagerDashboardScreen(
               reports: _reports,
