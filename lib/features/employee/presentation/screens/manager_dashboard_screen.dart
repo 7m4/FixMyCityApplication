@@ -7,6 +7,7 @@ import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/portal_header.dart';
 import 'package:fix_my_city_application/repositories/auth_repository.dart';
 import 'package:fix_my_city_application/features/employee/data/sample_report.dart';
+import 'package:fix_my_city_application/features/reports/data/models/report_statistics.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/dashboard_summary_card.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/manager_report_card.dart';
 
@@ -21,6 +22,7 @@ class ManagerDashboardScreen extends StatelessWidget {
     required this.selectedIssues,
     required this.onIssuesSelected,
     this.onRefresh,
+    required this.statistics,
   });
 
   final List<SampleReport> reports;
@@ -34,6 +36,7 @@ class ManagerDashboardScreen extends StatelessWidget {
   final ValueChanged<Set<int>> onIssuesSelected;
 
   final VoidCallback? onRefresh;
+  final Future<ReportStatistics> statistics;
 
   static const _filters = <(int?, String)>[
     (null, 'الكل'),
@@ -67,7 +70,31 @@ class ManagerDashboardScreen extends StatelessWidget {
 
                 const SizedBox(height: AppSpacing.gap18),
 
-                DashboardSummaryCard(reports: reports),
+                FutureBuilder<ReportStatistics>(
+                  future: statistics,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (snapshot.hasError || !snapshot.hasData) {
+                      return Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            children: [
+                              const Text('تعذر تحميل إحصائيات المؤسسة.'),
+                              TextButton(
+                                onPressed: onRefresh,
+                                child: const Text('إعادة المحاولة'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    return DashboardSummaryCard(statistics: snapshot.data!);
+                  },
+                ),
 
                 const SizedBox(height: AppSpacing.gap22),
 
