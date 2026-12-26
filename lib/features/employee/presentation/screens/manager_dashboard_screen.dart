@@ -5,7 +5,7 @@ import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/portal_header.dart';
-import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
+import 'package:fix_my_city_application/repositories/auth_repository.dart';
 import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/dashboard_summary_card.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/manager_report_card.dart';

@@ -2,7 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
-import 'package:fix_my_city_application/features/admin/data/repositories/admin_repository.dart';
+import 'package:fix_my_city_application/repositories/admin_repository.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/dashboard_screen.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/department_details_screen.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/department_form_screen.dart';
