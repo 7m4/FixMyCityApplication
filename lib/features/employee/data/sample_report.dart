@@ -19,6 +19,8 @@ class SampleReport {
     this.duplicateSimilarity = '',
     this.lastUpdated = '',
     List<String>? actionHistory,
+    this.latitude,
+    this.longitude,
   }) : actionHistory = actionHistory ?? [];
 
   final String id;
@@ -39,4 +41,6 @@ class SampleReport {
   String department;
   String lastUpdated;
   final List<String> actionHistory;
+  final double? latitude;
+  final double? longitude;
 }
