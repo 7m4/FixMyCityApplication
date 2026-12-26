@@ -11,6 +11,7 @@ import 'package:fix_my_city_application/repositories/organization_reports_reposi
 import 'package:fix_my_city_application/repositories/reports_repository.dart' as shared;
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/manager_dashboard_screen.dart';
+import 'package:fix_my_city_application/features/employee/presentation/screens/department_reports_map_screen.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/report_details_screen.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/transfer_report_screen.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
@@ -265,8 +266,13 @@ class _EmployeeShellState extends State<EmployeeShell> {
             ),
         ],
       ),
-      const Center(
-        child: Text('خريطة البلاغات غير متاحة حتى ربط الإحداثيات الفعلية.'),
+      DepartmentReportsMapScreen(
+        reports: _reports,
+        onReportTap: _openReport,
+        hasMore: _hasMore,
+        onLoadMore: _hasMore && !_loading
+            ? () => _loadReports(next: true)
+            : null,
       ),
       const NotificationsScreen(organizationMode: true),
       const ProfileScreen(),
