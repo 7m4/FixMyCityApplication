@@ -23,7 +23,7 @@ class DashboardSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'إجمالي بلاغات المؤسسة',
+            'إجمالي عدد البلاغات',
             style: TextStyle(
               color: AppColors.white,
               fontSize: 16,

@@ -73,7 +73,9 @@ class ReportRepository {
     if (data is! List || data.any((item) => item is! Map)) {
       throw const ApiException('تعذر قراءة قائمة البلاغات من الخادم.');
     }
-    return data.map((item) => UserReportListItem.fromJson(item as Map)).toList();
+    return data
+        .map((item) => UserReportListItem.fromJson(item as Map))
+        .toList();
   }
 
   Future<Map<String, dynamic>> getDetails(String id) async {
@@ -119,10 +121,12 @@ class ReportRepository {
     return data.map((item) => Map<String, dynamic>.from(item as Map)).toList();
   }
 
-  Future<Uint8List> getAttachment(String reportId, String imageName) =>
-      ApiClient.instance.getImage(
-        '/api/Reports/${Uri.encodeComponent(reportId)}/attachments/${Uri.encodeComponent(imageName)}',
-      );
+  Future<Uint8List> getAttachment(
+    String reportId,
+    String imageName,
+  ) => ApiClient.instance.getImage(
+    '/api/Reports/${Uri.encodeComponent(reportId)}/attachments/${Uri.encodeComponent(imageName)}',
+  );
 
   Future<void> updateStatus(String id, int status, String notes) async {
     if (!const [0, 1, 3, 4, 5].contains(status) ||
@@ -139,13 +143,13 @@ class ReportRepository {
   Future<ReportStatistics> getStatistics() => getMyStatistics();
 
   Future<ReportStatistics> getMyStatistics() async =>
-      _getStatistics('/api/Reports/statistics/my');
+      _getStatistics('/api/reports/statistics/my');
 
   Future<ReportStatistics> getOrganizationStatistics() async =>
-      _getStatistics('/api/Reports/organization/statistics');
+      _getStatistics('/api/admin/organization/statistics');
 
   Future<ReportStatistics> getAdminStatistics() async =>
-      _getStatistics('/api/Reports/statistics/admin');
+      _getStatistics('/api/admin/statistics/admin');
 
   Future<ReportStatistics> _getStatistics(String path) async {
     final response = await ApiClient.instance.get(path);
