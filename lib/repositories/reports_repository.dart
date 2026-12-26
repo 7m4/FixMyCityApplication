@@ -136,18 +136,24 @@ class ReportRepository {
     _detailsCache.remove(id);
   }
 
-  Future<ReportStatistics> getStatistics() async {
-    // IMPLEMENT HERE: Backend currently has no GET /api/Reports/statistics endpoint.
-    // Expected response data (all values are integers):
-    // { "totalReports": 0, "completedReports": 0, "rejectedReports": 0,
-    //   "underreviewReports": 0, "inprogressReports": 0 }
-    // The endpoint should calculate these counts for the authenticated citizen.
-    final response = await ApiClient.instance.get('/api/Reports/statistics');
+  Future<ReportStatistics> getStatistics() => getMyStatistics();
+
+  Future<ReportStatistics> getMyStatistics() async =>
+      _getStatistics('/api/Reports/statistics/my');
+
+  Future<ReportStatistics> getOrganizationStatistics() async =>
+      _getStatistics('/api/Reports/organization/statistics');
+
+  Future<ReportStatistics> getAdminStatistics() async =>
+      _getStatistics('/api/Reports/statistics/admin');
+
+  Future<ReportStatistics> _getStatistics(String path) async {
+    final response = await ApiClient.instance.get(path);
     final data = response['data'];
     if (data is! Map) {
       throw const ApiException('تعذر قراءة إحصائيات البلاغات.');
     }
-    return ReportStatistics.fromJson(data);
+    return ReportStatistics.fromJson(Map<String, dynamic>.from(data));
   }
 }
 
