@@ -6,7 +6,6 @@ import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
 import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
 import 'package:fix_my_city_application/features/admin/data/repositories/admin_repository.dart';
-import 'package:fix_my_city_application/features/admin/logic/admin_form_rules.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/department_form_screen.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/department_managers_screen.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
@@ -76,31 +75,6 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
       await widget.repository.setOrganizationStatus(_row.id, !_row.active);
       _row = _row.withActive(!_row.active);
     });
-  }
-
-  Future<void> _addManager() async {
-    String id = '';
-    final managerId = await showDialog<String>(context: context, builder: (ctx) =>
-      StatefulBuilder(builder: (ctx, update) => AlertDialog(
-        title: const Text('تعيين مسؤول المؤسسة'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('أدخل معرّف المستخدم الفعلي. البحث بالرقم الوطني غير متاح حاليًا.'),
-          TextField(textDirection: TextDirection.ltr, onChanged: (value) => update(() => id = value.trim()),
-            decoration: const InputDecoration(labelText: 'User ID (GUID)')),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-          FilledButton(onPressed: AdminFormRules.isGuid(id) ? () => Navigator.pop(ctx, id) : null,
-            child: const Text('تعيين')),
-        ],
-      )),
-    );
-    if (mounted && managerId != null) await _run(() => widget.repository.addManager(_row.id, managerId));
-  }
-
-  Future<void> _removeManager(OrganizationManager manager) async {
-    if (!await _confirm('إزالة المسؤول', 'هل تريد إزالة ${manager.fullName} من المؤسسة؟')) return;
-    if (mounted) await _run(() => widget.repository.removeManager(_row.id, manager.userId));
   }
 
   @override
