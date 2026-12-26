@@ -80,16 +80,28 @@ class _AdminShellState extends State<AdminShell> {
   }
 
   Future<void> _editDepartment(Department department) async {
-    final saved = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => DepartmentFormScreen(
-          existing: department,
-          repository: widget.repository,
+    try {
+      // The list endpoint returns summary rows without regions or issue types.
+      // Load the full details before opening the edit form.
+      final details = await widget.repository.getOrganization(department);
+      if (!mounted) return;
+
+      final saved = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DepartmentFormScreen(
+            existing: details,
+            repository: widget.repository,
+          ),
         ),
-      ),
-    );
-    if (mounted && saved == true) await _load();
+      );
+      if (mounted && saved == true) await _load();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    }
   }
 
   Future<void> _toggleDepartmentStatus(Department department) async {
