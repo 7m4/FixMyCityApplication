@@ -6,6 +6,10 @@ class CityReport {
   final String status;
   final String location;
   final String date;
+  final double? latitude;
+  final double? longitude;
+
+  bool get hasLocation => latitude != null && longitude != null;
 
   const CityReport(
     this.id,
@@ -13,6 +17,8 @@ class CityReport {
     this.department,
     this.status,
     this.location,
-    this.date,
-  );
+    this.date, {
+    this.latitude,
+    this.longitude,
+  });
 }

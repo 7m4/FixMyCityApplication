@@ -46,4 +46,16 @@ class AppColors {
   static const progressAccent = Color(0xFFB8E3D2);
   static const departmentMapBackground = Color(0xFFE5F0EC);
   static const departmentMapBlocks = Color(0xFFD2E5DC);
+
+  // ألوان الخريطة وتصنيف البلاغات المستخدمة في تصميم المسؤول العام.
+  static const mapRoads = primary;
+  static const mapCleaning = Color(0xFF407DA5);
+  static const mapLighting = Color(0xFFB18A35);
+  static const mapWater = Color(0xFF82649D);
+  static const mapDepartmentColors = <Color>[
+    mapRoads,
+    mapCleaning,
+    mapLighting,
+    mapWater,
+  ];
 }
