@@ -189,6 +189,8 @@ class _AdminShellState extends State<AdminShell> {
             solved: stats.resolved,
             inProgress: stats.inProgress,
             underReview: stats.underReview,
+            newReports: stats.newReports,
+            rejected: stats.rejected,
             departments: _departments,
             departmentReports: const {},
             departmentSolved: const {},
