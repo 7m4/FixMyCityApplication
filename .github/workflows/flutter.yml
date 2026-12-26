@@ -1,4 +1,5 @@
 name: Flutter CI - Refactor
+# Validates Android and iOS targets for the v2 application branch.
 
 on:
   push:
