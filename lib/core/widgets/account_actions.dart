@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
+import 'package:fix_my_city_application/repositories/auth_repository.dart';
 import 'package:fix_my_city_application/features/authentication/presentation/screens/login_screen.dart';
 
 class AccountActions extends StatefulWidget {

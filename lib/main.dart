@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fix_my_city_application/core/network/api_client.dart';
 import 'package:fix_my_city_application/core/services/secure_token_storage.dart';
 import 'package:fix_my_city_application/core/theme/app_theme.dart';
-import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
+import 'package:fix_my_city_application/repositories/auth_repository.dart';
 import 'package:fix_my_city_application/features/authentication/presentation/screens/login_screen.dart';
 import 'package:fix_my_city_application/features/authentication/presentation/screens/portal_screen.dart';
 import 'package:fix_my_city_application/features/onboarding/presentation/screens/welcome_screen.dart';
