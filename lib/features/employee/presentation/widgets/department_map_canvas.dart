@@ -72,7 +72,7 @@ class DepartmentMapCanvas extends StatelessWidget {
           children: [
             TileLayer(
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.fixmycity.application',
+              userAgentPackageName: 'com.example.fix_my_city_application',
             ),
             MarkerLayer(
               markers: located.map((report) {
