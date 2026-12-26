@@ -145,7 +145,7 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
   Future<void> _assignManager() async {
     final user = _foundUser;
 
-    if (user == null || _busy || _loadFailed) return;
+    if (user == null || _busy) return;
 
     setState(() {
       _saving = true;
@@ -374,7 +374,7 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
           AppButton(
             label: 'تعيين مسؤول',
             isLoading: _saving,
-            onPressed: _busy || _loadFailed ? null : _assignManager,
+            onPressed: _busy ? null : _assignManager,
           ),
         ],
       ),
