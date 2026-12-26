@@ -1,17 +1,26 @@
+// إحصائيات البلاغات كما يعيدها Backend.
 class ReportStatistics {
-  final int totalReports;
-  final int completedReports;
-  final int rejectedReports;
-  final int underreviewReports;
-  final int inprogressReports;
+  final int underReview;
+  final int newReports;
+  final int inProgress;
+  final int resolved;
+  final int rejected;
 
   const ReportStatistics({
-    required this.totalReports,
-    required this.completedReports,
-    required this.rejectedReports,
-    required this.underreviewReports,
-    required this.inprogressReports,
+    required this.underReview,
+    required this.newReports,
+    required this.inProgress,
+    required this.resolved,
+    required this.rejected,
   });
+
+  int get totalReports =>
+      underReview + newReports + inProgress + resolved + rejected;
+
+  // أسماء توافقية مستخدمة في بعض عناصر الواجهة القديمة.
+  int get completedReports => resolved;
+  int get underreviewReports => underReview;
+  int get inprogressReports => inProgress;
 
   factory ReportStatistics.fromJson(Map value) {
     int asInt(dynamic item) => item is num
@@ -19,11 +28,11 @@ class ReportStatistics {
         : int.tryParse(item?.toString() ?? '') ?? 0;
 
     return ReportStatistics(
-      totalReports: asInt(value['totalReports']),
-      completedReports: asInt(value['completedReports']),
-      rejectedReports: asInt(value['rejectedReports']),
-      underreviewReports: asInt(value['underreviewReports']),
-      inprogressReports: asInt(value['inprogressReports']),
+      underReview: asInt(value['underReview']),
+      newReports: asInt(value['newReports']),
+      inProgress: asInt(value['inProgress']),
+      resolved: asInt(value['resolved']),
+      rejected: asInt(value['rejected']),
     );
   }
 }
