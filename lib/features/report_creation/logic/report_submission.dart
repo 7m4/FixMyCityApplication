@@ -1,7 +1,7 @@
 // طبقة الربط بين نموذج البلاغ وRepository؛ تعيد رقم التتبع بعد نجاح الخادم.
 import 'package:latlong2/latlong.dart';
 
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
+import 'package:fix_my_city_application/repositories/reports_repository.dart';
 
 class ReportSubmission {
   const ReportSubmission();

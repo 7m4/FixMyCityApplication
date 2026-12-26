@@ -2,8 +2,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
-import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart' as shared;
+import 'package:fix_my_city_application/repositories/organization_reports_repository.dart';
+import 'package:fix_my_city_application/repositories/reports_repository.dart' as shared;
 import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart' as citizen;
 import 'package:fix_my_city_application/features/employee/presentation/widgets/duplicate_report_cards.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
