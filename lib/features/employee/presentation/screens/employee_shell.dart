@@ -9,6 +9,7 @@ import 'package:fix_my_city_application/features/employee/presentation/screens/u
 import 'package:fix_my_city_application/features/employee/data/sample_report.dart';
 import 'package:fix_my_city_application/repositories/organization_reports_repository.dart';
 import 'package:fix_my_city_application/repositories/reports_repository.dart' as shared;
+import 'package:fix_my_city_application/features/reports/data/models/report_statistics.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/manager_dashboard_screen.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/department_reports_map_screen.dart';
@@ -35,6 +36,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
   final Map<int, String> _knownIssues = {};
 
   final _repository = const OrganizationReportRepository();
+  late Future<ReportStatistics> _statistics;
   final List<SampleReport> _reports = [];
   bool _loading = true;
   String? _error;
@@ -45,6 +47,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
   @override
   void initState() {
     super.initState();
+    _statistics = const shared.ReportRepository().getOrganizationStatistics();
     _loadReports();
   }
 
@@ -265,6 +268,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
               },
               onRefresh: _loading ? null : () => _loadReports(),
               onReportTap: _openReport,
+              statistics: _statistics,
             ),
           ),
           if (_hasMore && _reports.isNotEmpty)
