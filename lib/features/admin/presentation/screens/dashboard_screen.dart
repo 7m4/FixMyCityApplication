@@ -219,7 +219,7 @@ class DashboardScreen extends StatelessWidget {
             title: 'جديد',
             count: newReports,
             total: total,
-            color: AppColors.info,
+            color: AppColors.reportInfo,
           ),
 
           const SizedBox(height: AppSpacing.between),
