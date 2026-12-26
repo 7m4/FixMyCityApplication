@@ -1,39 +1,15 @@
-// نماذج البيانات المسترجعة من API لتحديد الجهة ونوع المشكلة.
-class OrganizationOption {
-  final int id;
-  final String name;
-  final String? description;
-  const OrganizationOption(this.id, this.name, {this.description});
-  factory OrganizationOption.fromJson(Map value) => OrganizationOption(
-    (value['id'] as num).toInt(),
-    value['name'].toString(),
-    description: value['description']?.toString(),
-  );
-}
+// نموذج تجميعي لخيارات إنشاء البلاغ، مع تصدير النماذج المستقلة.
+import 'issue_option.dart';
+import 'organization_option.dart';
 
-class IssueOption {
-  final int id;
-  final int organizationId;
-  final String name;
-  final String? description;
-  const IssueOption(
-    this.id,
-    this.organizationId,
-    this.name, {
-    this.description,
-  });
-  factory IssueOption.fromJson(Map value) => IssueOption(
-    (value['id'] as num).toInt(),
-    (value['organizationId'] as num).toInt(),
-    value['name'].toString(),
-    description: value['description']?.toString(),
-  );
-}
+export 'issue_option.dart';
+export 'organization_option.dart';
 
 class CreationOptions {
   final List<OrganizationOption> organizations;
   final List<IssueOption> issues;
   final int? regionNo;
+
   const CreationOptions(this.organizations, this.issues, this.regionNo);
 
   CreationOptions forTransfer({
