@@ -9,7 +9,7 @@ import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/features/notifications/data/repositories/notifications_repository.dart';
+import 'package:fix_my_city_application/repositories/notifications_repository.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key, this.organizationMode = false});

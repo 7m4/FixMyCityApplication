@@ -7,8 +7,8 @@ import 'package:fix_my_city_application/features/employee/presentation/screens/d
 import 'package:fix_my_city_application/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/update_report_status_screen.dart';
 import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
-import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart' as shared;
+import 'package:fix_my_city_application/repositories/organization_reports_repository.dart';
+import 'package:fix_my_city_application/repositories/reports_repository.dart' as shared;
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/manager_dashboard_screen.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/report_details_screen.dart';

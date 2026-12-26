@@ -5,7 +5,7 @@ import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
 import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
-import 'package:fix_my_city_application/features/admin/data/repositories/admin_repository.dart';
+import 'package:fix_my_city_application/repositories/admin_repository.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/department_form_screen.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/department_managers_screen.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
