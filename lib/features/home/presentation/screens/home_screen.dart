@@ -49,14 +49,6 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _loadRecentReports() {
-    setState(() {
-      _recentReports =
-          widget.loadRecent?.call() ??
-          const ReportRepository().getMyReports(page: 1, size: 3);
-    });
-  }
-
   void _load() {
     _recentReports =
         widget.loadRecent?.call() ??
