@@ -88,7 +88,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (item['isRead'] == true) return;
     final id = int.tryParse(item['id']?.toString() ?? '');
     if (id == null) throw const ApiException('معرّف الإشعار غير صالح.');
-    await const NotificationsRepository().markAsRead(id);
+    try {
+      await const NotificationsRepository().markAsRead(id);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+      return;
+    }
     if (!mounted) return;
     setState(() {
       item['isRead'] = true;
@@ -99,7 +108,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Future<void> _markAllAsRead() async {
     if (_unreadNotifications.isEmpty) return;
-    await const NotificationsRepository().markAllAsRead();
+    try {
+      await const NotificationsRepository().markAllAsRead();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+      return;
+    }
     if (!mounted) return;
     setState(() {
       for (final item in _unreadNotifications) { item['isRead'] = true; }
