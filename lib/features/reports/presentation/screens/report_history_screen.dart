@@ -75,7 +75,7 @@ class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
                   child: ReportHistoryRow(
                     date: record['actionDate']?.toString() ?? '-',
                     status: record['newStatus'],
-                    Note:
+                    note:
                         record['updateNotes']?.toString() ?? 'لا توجد ملاحظات',
                   ),
                 ),
