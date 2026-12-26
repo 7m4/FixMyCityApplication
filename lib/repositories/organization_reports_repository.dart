@@ -114,7 +114,11 @@ class OrganizationReportRepository {
             int.tryParse(row['issueTypeName'].toString()) == null;
         final hasOrganizationName = row['organizationName'] is String &&
             int.tryParse(row['organizationName'].toString()) == null;
-        if (hasIssueName && hasOrganizationName) return row;
+        final hasLocation = row['latitude'] != null && row['longitude'] != null;
+        final hasDescription = row['description'] is String;
+        if (hasIssueName && hasOrganizationName && hasLocation && hasDescription) {
+          return row;
+        }
         try {
           final data = await details(id);
           final issueName = data['issueTypeName'] ?? data['issueType'];
