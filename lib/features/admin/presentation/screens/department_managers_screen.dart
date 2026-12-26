@@ -1,4 +1,4 @@
-// عرض المسؤول الحالي وإتاحة إلغاء تعيينه باستخدام endpoints الموجودة.
+// عرض جميع مسؤولي المؤسسة وإتاحة إلغاء تعيين أي منهم.
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
@@ -23,7 +23,7 @@ class DepartmentManagersScreen extends StatefulWidget {
 }
 
 class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
-  late Future<OrganizationManager?> _manager;
+  late Future<List<OrganizationManager>> _managers;
   bool _saving = false;
 
   @override
@@ -33,7 +33,7 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
   }
 
   void _reload() {
-    _manager = widget.repository.getManager(widget.department.id);
+    _managers = widget.repository.getManagers(widget.department.id);
   }
 
   Future<void> _remove(OrganizationManager manager) async {
@@ -56,7 +56,6 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
     );
 
     if (!mounted || confirmed != true || _saving) return;
-
     setState(() => _saving = true);
     try {
       await widget.repository.removeManager(
@@ -83,9 +82,9 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const AppHeader(title: 'مسؤول المؤسسة'),
-      body: FutureBuilder<OrganizationManager?>(
-        future: _manager,
+      appBar: const AppHeader(title: 'مسؤولو المؤسسة'),
+      body: FutureBuilder<List<OrganizationManager>>(
+        future: _managers,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
@@ -105,7 +104,7 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
             );
           }
 
-          final manager = snapshot.data;
+          final managers = snapshot.data ?? const <OrganizationManager>[];
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.page),
             children: [
@@ -119,55 +118,49 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              if (manager == null)
+              if (managers.isEmpty)
                 const _ManagerMessage(
-                  message: 'لم يتم تعيين مسؤول لهذه المؤسسة.',
+                  message: 'لم يتم تعيين مسؤولين لهذه المؤسسة.',
                 )
-              else ...[
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          manager.fullName,
-                          textAlign: TextAlign.right,
-                          style: const TextStyle(
-                            color: AppColors.navy,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        if (manager.phoneNumber != null) ...[
-                          const SizedBox(height: AppSpacing.xs),
+              else
+                for (final manager in managers)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                           Text(
-                            manager.phoneNumber!,
+                            manager.fullName,
                             textAlign: TextAlign.right,
+                            style: const TextStyle(
+                              color: AppColors.navy,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          if (manager.phoneNumber != null) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(manager.phoneNumber!, textAlign: TextAlign.right),
+                          ],
+                          if (manager.email != null) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(manager.email!, textAlign: TextAlign.right),
+                          ],
+                          const SizedBox(height: AppSpacing.md),
+                          OutlinedButton.icon(
+                            onPressed: _saving ? null : () => _remove(manager),
+                            icon: const Icon(Icons.person_remove_outlined),
+                            label: const Text('إلغاء تعيين المسؤول'),
                           ),
                         ],
-                        if (manager.email != null) ...[
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            manager.email!,
-                            textAlign: TextAlign.right,
-                          ),
-                        ],
-                        const SizedBox(height: AppSpacing.md),
-                        OutlinedButton.icon(
-                          onPressed: _saving ? null : () => _remove(manager),
-                          icon: const Icon(Icons.person_remove_outlined),
-                          label: const Text('إلغاء تعيين المسؤول'),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ],
               if (_saving) const LinearProgressIndicator(),
-              const SizedBox(height: AppSpacing.md),
               const _ManagerMessage(
                 message:
-                    'تعيين مسؤول جديد غير متاح حالياً من التطبيق؛ لأن Backend لا يوفّر بعد واجهة البحث عن المستخدم بالرقم الوطني. لم نربط هذه الصفحة بمسار غير موجود.',
+                    'تعيين مسؤول جديد غير متاح من هذه الصفحة حالياً؛ نحتاج إلى واجهة البحث عن المستخدم بالرقم الوطني في Backend.',
               ),
             ],
           );
