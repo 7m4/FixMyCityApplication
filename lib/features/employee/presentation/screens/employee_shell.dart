@@ -39,6 +39,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
   bool _loading = true;
   String? _error;
   int _page = 1;
+  int _reportsRevision = 0;
   bool _hasMore = true;
 
   @override
@@ -81,14 +82,15 @@ class _EmployeeShellState extends State<EmployeeShell> {
   }
 
   Future<void> _loadReports({bool next = false}) async {
+    final revision = ++_reportsRevision;
+    final page = next ? _page + 1 : 1;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final page = next ? _page + 1 : 1;
       final rows = await _repository.list(page: page, status: _statusFilter, issueTypeIds: _issueFilters.toList());
-      if (!mounted) return;
+      if (!mounted || revision != _reportsRevision) return;
       setState(() {
         if (!next) _reports.clear();
         _reports.addAll(rows.map((row) => _fromJson(row)));
@@ -100,9 +102,13 @@ class _EmployeeShellState extends State<EmployeeShell> {
         _hasMore = rows.length == 20;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted && revision == _reportsRevision) {
+        setState(() => _error = e.toString());
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && revision == _reportsRevision) {
+        setState(() => _loading = false);
+      }
     }
   }
 
