@@ -6,9 +6,70 @@ class OrganizationReportRepository {
   ApiClient get _api => ApiClient.instance;
   String _path(String id) => '/api/Reports/${Uri.encodeComponent(id)}';
 
-  Future<List<Map<String, dynamic>>> list({int page = 1, int size = 20, int? status, int? issueTypeId}) async {
+  Future<List<Map<String, dynamic>>> list({
+    int page = 1,
+    int size = 20,
+    int? status,
+    int? issueTypeId,
+    List<int>? issueTypeIds,
+  }) async {
+    final selectedIds = (issueTypeIds ?? <int>[])
+        .where((id) => id > 0)
+        .toSet()
+        .toList()
+      ..sort();
+
+    // Backend currently accepts one IssueTypeId per request.
+    if (selectedIds.length <= 1) {
+      return _listPage(
+        page: page,
+        size: size,
+        status: status,
+        issueTypeId: selectedIds.isEmpty ? issueTypeId : selectedIds.first,
+      );
+    }
+
+    // Fetch the first page*size records for each selected type, then merge
+    // and paginate globally so "show more" remains correctly ordered.
+    final requests = await Future.wait(
+      selectedIds.map((id) => _listPage(
+        page: 1,
+        size: page * size,
+        status: status,
+        issueTypeId: id,
+      )),
+    );
+
+    final byId = <String, Map<String, dynamic>>{};
+    for (final rows in requests) {
+      for (final row in rows) {
+        final id = row['id']?.toString();
+        if (id != null && id.isNotEmpty) byId[id] = row;
+      }
+    }
+
+    final merged = byId.values.toList()
+      ..sort((a, b) {
+        final aDate = DateTime.tryParse('${a['createdAt']}');
+        final bDate = DateTime.tryParse('${b['createdAt']}');
+        if (aDate == null && bDate == null) return 0;
+        if (aDate == null) return 1;
+        if (bDate == null) return -1;
+        return bDate.compareTo(aDate);
+      });
+
+    return merged.skip((page - 1) * size).take(size).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _listPage({
+    required int page,
+    required int size,
+    int? status,
+    int? issueTypeId,
+  }) async {
     final result = await _api.get('/api/Reports/organization', query: {
-      'pageNumber': '$page', 'pageSize': '$size',
+      'pageNumber': '$page',
+      'pageSize': '$size',
       if (status != null) 'status': '$status',
       if (issueTypeId != null) 'issueTypeId': '$issueTypeId',
     });
