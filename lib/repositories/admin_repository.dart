@@ -129,8 +129,9 @@ class AdminRepository {
   }
 
   Future<List<OrganizationManager>> getManagers(int organizationId) async {
-    final response = await _api.get('$_organizations/$organizationId/managers');
-    return _list(response).map(OrganizationManager.fromJson).toList();
+    // Each organization has one manager; use the existing singular GET endpoint.
+    final manager = await getManager(organizationId);
+    return manager == null ? [] : [manager];
   }
 
   Future<OrganizationManager?> getManager(int organizationId) async {

@@ -1,4 +1,4 @@
-// عرض جميع مسؤولي المؤسسة وإتاحة إلغاء تعيين أي منهم.
+// عرض مسؤول المؤسسة وإتاحة إلغاء تعيينه.
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
@@ -82,7 +82,7 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const AppHeader(title: 'مسؤولو المؤسسة'),
+      appBar: const AppHeader(title: 'مسؤول المؤسسة'),
       body: FutureBuilder<List<OrganizationManager>>(
         future: _managers,
         builder: (context, snapshot) {
@@ -120,7 +120,7 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
               const SizedBox(height: AppSpacing.md),
               if (managers.isEmpty)
                 const _ManagerMessage(
-                  message: 'لم يتم تعيين مسؤولين لهذه المؤسسة.',
+                  message: 'لم يتم تعيين مسؤول لهذه المؤسسة.',
                 )
               else
                 for (final manager in managers)
