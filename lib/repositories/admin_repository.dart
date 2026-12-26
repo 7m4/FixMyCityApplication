@@ -128,40 +128,6 @@ class AdminRepository {
     );
   }
 
-  // IMPLEMENT HERE: Backend does not currently expose GET /api/Admin/users/search.
-  // Expected response: { "data": { "userId": "GUID", "fullName": "string",
-  //   "phoneNumber": "string|null", "email": "string|null" } }.
-  // userId must be a GUID string; the other fields are strings (phone/email nullable).
-  // This request is already wired to the planned route; add the matching GET action in Backend.
-  Future<OrganizationManager?> searchUserByNationalId(String nationalId) async {
-    final result = await _api.get(
-      '/api/Admin/users/search',
-      query: {'nationalId': nationalId.trim()},
-    );
-    if (result['data'] == null) return null;
-    return OrganizationManager.fromJson(_object(result));
-  }
-
-  // IMPLEMENT HERE: Backend currently exposes only GET /manager (single manager).
-  // Add GET /api/Admin/organizations/{organizationId}/managers.
-  // Expected response data: an array of objects:
-  // [{ "userId": "GUID", "fullName": "string",
-  //    "phoneNumber": "string|null", "email": "string|null" }].
-  // userId is a GUID string; fullName is string; phoneNumber/email are nullable strings.
-  // This method already calls the planned route and maps each row to OrganizationManager.
-  Future<List<OrganizationManager>> getManagers(int organizationId) async {
-    final result = await _api.get('$_organizations/$organizationId/managers');
-    final data = result['data'];
-    if (data is! List || data.any((item) => item is! Map)) {
-      throw const ApiException('تعذر قراءة مديري المنظمة من الخادم.');
-    }
-    return data
-        .map((item) => OrganizationManager.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ))
-        .toList();
-  }
-
   Future<OrganizationManager?> getManager(int organizationId) async {
     final result = await _api.get('$_organizations/$organizationId/manager');
     if (result['data'] == null) return null;
