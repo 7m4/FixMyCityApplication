@@ -5,21 +5,25 @@ class ReportStatistics {
   final int underreviewReports;
   final int inprogressReports;
 
-  factory ReportStatistics.fromJson(Map value) {
-    return ReportStatistics(
-      totalReports: value["totalReports"],
-      completedReports: value["completedReports"],
-      rejectedReports: value["rejectedReports"],
-      underreviewReports: value["underreviewReports"],
-      inprogressReports: value["inprogressReports"],
-    );
-  }
-
-  ReportStatistics({
+  const ReportStatistics({
     required this.totalReports,
     required this.completedReports,
     required this.rejectedReports,
     required this.underreviewReports,
     required this.inprogressReports,
   });
+
+  factory ReportStatistics.fromJson(Map value) {
+    int asInt(dynamic item) => item is num
+        ? item.toInt()
+        : int.tryParse(item?.toString() ?? '') ?? 0;
+
+    return ReportStatistics(
+      totalReports: asInt(value['totalReports']),
+      completedReports: asInt(value['completedReports']),
+      rejectedReports: asInt(value['rejectedReports']),
+      underreviewReports: asInt(value['underreviewReports']),
+      inprogressReports: asInt(value['inprogressReports']),
+    );
+  }
 }
