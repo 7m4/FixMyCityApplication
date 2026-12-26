@@ -64,6 +64,7 @@ class DepartmentMapCanvas extends StatelessWidget {
       child: SizedBox(
         height: AppSizes.size310,
         child: FlutterMap(
+          key: ValueKey(first.id),
           options: MapOptions(
             initialCenter: LatLng(first.latitude!, first.longitude!),
             initialZoom: 13,
