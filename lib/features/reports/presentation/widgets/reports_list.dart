@@ -6,7 +6,6 @@ import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
 import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
-import 'package:fix_my_city_application/features/reports/presentation/widgets/report_card.dart';
 
 class ReportsList extends StatelessWidget {
   const ReportsList({
