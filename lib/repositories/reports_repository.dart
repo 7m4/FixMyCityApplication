@@ -14,6 +14,8 @@ export 'package:fix_my_city_application/features/reports/data/models/user_report
 class ReportRepository {
   const ReportRepository();
 
+  static final Map<String, Future<Map<String, dynamic>>> _detailsCache = {};
+
   Future<CreationOptions> getCreationOptions(LatLng location) async {
     final response = await ApiClient.instance.get(
       '/api/Reports/creation-options',
@@ -75,10 +77,35 @@ class ReportRepository {
   }
 
   Future<Map<String, dynamic>> getDetails(String id) async {
+    final cached = _detailsCache.putIfAbsent(id, () => _fetchDetails(id));
+    try {
+      return await cached;
+    } catch (_) {
+      _detailsCache.remove(id);
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> _fetchDetails(String id) async {
     final response = await ApiClient.instance.get(
       '/api/Reports/${Uri.encodeComponent(id)}',
     );
     return _reportObject(response);
+  }
+
+  // قائمة البلاغات تعيد معرف نوع المشكلة فقط؛ نسترجع الاسم من endpoint التفاصيل
+  // مؤقتاً إلى أن يضيف Backend الاسم إلى ReportListItemDto.
+  Future<String> getIssueTypeName(String reportId, int issueTypeId) async {
+    try {
+      final details = await getDetails(reportId);
+      final name = details['issueTypeName'] ?? details['issueType'];
+      if (name != null && int.tryParse(name.toString()) == null) {
+        return name.toString();
+      }
+    } catch (_) {
+      // إبقاء القائمة متاحة حتى لو تعذر إثراء الاسم.
+    }
+    return 'نوع المشكلة $issueTypeId';
   }
 
   Future<List<Map<String, dynamic>>> getHistory(String id) async {
@@ -106,6 +133,7 @@ class ReportRepository {
       '/api/Reports/${Uri.encodeComponent(id)}/status',
       body: {'status': status, 'notes': notes.trim()},
     );
+    _detailsCache.remove(id);
   }
 
   Future<ReportStatistics> getStatistics() async {

@@ -3,6 +3,8 @@ import 'package:fix_my_city_application/core/network/api_client.dart';
 
 class OrganizationReportRepository {
   const OrganizationReportRepository();
+
+  static final Map<String, Future<Map<String, dynamic>>> _detailsCache = {};
   ApiClient get _api => ApiClient.instance;
   String _path(String id) => '/api/Reports/${Uri.encodeComponent(id)}';
 
@@ -21,12 +23,13 @@ class OrganizationReportRepository {
 
     // Backend currently accepts one IssueTypeId per request.
     if (selectedIds.length <= 1) {
-      return _listPage(
+      final rows = await _listPage(
         page: page,
         size: size,
         status: status,
         issueTypeId: selectedIds.isEmpty ? issueTypeId : selectedIds.first,
       );
+      return _enrichNames(rows);
     }
 
     // Fetch the first page*size records for each selected type, then merge
@@ -58,7 +61,8 @@ class OrganizationReportRepository {
         return bDate.compareTo(aDate);
       });
 
-    return merged.skip((page - 1) * size).take(size).toList();
+    final pageRows = merged.skip((page - 1) * size).take(size).toList();
+    return _enrichNames(pageRows);
   }
 
   Future<List<Map<String, dynamic>>> _listPage({
@@ -77,10 +81,60 @@ class OrganizationReportRepository {
   }
 
   Future<Map<String, dynamic>> details(String id) async {
-    final result = await _api.get('/api/Reports/organization/${Uri.encodeComponent(id)}');
+    final cached = _detailsCache.putIfAbsent(id, () => _fetchDetails(id));
+    try {
+      return await cached;
+    } catch (_) {
+      _detailsCache.remove(id);
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> _fetchDetails(String id) async {
+    final result = await _api.get(
+      '/api/Reports/organization/${Uri.encodeComponent(id)}',
+    );
     final data = result['data'];
     if (data is! Map) throw const ApiException('تعذر قراءة تفاصيل البلاغ.');
     return Map<String, dynamic>.from(data);
+  }
+
+  // قائمة المؤسسة تعيد معرفات الأنواع والمؤسسات؛ endpoint التفاصيل يعيد الأسماء.
+  // نجلب التفاصيل بعدد متزامن محدود ونخزنها مؤقتاً لتجنب الطلبات المتكررة.
+  Future<List<Map<String, dynamic>>> _enrichNames(
+    List<Map<String, dynamic>> rows,
+  ) async {
+    final result = <Map<String, dynamic>>[];
+    for (var start = 0; start < rows.length; start += 5) {
+      final batch = rows.skip(start).take(5);
+      final enriched = await Future.wait(batch.map((row) async {
+        final id = row['id']?.toString();
+        if (id == null || id.isEmpty) return row;
+        final hasIssueName = row['issueTypeName'] is String &&
+            int.tryParse(row['issueTypeName'].toString()) == null;
+        final hasOrganizationName = row['organizationName'] is String &&
+            int.tryParse(row['organizationName'].toString()) == null;
+        if (hasIssueName && hasOrganizationName) return row;
+        try {
+          final data = await details(id);
+          final issueName = data['issueTypeName'] ?? data['issueType'];
+          final organizationName =
+              data['organizationName'] ?? data['organization'];
+          return {
+            ...row,
+            if (issueName != null && int.tryParse(issueName.toString()) == null)
+              'issueTypeName': issueName.toString(),
+            if (organizationName != null &&
+                int.tryParse(organizationName.toString()) == null)
+              'organizationName': organizationName.toString(),
+          };
+        } catch (_) {
+          return row;
+        }
+      }));
+      result.addAll(enriched);
+    }
+    return result;
   }
 
   Future<List<Map<String, dynamic>>> history(String id) async =>
@@ -109,10 +163,12 @@ class OrganizationReportRepository {
       throw const ApiException('الحالة أو سبب الرفض غير صالح.');
     }
     await _api.patch('${_path(id)}/status', body: {'status': status, 'notes': notes.trim()});
+    _detailsCache.remove(id);
   }
 
   Future<void> transfer(String id, int organizationId, int issueTypeId, String notes) async {
     await _api.patch('${_path(id)}/transfer', body: {'reportId': id, 'organizationId': organizationId, 'issueTypeId': issueTypeId, 'notes': notes.trim()});
+    _detailsCache.remove(id);
   }
 
   List<Map<String, dynamic>> _items(dynamic data) {

@@ -191,16 +191,21 @@ class _HomeScreenState extends State<HomeScreen> {
               children: reports.map((r) {
                 return Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.gap22),
-                  child: ReportListItemRow(
-                    issueType: "${r.issueTypeId}", // أو r.title حسب اسم الحقل في UserReportListItem
-                    trackingNumber: r.trackingNumber,
-                    dateTime: r.createdAt.toString(),
-                    status: r.status,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            ReportDetailsScreen(report: {'id': r.id}),
+                  child: FutureBuilder<String>(
+                    future: const ReportRepository().getIssueTypeName(
+                      r.id,
+                      r.issueTypeId,
+                    ),
+                    builder: (context, labelSnapshot) => ReportListItemRow(
+                      issueType: labelSnapshot.data ?? 'نوع المشكلة ${r.issueTypeId}',
+                      trackingNumber: r.trackingNumber,
+                      dateTime: r.createdAt?.toString() ?? '',
+                      status: r.status,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ReportDetailsScreen(report: {'id': r.id}),
+                        ),
                       ),
                     ),
                   ),
