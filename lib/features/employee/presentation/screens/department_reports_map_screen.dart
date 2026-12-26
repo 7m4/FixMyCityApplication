@@ -1,4 +1,4 @@
-// عرض بلاغات المؤسسة على الخريطة مع الفلاتر.
+// عرض مواقع البلاغات الفعلية للمؤسسة مع التصفية حسب الحالة.
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
@@ -8,7 +8,6 @@ import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/portal_header.dart';
 import 'package:fix_my_city_application/features/employee/data/sample_report.dart';
-import 'package:fix_my_city_application/features/employee/logic/employee_report_queries.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/department_map_canvas.dart';
 
 class DepartmentReportsMapScreen extends StatefulWidget {
@@ -16,10 +15,14 @@ class DepartmentReportsMapScreen extends StatefulWidget {
     super.key,
     required this.reports,
     required this.onReportTap,
+    this.hasMore = false,
+    this.onLoadMore,
   });
 
   final List<SampleReport> reports;
   final ValueChanged<SampleReport> onReportTap;
+  final bool hasMore;
+  final VoidCallback? onLoadMore;
 
   @override
   State<DepartmentReportsMapScreen> createState() =>
@@ -28,23 +31,37 @@ class DepartmentReportsMapScreen extends StatefulWidget {
 
 class _DepartmentReportsMapScreenState
     extends State<DepartmentReportsMapScreen> {
-  String _statusFilter = 'جميع الحالات';
-  String _areaFilter = 'كل المناطق';
+  String _statusFilter = 'الكل';
   String? _selectedReportId;
-  double _zoom = 1;
 
-  List<SampleReport> get _visibleReports =>
-      EmployeeReportQueries.mapFilter(widget.reports, _statusFilter, _areaFilter);
+  static const _statuses = [
+    'الكل',
+    'بانتظار الموافقة',
+    'جديد',
+    'قيد العمل',
+    'تم الحل',
+    'مرفوض',
+  ];
 
-  SampleReport get _selectedReport =>
-      EmployeeReportQueries.primary(_visibleReports, _selectedReportId ?? '');
+  List<SampleReport> get _visibleReports => widget.reports.where((report) {
+    final matchesStatus =
+        _statusFilter == 'الكل' || report.status == _statusFilter;
+    return matchesStatus &&
+        report.latitude != null &&
+        report.longitude != null &&
+        report.latitude!.isFinite &&
+        report.longitude!.isFinite &&
+        report.latitude!.abs() <= 90 &&
+        report.longitude!.abs() <= 180;
+  }).toList();
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.reports.isNotEmpty) {
-      _selectedReportId = widget.reports.first.id;
+  SampleReport? get _selectedReport {
+    final visible = _visibleReports;
+    if (visible.isEmpty) return null;
+    for (final report in visible) {
+      if (report.id == _selectedReportId) return report;
     }
+    return visible.first;
   }
 
   Color _statusColor(String status) {
@@ -63,17 +80,22 @@ class _DepartmentReportsMapScreenState
   @override
   Widget build(BuildContext context) {
     final visible = _visibleReports;
-    final completed = widget.reports.where((r) => r.status == 'تم الحل').length;
-    final inProgress = widget.reports.where((r) => r.status == 'قيد العمل').length;
-    final pending = widget.reports.where((r) => r.status == 'بانتظار الموافقة').length;
-    final rejected = widget.reports.where((r) => r.status == 'مرفوض').length;
+    final selected = _selectedReport;
+    final locatedCount = widget.reports
+        .where((r) => r.latitude != null && r.longitude != null)
+        .length;
 
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        _buildHeader(),
+        const PortalHeader(subtitle: 'بوابة مدير القسم'),
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.page, AppSpacing.md, AppSpacing.gap18),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.page,
+            AppSpacing.md,
+            AppSpacing.gap18,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -84,80 +106,81 @@ class _DepartmentReportsMapScreenState
               ),
               const SizedBox(height: AppSpacing.gap5),
               const Text(
-                'استعرض مواقع البلاغات حسب الحالة',
+                'تعرض الخريطة مواقع البلاغات التي أرسلها الخادم بإحداثيات فعلية.',
                 textAlign: TextAlign.right,
-                style: TextStyle(color: AppColors.text, fontSize: AppFontSizes.hint),
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: AppFontSizes.hint,
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
-              Row(
+              Wrap(
+                spacing: AppSpacing.gap7,
+                runSpacing: AppSpacing.gap7,
                 children: [
-                  Expanded(
-                    child: _filterDropdown(
-                      value: _statusFilter,
-                      options: const [
-                        'جميع الحالات',
-                        'بانتظار الموافقة',
-                        'قيد العمل',
-                        'تم الحل',
-                        'مرفوض',
-                      ],
-                      onChanged: (value) => setState(() {
-                        _statusFilter = value!;
-                        if (!_visibleReports.any((r) => r.id == _selectedReportId)) {
-                          _selectedReportId = _visibleReports.isEmpty
-                              ? null
-                              : _visibleReports.first.id;
-                        }
+                  for (final status in _statuses)
+                    ChoiceChip(
+                      label: Text(status),
+                      selected: _statusFilter == status,
+                      onSelected: (_) => setState(() {
+                        _statusFilter = status;
+                        _selectedReportId = null;
                       }),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.gap9),
-                  Expanded(
-                    child: _filterDropdown(
-                      value: _areaFilter,
-                      options: const [
-                        'كل المناطق',
-                        'شارع الملك عبدالله',
-                        'منطقة الوسط',
-                        'شارع الجيش',
-                        'حي الزهور',
-                      ],
-                      onChanged: (value) => setState(() {
-                        _areaFilter = value!;
-                        if (!_visibleReports.any((r) => r.id == _selectedReportId)) {
-                          _selectedReportId = _visibleReports.isEmpty
-                              ? null
-                              : _visibleReports.first.id;
-                        }
-                      }),
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.gap14),
-              DepartmentMapCanvas(visible: visible, selectedReportId: _selectedReportId,
-                zoom: _zoom, onSelect: (id) => setState(() => _selectedReportId = id),
-                onZoom: (zoom) => setState(() => _zoom = zoom)),
-              const SizedBox(height: AppSpacing.between),
-              Row(
-                children: [
-                  Expanded(child: _summaryPill(completed, 'منتهية', AppColors.success)),
-                  const SizedBox(width: AppSpacing.gap6),
-                  Expanded(child: _summaryPill(inProgress, 'قيد العمل', AppColors.primary)),
-                  const SizedBox(width: AppSpacing.gap6),
-                  Expanded(child: _summaryPill(pending, 'بانتظار الموافقة', AppColors.warning)),
-                  const SizedBox(width: AppSpacing.gap6),
-                  Expanded(child: _summaryPill(rejected, 'مرفوض', AppColors.error)),
-                ],
+              DepartmentMapCanvas(
+                visible: visible,
+                selectedReportId: selected?.id,
+                onSelect: (id) => setState(() => _selectedReportId = id),
               ),
               const SizedBox(height: AppSpacing.between),
               Text(
-                'خريطة توضيحية · الزرقاء · ${visible.length} بلاغاً',
+                'المواقع الظاهرة: ${visible.length} من ${widget.reports.length} بلاغاً محمّلاً',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.hint, fontSize: AppFontSizes.micro),
+                style: const TextStyle(
+                  color: AppColors.hint,
+                  fontSize: AppFontSizes.micro,
+                ),
               ),
+              if (locatedCount < widget.reports.length)
+                const Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text(
+                    'بعض البلاغات لا تحتوي على إحداثيات صالحة، لذلك لم تظهر على الخريطة.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.hint,
+                      fontSize: AppFontSizes.micro,
+                    ),
+                  ),
+                ),
               const SizedBox(height: AppSpacing.gap14),
-              visible.isEmpty ? _emptyFilteredState() : _buildSelectedReport(),
+              if (selected == null)
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.page),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.radius18),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: const Text(
+                    'لا توجد بلاغات ذات إحداثيات تطابق عامل التصفية.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.text),
+                  ),
+                )
+              else
+                _selectedReportCard(selected),
+              if (widget.hasMore && widget.onLoadMore != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                OutlinedButton.icon(
+                  onPressed: widget.onLoadMore,
+                  icon: const Icon(Icons.expand_more),
+                  label: const Text('تحميل المزيد من البلاغات'),
+                ),
+              ],
             ],
           ),
         ),
@@ -165,80 +188,7 @@ class _DepartmentReportsMapScreenState
     );
   }
 
-  Widget _buildHeader() => const PortalHeader(subtitle: 'بوابة مدير القسم');
-
-  Widget _filterDropdown({
-    required String value,
-    required List<String> options,
-    required ValueChanged<String?> onChanged,
-  }) {
-    return Container(
-      height: AppSizes.size42,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gap10),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: value,
-          isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down, size: AppSizes.size19),
-          style: const TextStyle(
-            color: AppColors.navy,
-            fontSize: AppFontSizes.micro,
-            fontWeight: FontWeight.w600,
-          ),
-          items: options
-              .map((option) => DropdownMenuItem(
-                    value: option,
-                    child: Text(option, overflow: TextOverflow.ellipsis),
-                  ))
-              .toList(),
-          onChanged: onChanged,
-        ),
-      ),
-    );
-  }
-
-  Widget _summaryPill(int count, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.gap9, horizontal: AppSpacing.gap3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .09),
-        borderRadius: BorderRadius.circular(AppRadius.radius10),
-      ),
-      child: Text(
-        '$count $label',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: color,
-          fontSize: AppFontSizes.tiny,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  Widget _emptyFilteredState() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.page),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.radius18),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: const Text(
-        'لا توجد بلاغات تطابق عوامل التصفية المحددة.',
-        textAlign: TextAlign.center,
-        style: TextStyle(color: AppColors.text, fontSize: AppFontSizes.hint),
-      ),
-    );
-  }
-
-  Widget _buildSelectedReport() {
-    final report = _selectedReport;
+  Widget _selectedReportCard(SampleReport report) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.gap15),
       decoration: BoxDecoration(
@@ -260,15 +210,22 @@ class _DepartmentReportsMapScreenState
           ),
           const SizedBox(height: AppSpacing.gap7),
           Text(
-            '${report.location} · ${report.id}',
+            '${report.trackingNumber ?? report.id} · ${report.latitude}, ${report.longitude}',
             textAlign: TextAlign.right,
-            style: const TextStyle(color: AppColors.text, fontSize: AppFontSizes.micro),
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(
+              color: AppColors.text,
+              fontSize: AppFontSizes.micro,
+            ),
           ),
           const SizedBox(height: AppSpacing.gap10),
           Align(
             alignment: Alignment.centerRight,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.between, vertical: AppSpacing.gap6),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.between,
+                vertical: AppSpacing.gap6,
+              ),
               decoration: BoxDecoration(
                 color: _statusColor(report.status).withValues(alpha: .10),
                 borderRadius: BorderRadius.circular(AppRadius.radius9),
@@ -294,14 +251,10 @@ class _DepartmentReportsMapScreenState
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
             ),
-            child: const Text(
-              'عرض تفاصيل البلاغ',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
+            child: const Text('عرض تفاصيل البلاغ'),
           ),
         ],
       ),
     );
   }
 }
-
