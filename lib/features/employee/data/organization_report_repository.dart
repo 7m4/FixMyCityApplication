@@ -1,1 +1,1 @@
-export '../../../repositories/organization_reports_repository.dart';
+export 'package:fix_my_city_application/repositories/organization_reports_repository.dart';
