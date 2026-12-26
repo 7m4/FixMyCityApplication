@@ -7,6 +7,7 @@ on:
       - main
       - 'refactor/**'
       - fixmycityappv2
+      - design-sync-fixmycityappv2
   pull_request:
     branches: [main]
   workflow_dispatch:
