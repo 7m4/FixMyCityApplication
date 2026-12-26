@@ -4,70 +4,69 @@ import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/utilities/getters.dart';
 import 'package:fix_my_city_application/core/widgets/status_chip.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ReportHistoryRow extends StatelessWidget {
   final int status;
   final String date;
-  final String? Note;
+  final String? note;
 
-  const new({super.key, required this.status, required this.date, this.Note});
+  const ReportHistoryRow({
+    super.key,
+    required this.status,
+    required this.date,
+    this.note,
+  });
 
   @override
   Widget build(BuildContext context) {
-    var (color, background) = Getters.getChipColorByStatusId(status);
-    return Expanded(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final (color, background) = Getters.getChipColorByStatusId(status);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(date, style: AppTextStyles.reportLabel),
+            StatusChip(
+              status: Getters.reportStatusLabel(status),
+              textColor: color,
+              backgroundColor: background,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.gap10),
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.gap7),
+          decoration: status == 5
+              ? BoxDecoration(
+                  color: AppColors.errorLight,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                )
+              : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(date, style: AppTextStyles.reportLabel),
-              StatusChip(
-                status: reportStatusLabel(status),
-                textColor: color,
-                backgroundColor: background,
+              const Text(
+                'الملاحظات:',
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: AppFontSizes.bodySmall,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.gap3),
+              Text(
+                note ?? 'لا توجد ملاحظات',
+                style: const TextStyle(
+                  color: AppColors.navy,
+                  fontWeight: FontWeight.w600,
+                  height: 1.6,
+                ),
               ),
             ],
           ),
-          SizedBox(height: AppSpacing.gap10),
-          Container(
-            padding: EdgeInsets.all(AppSpacing.gap7),
-            decoration: (status == 4)
-                ? BoxDecoration(
-                    color: AppColors.errorLight,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  )
-                : null,
-            child: Row(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "الملاحظات:",
-                      style: const TextStyle(
-                        color: AppColors.text,
-                        fontSize: AppFontSizes.bodySmall,
-                      ),
-                    ),
-                    SizedBox(height: AppSpacing.gap3),
-                    Text(
-                      Note ?? "لا توجد ملاحظات",
-                      style: const TextStyle(
-                        color: AppColors.navy,
-                        fontWeight: FontWeight.w600,
-                        height: 1.6,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
