@@ -7,7 +7,7 @@ import 'package:fix_my_city_application/core/theme/app_radius.dart';
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
+import 'package:fix_my_city_application/repositories/reports_repository.dart';
 
 class DepartmentOptionTile extends StatelessWidget {
   const DepartmentOptionTile({

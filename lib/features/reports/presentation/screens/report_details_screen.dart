@@ -7,7 +7,7 @@ import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
 import 'package:fix_my_city_application/core/widgets/app_card.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
+import 'package:fix_my_city_application/repositories/reports_repository.dart';
 import 'package:fix_my_city_application/features/reports/presentation/screens/report_history_screen.dart';
 import 'package:fix_my_city_application/features/reports/presentation/widgets/report_details_map.dart';
 import 'package:fix_my_city_application/features/reports/presentation/widgets/report_details_photo.dart';
