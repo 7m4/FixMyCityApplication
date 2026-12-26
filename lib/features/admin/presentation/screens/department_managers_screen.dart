@@ -178,7 +178,7 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
   }
 
   Future<void> _removeManager(OrganizationManager manager) async {
-    if (_busy || _loadFailed) return;
+    if (_busy) return;
 
     setState(() {
       _saving = true;
@@ -309,7 +309,7 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
 
           if (_loading)
             const Center(child: CircularProgressIndicator())
-          else if (_loadFailed)
+          else if (_loadFailed && _managers.isEmpty)
             TextButton(
               onPressed: _busy ? null : _loadManagers,
               child: const Text('إعادة تحميل المسؤولين'),
