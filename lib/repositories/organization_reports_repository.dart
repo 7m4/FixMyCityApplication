@@ -159,12 +159,20 @@ class OrganizationReportRepository {
   }
 
   Future<void> review(String id, String parentId, bool duplicate) async {
-    await _api.post('${_path(id)}/duplication/${Uri.encodeComponent(parentId)}/confirmation',
-        body: {'report1': id, 'report2': parentId, 'isDuplicate': duplicate});
+    await _api.post(
+      '${_path(id)}/duplication/${Uri.encodeComponent(parentId)}/confirmation',
+      body: {'report1': id, 'report2': parentId, 'isDuplicate': duplicate},
+    );
+    _detailsCache.remove(id);
+    _detailsCache.remove(parentId);
   }
 
   Future<void> unlink(String id, String notes) async {
-    await _api.patch('${_path(id)}/duplication/unlink', body: {'reportId': id, 'notes': notes.trim()});
+    await _api.patch(
+      '${_path(id)}/duplication/unlink',
+      body: {'reportId': id, 'notes': notes.trim()},
+    );
+    _detailsCache.remove(id);
   }
 
   Future<void> updateStatus(String id, int status, String notes) async {
