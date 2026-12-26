@@ -1,31 +1,21 @@
-import 'package:fix_my_city_application/features/admin/data/repositories/admin_repository.dart';
+// عرض المسؤول الحالي وإتاحة إلغاء تعيينه باستخدام endpoints الموجودة.
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_radius.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/core/widgets/app_button.dart';
-
 import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_application/repositories/admin_repository.dart';
 
 class DepartmentManagersScreen extends StatefulWidget {
-  final Department? department;
-  final AdminRepository repository;
-
-  final Future<OrganizationManager?> Function(String) searchUser;
-
-  final OrganizationManager? selectedManager;
-
   const DepartmentManagersScreen({
     super.key,
-    this.department,
+    required this.department,
     this.repository = const AdminRepository(),
-    required this.searchUser,
-    this.selectedManager,
   });
+
+  final Department department;
+  final AdminRepository repository;
 
   @override
   State<DepartmentManagersScreen> createState() =>
@@ -33,198 +23,59 @@ class DepartmentManagersScreen extends StatefulWidget {
 }
 
 class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
-  final _nationalId = TextEditingController();
-
-  OrganizationManager? _foundUser;
-
-  final _managers = <OrganizationManager>[];
-
-  bool _loading = false;
-  bool _searching = false;
+  late Future<OrganizationManager?> _manager;
   bool _saving = false;
-  bool _loadFailed = false;
-
-  String? _error;
-
-  bool get _busy => _loading || _searching || _saving;
 
   @override
   void initState() {
     super.initState();
-
-    if (widget.selectedManager != null) {
-      _managers.add(widget.selectedManager!);
-    }
-
-    _loadManagers();
+    _reload();
   }
 
-  @override
-  void dispose() {
-    _nationalId.dispose();
-    super.dispose();
+  void _reload() {
+    _manager = widget.repository.getManager(widget.department.id);
   }
 
-  Future<void> _loadManagers() async {
-    final department = widget.department;
+  Future<void> _remove(OrganizationManager manager) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('إلغاء تعيين المسؤول'),
+        content: Text('هل تريد إلغاء تعيين ${manager.fullName} من هذه المؤسسة؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('تأكيد'),
+          ),
+        ],
+      ),
+    );
 
-    if (department == null) return;
+    if (!mounted || confirmed != true || _saving) return;
 
-    setState(() {
-      _loading = true;
-      _loadFailed = false;
-      _error = null;
-    });
-
+    setState(() => _saving = true);
     try {
-      final managers = await widget.repository.getManagers(department.id);
-
-      if (!mounted) return;
-
-      setState(() {
-        _managers.clear();
-
-        _managers.addAll(managers);
-      });
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _loadFailed = true;
-          _error = error.toString();
-        });
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
-
-  Future<void> _search() async {
-    if (_busy) return;
-
-    final nationalId = _nationalId.text.trim();
-
-    if (nationalId.length != 9) {
-      setState(() {
-        _foundUser = null;
-        _error = 'أدخل الرقم الوطني كاملاً';
-      });
-      return;
-    }
-
-    setState(() {
-      _searching = true;
-      _foundUser = null;
-      _error = null;
-    });
-
-    try {
-      final user = await widget.searchUser(nationalId);
-
-      if (!mounted) return;
-
-      setState(() {
-        _foundUser = user;
-
-        if (user == null) {
-          _error = 'لم يتم العثور على المستخدم';
-        }
-      });
-    } catch (error) {
-      if (mounted) {
-        setState(() => _error = error.toString());
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _searching = false);
-      }
-    }
-  }
-
-  Future<void> _assignManager() async {
-    final user = _foundUser;
-
-    if (user == null || _busy) return;
-
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-
-    try {
-      final department = widget.department;
-
-      if (department != null) {
-        await widget.repository.addManager(department.id, user.userId);
-      }
-
-      if (!mounted) return;
-
-      setState(() {
-        _managers.add(user);
-        _foundUser = null;
-        _nationalId.clear();
-      });
-    } catch (error) {
-      if (mounted) {
-        setState(() => _error = error.toString());
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _saving = false);
-      }
-    }
-  }
-
-  Future<void> _removeManager(OrganizationManager manager) async {
-    if (_busy) return;
-
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-
-    try {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('إلغاء التعيين'),
-          content: Text('هل تريد إلغاء تعيين ${manager.fullName}؟'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('تأكيد'),
-            ),
-          ],
-        ),
+      await widget.repository.removeManager(
+        widget.department.id,
+        manager.userId,
       );
-
-      if (!mounted || confirmed != true) return;
-
-      final department = widget.department;
-
-      if (department != null) {
-        await widget.repository.removeManager(department.id, manager.userId);
-      }
-
       if (!mounted) return;
-
-      setState(() {
-        _managers.removeWhere((item) => item.userId == manager.userId);
-      });
+      setState(_reload);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم إلغاء تعيين المسؤول.')),
+      );
     } catch (error) {
       if (mounted) {
-        setState(() => _error = error.toString());
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
       }
     } finally {
-      if (mounted) {
-        setState(() => _saving = false);
-      }
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -232,186 +83,117 @@ class _DepartmentManagersScreenState extends State<DepartmentManagersScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-
-      appBar: const AppHeader(title: 'إدارة المسؤولين'),
-
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.page),
-        children: [
-          const Text(
-            'تعيين مسؤول جديد',
-            style: TextStyle(
-              color: AppColors.navy,
-              fontSize: AppFontSizes.subtitleLarge,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: AppSpacing.sm),
-
-          const Text(
-            'ابحث عن المستخدم باستخدام الرقم الوطني',
-            style: TextStyle(color: AppColors.text),
-          ),
-
-          const SizedBox(height: AppSpacing.md),
-
-          TextField(
-            controller: _nationalId,
-            enabled: !_busy,
-            keyboardType: TextInputType.number,
-            maxLength: 9,
-
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-
-            onChanged: (_) {
-              setState(() {
-                _foundUser = null;
-                _error = null;
-              });
-            },
-
-            decoration: const InputDecoration(
-              labelText: 'الرقم الوطني',
-              hintText: 'أدخل الرقم الوطني كاملاً',
-            ),
-          ),
-
-          const SizedBox(height: AppSpacing.sm),
-
-          AppButton(
-            label: 'بحث عن المستخدم',
-            isLoading: _searching,
-            onPressed: _busy ? null : _search,
-          ),
-
-          if (_foundUser != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            _buildSearchResult(_foundUser!),
-          ],
-
-          const SizedBox(height: AppSpacing.lg),
-
-          const Divider(),
-
-          const SizedBox(height: AppSpacing.md),
-
-          const Text(
-            'المسؤولون الحاليون',
-            style: TextStyle(
-              fontSize: AppFontSizes.subtitleLarge,
-              color: AppColors.navy,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: AppSpacing.md),
-
-          if (_loading)
-            const Center(child: CircularProgressIndicator())
-          else if (_loadFailed && _managers.isEmpty)
-            TextButton(
-              onPressed: _busy ? null : _loadManagers,
-              child: const Text('إعادة تحميل المسؤولين'),
-            )
-          else if (_managers.isEmpty)
-            const Text('لا يوجد مسؤول معين حالياً')
-          else
-            for (final manager in _managers) _buildManagerCard(manager),
-
-          if (_error != null) ...[
-            const SizedBox(height: AppSpacing.md),
-
-            Text(_error!, style: const TextStyle(color: AppColors.error)),
-          ],
-
-          if (widget.department == null) ...[
-            const SizedBox(height: AppSpacing.lg),
-
-            AppButton(
-              label: 'حفظ الاختيار',
-              isLoading: false,
-              onPressed: _busy
-                  ? null
-                  : () => Navigator.pop(
-                      context,
-                      List<OrganizationManager>.of(_managers),
-                    ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSearchResult(OrganizationManager user) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('نتيجة البحث'),
-
-          const SizedBox(height: AppSpacing.sm),
-
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.person_outline, color: AppColors.primary),
-            title: Text(
-              user.fullName,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: AppColors.navy,
+      appBar: const AppHeader(title: 'مسؤول المؤسسة'),
+      body: FutureBuilder<OrganizationManager?>(
+        future: _manager,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(snapshot.error.toString()),
+                  TextButton(
+                    onPressed: () => setState(_reload),
+                    child: const Text('إعادة المحاولة'),
+                  ),
+                ],
               ),
-            ),
-          ),
+            );
+          }
 
-          AppButton(
-            label: 'تعيين مسؤول',
-            isLoading: _saving,
-            onPressed: _busy ? null : _assignManager,
-          ),
-        ],
+          final manager = snapshot.data;
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.page),
+            children: [
+              Text(
+                widget.department.name,
+                textAlign: TextAlign.right,
+                style: const TextStyle(
+                  color: AppColors.navy,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (manager == null)
+                const _ManagerMessage(
+                  message: 'لم يتم تعيين مسؤول لهذه المؤسسة.',
+                )
+              else ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          manager.fullName,
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(
+                            color: AppColors.navy,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (manager.phoneNumber != null) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            manager.phoneNumber!,
+                            textAlign: TextAlign.right,
+                          ),
+                        ],
+                        if (manager.email != null) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            manager.email!,
+                            textAlign: TextAlign.right,
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.md),
+                        OutlinedButton.icon(
+                          onPressed: _saving ? null : () => _remove(manager),
+                          icon: const Icon(Icons.person_remove_outlined),
+                          label: const Text('إلغاء تعيين المسؤول'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              if (_saving) const LinearProgressIndicator(),
+              const SizedBox(height: AppSpacing.md),
+              const _ManagerMessage(
+                message:
+                    'تعيين مسؤول جديد غير متاح حالياً من التطبيق؛ لأن Backend لا يوفّر بعد واجهة البحث عن المستخدم بالرقم الوطني. لم نربط هذه الصفحة بمسار غير موجود.',
+              ),
+            ],
+          );
+        },
       ),
     );
   }
+}
 
-  Widget _buildManagerCard(OrganizationManager manager) {
-    return Card(
-      color: AppColors.white,
-      elevation: 0,
+class _ManagerMessage extends StatelessWidget {
+  const _ManagerMessage({required this.message});
 
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        side: const BorderSide(color: AppColors.border),
-      ),
+  final String message;
 
-      child: ListTile(
-        leading: const Icon(Icons.person_outline, color: AppColors.primary),
-
-        title: Text(
-          manager.fullName,
-          style: const TextStyle(
-            color: AppColors.navy,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-
-        trailing: TextButton(
-          onPressed: _busy || _loadFailed
-              ? null
-              : () => _removeManager(manager),
-
-          style: TextButton.styleFrom(foregroundColor: AppColors.error),
-
-          child: const Text('إلغاء التعيين'),
-        ),
-      ),
-    );
-  }
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(AppSpacing.md),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Text(
+      message,
+      textAlign: TextAlign.right,
+      style: const TextStyle(color: AppColors.text, height: 1.5),
+    ),
+  );
 }
