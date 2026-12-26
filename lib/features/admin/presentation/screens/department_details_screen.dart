@@ -8,6 +8,7 @@ import 'package:fix_my_city_application/features/admin/data/models/admin_models.
 import 'package:fix_my_city_application/features/admin/data/repositories/admin_repository.dart';
 import 'package:fix_my_city_application/features/admin/logic/admin_form_rules.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/department_form_screen.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/department_managers_screen.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
 
 class DepartmentDetailsScreen extends StatefulWidget {
@@ -138,18 +139,35 @@ class _DepartmentDetailsScreenState extends State<DepartmentDetailsScreen> {
             for (final issue in department.issues) Chip(label: Text(issue.name)),
             if (department.issues.isEmpty) const Text('لا توجد أنواع بلاغات محددة.'),
           ])),
-          AdminSectionCard(title: 'مسؤول المؤسسة', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (manager == null) ...[
-              const Text('لم يتم تعيين مسؤول.'),
-              FilledButton.icon(onPressed: _busy ? null : _addManager, icon: const Icon(Icons.person_add),
-                label: const Text('إضافة مسؤول')),
-            ] else ...[
+          AdminSectionCard(title: 'مسؤولو المؤسسة', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (manager == null)
+              const Text('لم يتم تعيين مسؤول.')
+            else ...[
               Text(manager.fullName, style: const TextStyle(fontWeight: FontWeight.bold)),
               if (manager.phoneNumber != null) Text(manager.phoneNumber!),
               if (manager.email != null) Text(manager.email!),
-              OutlinedButton.icon(onPressed: _busy ? null : () => _removeManager(manager),
-                icon: const Icon(Icons.person_remove), label: const Text('إزالة المسؤول')),
             ],
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _busy ? null : () async {
+                  await Navigator.push<void>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DepartmentManagersScreen(
+                        department: department,
+                        repository: widget.repository,
+                        searchUser: widget.repository.searchUserByNationalId,
+                      ),
+                    ),
+                  );
+                  if (mounted) setState(_reload);
+                },
+                icon: const Icon(Icons.manage_accounts),
+                label: const Text('إدارة المسؤولين'),
+              ),
+            ),
           ])),
           if (_busy) const LinearProgressIndicator(),
           if (_actionError != null) Padding(padding: const EdgeInsets.all(AppSpacing.md),
