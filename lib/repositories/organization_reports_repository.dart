@@ -127,6 +127,11 @@ class OrganizationReportRepository {
             if (organizationName != null &&
                 int.tryParse(organizationName.toString()) == null)
               'organizationName': organizationName.toString(),
+            if (data['description'] != null)
+              'description': data['description'],
+            if (data['latitude'] != null) 'latitude': data['latitude'],
+            if (data['longitude'] != null) 'longitude': data['longitude'],
+            if (data['updatedAt'] != null) 'updatedAt': data['updatedAt'],
           };
         } catch (_) {
           return row;
