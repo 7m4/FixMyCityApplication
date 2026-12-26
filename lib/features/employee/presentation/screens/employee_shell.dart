@@ -75,6 +75,8 @@ class _EmployeeShellState extends State<EmployeeShell> {
           : 'المؤسسة رقم ${row['organizationName']}',
       lastUpdated: (row['updatedAt'] ?? '').toString(),
       actionHistory: List.of(history),
+      latitude: double.tryParse('${row['latitude']}'),
+      longitude: double.tryParse('${row['longitude']}'),
     );
   }
 
