@@ -8,6 +8,7 @@ import 'package:fix_my_city_application/core/widgets/app_button.dart';
 import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
 import 'package:fix_my_city_application/repositories/admin_repository.dart';
 import 'package:fix_my_city_application/features/admin/logic/admin_form_rules.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/department_managers_screen.dart';
 
 class DepartmentFormScreen extends StatefulWidget {
   const DepartmentFormScreen({super.key, this.existing, this.repository = const AdminRepository()});
@@ -22,7 +23,6 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _description;
-  final _manager = TextEditingController();
   late final Set<int> _regions;
   late final Set<int> _issueIds;
   late Future<List<ReportType>> _types;
@@ -44,8 +44,29 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   void dispose() {
     _name.dispose();
     _description.dispose();
-    _manager.dispose();
     super.dispose();
+  }
+
+  Future<void> _openManagers() async {
+    final department = widget.existing;
+    if (department == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('احفظ القسم أولاً، ثم يمكنك إدارة المسؤولين.'),
+        ),
+      );
+      return;
+    }
+
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DepartmentManagersScreen(
+          department: department,
+          repository: widget.repository,
+        ),
+      ),
+    );
   }
 
   Future<void> _save() async {
@@ -61,7 +82,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
         await widget.repository.createOrganization(
           name: _name.text, description: _description.text,
           regions: _regions.toList()..sort(), issueIds: _issueIds.toList()..sort(),
-          managerId: _manager.text.trim().isEmpty ? null : _manager.text.trim(),
+          managerId: null,
         );
       } else {
         await widget.repository.updateOrganization(existing.id, name: _name.text,
@@ -107,14 +128,23 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                   if (selected) { _regions.add(region.key); } else { _regions.remove(region.key); }
                 })),
           ]),
-          if (widget.existing == null) ...[
-            const SizedBox(height: AppSpacing.gap18),
-            TextFormField(controller: _manager, enabled: !_saving, textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(labelText: 'معرّف المستخدم المسؤول (اختياري)', hintText: 'User ID (GUID)'),
-              validator: (value) => (value ?? '').trim().isEmpty || AdminFormRules.isGuid(value!)
-                ? null : 'أدخل معرّف المستخدم الصحيح'),
-            const Text('يمكن تعيين المسؤول لاحقًا. البحث بالرقم الوطني غير متاح حاليًا.'),
-          ],
+          const SizedBox(height: AppSpacing.gap18),
+          const Text(
+            'مسؤولو القسم',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: AppSpacing.gap7),
+          OutlinedButton.icon(
+            onPressed: _saving ? null : _openManagers,
+            icon: const Icon(Icons.manage_accounts_outlined),
+            label: const Text('إدارة المسؤولين'),
+          ),
+          Text(
+            widget.existing == null
+                ? 'بعد إنشاء القسم وحفظه، يمكنك تعيين المسؤولين وإدارة صلاحياتهم.'
+                : 'يمكنك عرض مسؤولي القسم الحاليين وإلغاء تعيين أي مسؤول.',
+            style: const TextStyle(color: AppColors.text),
+          ),
           const SizedBox(height: AppSpacing.gap18),
           const Text('أنواع البلاغات التابعة للقسم', style: TextStyle(fontWeight: FontWeight.bold)),
           if (types.isEmpty) const Text('أضف نوع بلاغ أولاً من شاشة إدارة أنواع البلاغات.')
