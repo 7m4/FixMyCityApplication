@@ -30,7 +30,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
   bool _openingTransfer = false;
   int? _potentialCount;
   int? _statusFilter;
-  int? _issueFilter;
+  Set<int> _issueFilters = {};
   final Map<int, String> _knownIssues = {};
 
   final _repository = const OrganizationReportRepository();
@@ -82,14 +82,14 @@ class _EmployeeShellState extends State<EmployeeShell> {
     });
     try {
       final page = next ? _page + 1 : 1;
-      final rows = await _repository.list(page: page, status: _statusFilter, issueTypeId: _issueFilter);
+      final rows = await _repository.list(page: page, status: _statusFilter, issueTypeIds: _issueFilters.toList());
       if (!mounted) return;
       setState(() {
         if (!next) _reports.clear();
         _reports.addAll(rows.map((row) => _fromJson(row)));
         for (final row in rows) {
           final id = int.tryParse('${row['issueType']}');
-          if (id != null) _knownIssues.putIfAbsent(id, () => 'نوع المشكلة $id');
+          if (id != null) _knownIssues.putIfAbsent(id, () => row['issueTypeName']?.toString() ?? 'نوع المشكلة $id');
         }
         _page = page;
         _hasMore = rows.length == 20;
@@ -259,6 +259,13 @@ class _EmployeeShellState extends State<EmployeeShell> {
                 _statusFilter = status;
                 _loadReports();
               },
+              issueTypes: _knownIssues,
+              selectedIssues: _issueFilters,
+              onIssuesSelected: (ids) {
+                _issueFilters = ids;
+                _loadReports();
+              },
+              onRefresh: _loading ? null : () => _loadReports(),
               onReportTap: _openReport,
             ),
           ),
