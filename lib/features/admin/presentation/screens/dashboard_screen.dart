@@ -14,6 +14,8 @@ class DashboardScreen extends StatelessWidget {
   final int? solved;
   final int? inProgress;
   final int? underReview;
+  final int? newReports;
+  final int? rejected;
 
   final List<Department> departments;
 
@@ -38,6 +40,8 @@ class DashboardScreen extends StatelessWidget {
     required this.onOpenDepartments,
     this.inProgress,
     this.underReview,
+    this.newReports,
+    this.rejected,
     this.departmentReports = const {},
     this.departmentSolved = const {},
   });
@@ -207,6 +211,24 @@ class DashboardScreen extends StatelessWidget {
             count: underReview,
             total: total,
             color: AppColors.warning,
+          ),
+
+          const SizedBox(height: AppSpacing.between),
+
+          _ReportStatusRow(
+            title: 'جديد',
+            count: newReports,
+            total: total,
+            color: AppColors.info,
+          ),
+
+          const SizedBox(height: AppSpacing.between),
+
+          _ReportStatusRow(
+            title: 'مرفوض',
+            count: rejected,
+            total: total,
+            color: AppColors.error,
           ),
         ],
       ),
