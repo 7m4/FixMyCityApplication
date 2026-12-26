@@ -8,7 +8,7 @@ import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/app_button.dart';
 import 'package:fix_my_city_application/core/widgets/portal_header.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/features/employee/data/sample_report.dart';
 import 'package:fix_my_city_application/features/employee/logic/controllers/report_action_rules.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/report_action_fields.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/transfer_report_card.dart';
