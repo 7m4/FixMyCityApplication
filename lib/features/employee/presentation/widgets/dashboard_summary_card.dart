@@ -15,7 +15,7 @@ class DashboardSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final completed = EmployeeReportQueries.count(reports, 'تم الحل');
     final inProgress = EmployeeReportQueries.count(reports, 'قيد العمل');
-    final pending = EmployeeReportQueries.count(reports, 'بانتظار الموافقة');
+    final pending = EmployeeReportQueries.count(reports, 'قيد المراجعة');
     final rejected = EmployeeReportQueries.count(reports, 'مرفوض');
     return Container(
       width: double.infinity,
