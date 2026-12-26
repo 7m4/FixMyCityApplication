@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
 import 'package:fix_my_city_application/repositories/admin_repository.dart';
+import 'package:fix_my_city_application/repositories/reports_repository.dart';
+import 'package:fix_my_city_application/features/reports/data/models/report_statistics.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/dashboard_screen.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/department_details_screen.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/department_form_screen.dart';
@@ -30,10 +32,12 @@ class _AdminShellState extends State<AdminShell> {
   String? _error;
   static const _size = 20;
   int _revision = 0;
+  late Future<ReportStatistics> _statistics;
 
   @override
   void initState() {
     super.initState();
+    _statistics = const ReportRepository().getAdminStatistics();
     _load();
   }
 
@@ -157,19 +161,44 @@ class _AdminShellState extends State<AdminShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      DashboardScreen(
-        total: null,
-        solved: null,
-        inProgress: null,
-        underReview: null,
-        departments: _departments,
-        departmentReports: const {},
-        departmentSolved: const {},
-        onAddDepartment: _createDepartment,
-        onAddType: _createType,
-        onOpenMap: () => setState(() => _tab = 1),
-        onOpenTypes: _openTypes,
-        onOpenDepartments: () => setState(() => _tab = 2),
+      FutureBuilder<ReportStatistics>(
+        future: _statistics,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError || !snapshot.hasData) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('تعذر تحميل إحصائيات النظام.'),
+                  TextButton(
+                    onPressed: () => setState(
+                      () => _statistics = const ReportRepository().getAdminStatistics(),
+                    ),
+                    child: const Text('إعادة المحاولة'),
+                  ),
+                ],
+              ),
+            );
+          }
+          final stats = snapshot.data!;
+          return DashboardScreen(
+            total: stats.totalReports,
+            solved: stats.resolved,
+            inProgress: stats.inProgress,
+            underReview: stats.underReview,
+            departments: _departments,
+            departmentReports: const {},
+            departmentSolved: const {},
+            onAddDepartment: _createDepartment,
+            onAddType: _createType,
+            onOpenMap: () => setState(() => _tab = 1),
+            onOpenTypes: _openTypes,
+            onOpenDepartments: () => setState(() => _tab = 2),
+          );
+        },
       ),
       ReportsMapScreen(
         reports: const [],
