@@ -29,8 +29,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   bool _hasMore = true;
   String? _error;
   bool _retryRefresh = false;
-  final List _unreadNotifications = [];
-  final List _readNotifications = [];
+  final List<Map<String, dynamic>> _unreadNotifications = [];
+  final List<Map<String, dynamic>> _readNotifications = [];
 
   @override
   void initState() {
@@ -83,6 +83,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+
+  Future<void> _markAsRead(Map<String, dynamic> item) async {
+    if (item['isRead'] == true) return;
+    final id = int.tryParse(item['id']?.toString() ?? '');
+    if (id == null) throw const ApiException('معرّف الإشعار غير صالح.');
+    await const NotificationsRepository().markAsRead(id);
+    if (!mounted) return;
+    setState(() {
+      item['isRead'] = true;
+      _unreadNotifications.remove(item);
+      if (!_readNotifications.contains(item)) _readNotifications.insert(0, item);
+    });
+  }
+
+  Future<void> _markAllAsRead() async {
+    if (_unreadNotifications.isEmpty) return;
+    await const NotificationsRepository().markAllAsRead();
+    if (!mounted) return;
+    setState(() {
+      for (final item in _unreadNotifications) { item['isRead'] = true; }
+      _readNotifications.insertAll(0, _unreadNotifications);
+      _unreadNotifications.clear();
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: const AppHeader(title: 'الإشعارات'),
@@ -117,9 +142,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Text("جديد", style: AppTextStyles.reportHeading),
               SizedBox(width: AppSpacing.gap10),
               Text(
-                "لديك ${_items.length} غير مقروءة",
+                "لديك ${_unreadNotifications.length} غير مقروءة",
                 style: AppTextStyles.fieldHint,
               ),
+              const Spacer(),
+              if (_unreadNotifications.isNotEmpty)
+                TextButton(onPressed: _markAllAsRead, child: const Text('تعليم الكل كمقروء')),
             ],
           ),
           SizedBox(height: AppSpacing.gap15),
@@ -130,6 +158,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 NotificationRow(
                   item: item,
                   organizationMode: widget.organizationMode,
+                  onMarkRead: () => _markAsRead(item),
                 ),
                 SizedBox(height: AppSpacing.gap7),
               ],
