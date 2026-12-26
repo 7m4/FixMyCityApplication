@@ -1,5 +1,5 @@
 // منطق العمل ضمن مسؤول المؤسسة؛ فصل العمليات عن بناء الواجهة.
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/features/employee/data/sample_report.dart';
 
 class EmployeeReportActions {
   EmployeeReportActions._();
