@@ -1,7 +1,7 @@
 // مراجعة البلاغات المحتمل تكرارها أو المرتبطة، وتحديث العلاقة باستخدام Repository.
 import 'package:material_ui/material_ui.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/features/employee/data/sample_report.dart';
 import 'package:fix_my_city_application/repositories/organization_reports_repository.dart';
 import 'package:fix_my_city_application/repositories/reports_repository.dart' as shared;
 import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart' as citizen;
