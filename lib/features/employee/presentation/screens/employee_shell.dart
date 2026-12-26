@@ -54,7 +54,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
     return SampleReport(
       id: row['id'].toString(),
       trackingNumber: row['trackingNumber']?.toString(),
-      title: (row['issueTypeName'] ?? 'بلاغ رقم ${row['trackingNumber']}')
+      title: (row['issueTypeName'] ?? 'نوع المشكلة ${row['issueType'] ?? 'غير محدد'}')
           .toString(),
       description: (row['description'] ?? '').toString(),
       location: row['latitude'] == null
@@ -69,7 +69,9 @@ class _EmployeeShellState extends State<EmployeeShell> {
       status: label == 'قيد التنفيذ' ? 'قيد العمل' : label,
       department: row['organizationName'] is String
           ? row['organizationName'] as String
-          : 'المؤسسة الحالية',
+          : row['organizationName'] == null
+          ? 'المؤسسة الحالية'
+          : 'المؤسسة رقم ${row['organizationName']}',
       lastUpdated: (row['updatedAt'] ?? '').toString(),
       actionHistory: List.of(history),
     );
