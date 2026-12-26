@@ -10,25 +10,31 @@ import 'package:fix_my_city_application/features/employee/data/employee_reports_
 import 'package:fix_my_city_application/features/employee/presentation/widgets/dashboard_summary_card.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/manager_report_card.dart';
 
-class ManagerDashboardScreen extends StatefulWidget {
+class ManagerDashboardScreen extends StatelessWidget {
   const ManagerDashboardScreen({
     super.key,
     required this.reports,
     this.onReportTap,
     required this.selectedStatus,
     required this.onStatusSelected,
+    required this.issueTypes,
+    required this.selectedIssues,
+    required this.onIssuesSelected,
+    this.onRefresh,
   });
 
   final List<SampleReport> reports;
   final ValueChanged<SampleReport>? onReportTap;
+
   final int? selectedStatus;
   final ValueChanged<int?> onStatusSelected;
 
-  @override
-  State<ManagerDashboardScreen> createState() => _ManagerDashboardScreenState();
-}
+  final Map<int, String> issueTypes;
+  final Set<int> selectedIssues;
+  final ValueChanged<Set<int>> onIssuesSelected;
 
-class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
+  final VoidCallback? onRefresh;
+
   static const _filters = <(int?, String)>[
     (null, 'الكل'),
     (0, 'بانتظار الموافقة'),
@@ -40,36 +46,95 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        _buildHeader(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.page, AppSpacing.md, AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildWelcome(),
-              const SizedBox(height: AppSpacing.gap18),
-              DashboardSummaryCard(reports: widget.reports),
-              const SizedBox(height: AppSpacing.gap22),
-              _buildReportsTitle(),
-              const SizedBox(height: AppSpacing.between),
-              _buildFilters(),
-              const SizedBox(height: AppSpacing.gap14),
-              _buildReportsCount(),
-              const SizedBox(height: AppSpacing.between),
-              if (widget.reports.isEmpty) const Center(child: Text('لا توجد بلاغات مطابقة')),
-              ...widget.reports.map(
-                (report) => ManagerReportCard(
-                  report: report,
-                  onTap: () => widget.onReportTap?.call(report),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.between),
-              const SizedBox(height: AppSpacing.md),
-            ],
+    return CustomScrollView(
+      slivers: [
+        // ترويسة الشاشة
+        SliverToBoxAdapter(child: _buildHeader()),
+
+        // الترحيب والإحصائيات والفلاتر
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.page,
+            AppSpacing.md,
+            AppSpacing.none,
           ),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildWelcome(),
+
+                const SizedBox(height: AppSpacing.gap18),
+
+                DashboardSummaryCard(reports: reports),
+
+                const SizedBox(height: AppSpacing.gap22),
+
+                _buildReportsTitle(),
+
+                const SizedBox(height: AppSpacing.between),
+
+                const Text(
+                  'نوع المشكلة',
+                  style: TextStyle(
+                    color: AppColors.text,
+                    fontSize: AppFontSizes.caption,
+                  ),
+                ),
+
+                const SizedBox(height: AppSpacing.sm),
+
+                _buildIssueFilters(),
+
+                const SizedBox(height: AppSpacing.between),
+
+                const Text(
+                  'حالة البلاغ',
+                  style: TextStyle(
+                    color: AppColors.text,
+                    fontSize: AppFontSizes.caption,
+                  ),
+                ),
+
+                const SizedBox(height: AppSpacing.sm),
+
+                _buildStatusFilters(),
+
+                const SizedBox(height: AppSpacing.gap14),
+
+                _buildReportsCount(),
+
+                const SizedBox(height: AppSpacing.between),
+              ],
+            ),
+          ),
+        ),
+
+        // عدم وجود بلاغات
+        if (reports.isEmpty)
+          const SliverToBoxAdapter(
+            child: Center(child: Text('لا توجد بلاغات مطابقة')),
+          ),
+
+        // إنشاء بطاقات البلاغات حسب الحاجة
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate((context, index) {
+              final report = reports[index];
+
+              return ManagerReportCard(
+                key: ValueKey(report.id),
+                report: report,
+                onTap: () => onReportTap?.call(report),
+              );
+            }, childCount: reports.length),
+          ),
+        ),
+
+        const SliverToBoxAdapter(
+          child: SizedBox(height: AppSpacing.md + AppSpacing.md),
         ),
       ],
     );
@@ -90,59 +155,134 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(
+        const Text(
           'ملخص البلاغات المعروضة',
-          style: const TextStyle(color: AppColors.text, fontSize: AppFontSizes.hint),
+          style: TextStyle(color: AppColors.text, fontSize: AppFontSizes.hint),
         ),
       ],
     );
   }
 
   Widget _buildReportsTitle() {
-    return const Align(
-      alignment: Alignment.centerRight,
-      child: Text(
-        'قائمة البلاغات',
-        style: TextStyle(
-          color: AppColors.navy,
-          fontSize: AppFontSizes.title,
-          fontWeight: FontWeight.bold,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        const Text(
+          'قائمة البلاغات',
+          style: TextStyle(
+            color: AppColors.navy,
+            fontSize: AppFontSizes.title,
+            fontWeight: FontWeight.bold,
+          ),
         ),
+        IconButton(
+          onPressed: onRefresh,
+          icon: const Icon(Icons.refresh, color: AppColors.navy),
+          tooltip: 'تحديث البلاغات',
+        ),
+      ],
+    );
+  }
+
+  // اختيار أكثر من نوع مشكلة في الوقت نفسه.
+  // المجموعة الفارغة تعني جلب جميع الأنواع.
+  Widget _buildIssueFilters() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          _issueChip(
+            label: 'جميع الأنواع',
+            selected: selectedIssues.isEmpty,
+            onSelected: (_) {
+              if (selectedIssues.isNotEmpty) {
+                onIssuesSelected(<int>{});
+              }
+            },
+          ),
+          for (final issue in issueTypes.entries)
+            _issueChip(
+              label: issue.value,
+              selected: selectedIssues.contains(issue.key),
+              onSelected: (selected) {
+                final updated = {...selectedIssues};
+
+                if (selected) {
+                  updated.add(issue.key);
+                } else {
+                  updated.remove(issue.key);
+                }
+
+                onIssuesSelected(updated);
+              },
+            ),
+        ],
       ),
     );
   }
 
-  Widget _buildFilters() {
+  Widget _issueChip({
+    required String label,
+    required bool selected,
+    required ValueChanged<bool> onSelected,
+  }) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.gap7),
+      child: FilterChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: onSelected,
+        selectedColor: AppColors.primary,
+        backgroundColor: AppColors.white,
+        showCheckmark: false,
+        labelStyle: _filterLabelStyle(selected),
+        shape: _filterShape(selected),
+      ),
+    );
+  }
+
+  // اختيار حالة واحدة فقط.
+  Widget _buildStatusFilters() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: _filters.map((filter) {
-          final selected = widget.selectedStatus == filter.$1;
+          final selected = selectedStatus == filter.$1;
+
           return Padding(
-            padding: const EdgeInsetsDirectional.only(end: 7),
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.gap7),
             child: ChoiceChip(
               label: Text(filter.$2),
               selected: selected,
               onSelected: (_) {
-                if (!selected) widget.onStatusSelected(filter.$1);
+                if (!selected) {
+                  onStatusSelected(filter.$1);
+                }
               },
               selectedColor: AppColors.primary,
               backgroundColor: AppColors.white,
-              labelStyle: TextStyle(
-                color: selected ? AppColors.white : AppColors.text,
-                fontSize: AppFontSizes.micro,
-                fontWeight: FontWeight.w600,
-              ),
-              shape: StadiumBorder(
-                side: BorderSide(
-                  color: selected ? AppColors.primary : AppColors.border,
-                ),
-              ),
               showCheckmark: false,
+              labelStyle: _filterLabelStyle(selected),
+              shape: _filterShape(selected),
             ),
           );
         }).toList(),
       ),
+    );
+  }
+
+  // مظهر موحد لفلتر الأنواع وفلتر الحالات.
+  TextStyle _filterLabelStyle(bool selected) {
+    return TextStyle(
+      color: selected ? AppColors.white : AppColors.text,
+      fontSize: AppFontSizes.micro,
+      fontWeight: FontWeight.w600,
+    );
+  }
+
+  StadiumBorder _filterShape(bool selected) {
+    return StadiumBorder(
+      side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
     );
   }
 
@@ -151,8 +291,11 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          '${widget.reports.length} بلاغاً',
-          style: const TextStyle(color: AppColors.hint, fontSize: AppFontSizes.caption),
+          '${reports.length} بلاغاً',
+          style: const TextStyle(
+            color: AppColors.hint,
+            fontSize: AppFontSizes.caption,
+          ),
         ),
         const Text(
           'الأحدث أولاً',
