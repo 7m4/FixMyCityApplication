@@ -29,7 +29,7 @@ class _ReportTypesScreenState extends State<ReportTypesScreen> {
 
   final _types = <ReportType>[];
   int _page = 1;
-  bool _loading = true;
+  bool _loading = false;
   bool _hasMore = true;
   String? _error;
   String _query = '';
