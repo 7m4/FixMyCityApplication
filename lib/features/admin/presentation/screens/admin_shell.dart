@@ -66,16 +66,27 @@ class _AdminShellState extends State<AdminShell> {
     if (mounted) await _load();
   }
   Future<void> _editDepartment(Department department) async {
-    final saved = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => DepartmentFormScreen(
-          existing: department,
-          repository: widget.repository,
+    try {
+      final details = await widget.repository.getOrganization(department);
+      if (!mounted) return;
+
+      final saved = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DepartmentFormScreen(
+            existing: details,
+            repository: widget.repository,
+          ),
         ),
-      ),
-    );
-    if (mounted && saved == true) await _load();
+      );
+
+      if (mounted && saved == true) await _load();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    }
   }
 
   Future<void> _toggleDepartmentStatus(Department department) async {
@@ -130,7 +141,7 @@ class _AdminShellState extends State<AdminShell> {
         onAddDepartment: _createDepartment, onAddType: _createType, onOpenTypes: _openTypes,
         onOpenMap: () => setState(() => _tab = 1),
         onOpenDepartments: () => setState(() => _tab = 2)),
-      const ReportsMapScreen(reports: [], departments: [], onReportTap: null, available: false),
+      ReportsMapScreen(departments: _departments, repository: widget.repository),
       DepartmentsScreen(
         departments: _departments,
         onAdd: _createDepartment,
