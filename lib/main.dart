@@ -9,9 +9,22 @@ import 'package:fix_my_city_application/features/authentication/data/repositorie
 import 'package:fix_my_city_application/features/authentication/presentation/screens/login_screen.dart';
 import 'package:fix_my_city_application/features/authentication/presentation/screens/portal_screen.dart';
 import 'package:fix_my_city_application/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
-void main() {
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+}
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp();
+
+  FirebaseMessaging.onBackgroundMessage(
+    firebaseMessagingBackgroundHandler,
+  );
+
   runApp(const FixMyCityApp());
 }
 
