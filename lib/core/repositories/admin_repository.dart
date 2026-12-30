@@ -132,6 +132,54 @@ class AdminRepository {
     );
   }
 
+  Future<AdminReportMapResult> getReportMap({
+    required double minLatitude,
+    required double maxLatitude,
+    required double minLongitude,
+    required double maxLongitude,
+    int? status,
+    int? organizationId,
+    int? issueTypeId,
+    int? region,
+    int maxItems = 2000,
+  }) async {
+    final response = await ApiClient.instance.dio.get(
+      '/api/Admin/reports/map',
+      queryParameters: {
+        'MinLatitude': minLatitude,
+        'MaxLatitude': maxLatitude,
+        'MinLongitude': minLongitude,
+        'MaxLongitude': maxLongitude,
+        if (status != null) 'Status': status,
+        if (organizationId != null) 'OrganizationId': organizationId,
+        if (issueTypeId != null) 'IssueTypeId': issueTypeId,
+        if (region != null) 'Region': region,
+        'MaxItems': maxItems,
+      },
+    );
+
+    final data = response.data is Map ? response.data['data'] : null;
+    if (data is! Map || data['items'] is! List) {
+      throw const ApiException('تعذر قراءة مواقع البلاغات من الخادم.');
+    }
+
+    return AdminReportMapResult(
+      items: (data['items'] as List)
+          .whereType<Map>()
+          .map((item) => AdminMapReport.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
+      totalCount: int.tryParse('${data['totalCount']}') ?? 0,
+      isTruncated: data['isTruncated'] == true,
+    );
+  }
+
+  Future<Map<String, dynamic>> getAdminReportDetails(String reportId) async {
+    final response = await ApiClient.instance.dio.get(
+      '/api/Admin/reports/${Uri.encodeComponent(reportId)}',
+    );
+    return _object(response.data);
+  }
+
   Future<List<OrganizationManager>> getManagers(int organizationId) async {
     final response = await ApiClient.instance.dio.get(
       '$_organizations/$organizationId/manager',
