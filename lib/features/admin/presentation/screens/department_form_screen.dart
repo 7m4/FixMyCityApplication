@@ -52,7 +52,23 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
     super.dispose();
   }
 
-  Future<void> _selectManagers() async {
+  Future<void> _openManagers() async {
+    final existing = widget.existing;
+
+    if (existing != null) {
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DepartmentManagersScreen(
+            department: existing,
+            repository: widget.repository,
+            searchUser: widget.repository.searchManager,
+          ),
+        ),
+      );
+      return;
+    }
+
     final selected = await Navigator.push<List<OrganizationManager>>(
       context,
       MaterialPageRoute(
@@ -63,6 +79,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
         ),
       ),
     );
+
     if (!mounted || selected == null) return;
     setState(() {
       _managers
@@ -127,10 +144,10 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                   if (selected) { _regions.add(region.key); } else { _regions.remove(region.key); }
                 })),
           ]),
+          const SizedBox(height: AppSpacing.gap18),
+          const Text('مسؤولو المؤسسة', style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: AppSpacing.sm),
           if (widget.existing == null) ...[
-            const SizedBox(height: AppSpacing.gap18),
-            const Text('مسؤولو المؤسسة', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: AppSpacing.sm),
             if (_managers.isEmpty)
               const Text('لم يتم اختيار مسؤولين بعد.')
             else
@@ -147,11 +164,19 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                 ],
               ),
             OutlinedButton.icon(
-              onPressed: _saving ? null : _selectManagers,
+              onPressed: _saving ? null : _openManagers,
               icon: const Icon(Icons.person_add_alt_1),
               label: const Text('اختيار المسؤولين'),
             ),
-          ],
+          ] else
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _saving ? null : _openManagers,
+                icon: const Icon(Icons.manage_accounts_outlined),
+                label: const Text('إدارة المسؤولين'),
+              ),
+            ),
           const SizedBox(height: AppSpacing.gap18),
           const Text('أنواع البلاغات التابعة للقسم', style: TextStyle(fontWeight: FontWeight.bold)),
           if (types.isEmpty) const Text('أضف نوع بلاغ أولاً من شاشة إدارة أنواع البلاغات.')
