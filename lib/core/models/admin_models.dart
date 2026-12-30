@@ -150,3 +150,43 @@ class CityReport {
     this.date,
   );
 }
+
+
+class AdminMapReport {
+  const AdminMapReport({
+    required this.id,
+    required this.latitude,
+    required this.longitude,
+    required this.status,
+  });
+
+  final String id;
+  final double latitude;
+  final double longitude;
+  final int status;
+
+  bool get hasLocation =>
+      latitude.isFinite &&
+      longitude.isFinite &&
+      latitude.abs() <= 90 &&
+      longitude.abs() <= 180;
+
+  factory AdminMapReport.fromJson(Map<String, dynamic> json) => AdminMapReport(
+    id: json['id']?.toString() ?? '',
+    latitude: (json['latitude'] as num?)?.toDouble() ?? double.nan,
+    longitude: (json['longitude'] as num?)?.toDouble() ?? double.nan,
+    status: int.tryParse('${json['status']}') ?? -1,
+  );
+}
+
+class AdminReportMapResult {
+  const AdminReportMapResult({
+    required this.items,
+    required this.totalCount,
+    required this.isTruncated,
+  });
+
+  final List<AdminMapReport> items;
+  final int totalCount;
+  final bool isTruncated;
+}
