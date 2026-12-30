@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/theme/app_radius.dart';
 import 'package:fix_my_city_application/core/widgets/app_card.dart';
@@ -87,6 +88,8 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
             label: 'التقاط صورة بالكاميرا',
             onPressed: () => _choosePhoto(ImageSource.camera),
             outlined: true,
+            height: AppSizes.buttonHeight,
+            backgroundColor: AppColors.surface,
             alignLabelStart: true,
             trailing: SvgPicture.asset(
               'assets/figma/report_creation/camera_small.svg',
@@ -100,6 +103,7 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
           AppButton(
             label: 'اختيار صورة من المعرض',
             onPressed: () => _choosePhoto(ImageSource.gallery),
+            height: AppSizes.buttonHeight,
             alignLabelStart: true,
             trailing: const Icon(
               Icons.photo_library_outlined,
