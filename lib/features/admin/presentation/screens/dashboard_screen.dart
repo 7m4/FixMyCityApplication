@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_application/core/models/admin_models.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_dashboard_summary.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
 

@@ -5,8 +5,8 @@ import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
 import 'package:fix_my_city_application/core/widgets/app_button.dart';
-import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
-import 'package:fix_my_city_application/features/admin/data/repositories/admin_repository.dart';
+import 'package:fix_my_city_application/core/models/admin_models.dart';
+import 'package:fix_my_city_application/core/repositories/admin_repository.dart';
 import 'package:fix_my_city_application/features/admin/logic/admin_form_rules.dart';
 
 class DepartmentFormScreen extends StatefulWidget {

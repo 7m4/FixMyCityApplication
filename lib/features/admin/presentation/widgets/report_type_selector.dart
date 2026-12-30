@@ -1,7 +1,7 @@
 // عنصر عرض قابل لإعادة الاستخدام ضمن مدير النظام؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_application/core/models/admin_models.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 
 class ReportTypeSelector extends StatelessWidget {

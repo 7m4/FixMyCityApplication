@@ -2,7 +2,7 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 
-import 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
+import 'package:fix_my_city_application/core/models/creation_options.dart';
 
 /// مسودة بلاغ واحدة في الذاكرة، مشتركة بين جميع خطوات النموذج.
 /// لا يتم إرسالها إلى الخادم إلا عند الضغط على زر الإرسال.

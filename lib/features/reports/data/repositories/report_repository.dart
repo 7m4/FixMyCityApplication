@@ -1,15 +1,15 @@
 // Repository المواطن: كل ميثود تربط عملية من التطبيق بـ Endpoint في الخادم.
 import 'dart:typed_data';
 
-import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
-import 'package:fix_my_city_application/features/reports/data/models/report_statistics.dart';
+import 'package:fix_my_city_application/core/models/admin_models.dart';
+import 'package:fix_my_city_application/core/models/report_statistics.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:fix_my_city_application/core/network/api_client.dart';
-import 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
-import 'package:fix_my_city_application/features/reports/data/models/user_report_list_item.dart';
-export 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
-export 'package:fix_my_city_application/features/reports/data/models/user_report_list_item.dart';
+import 'package:fix_my_city_application/core/models/creation_options.dart';
+import 'package:fix_my_city_application/core/models/user_report_list_item.dart';
+export 'package:fix_my_city_application/core/models/creation_options.dart';
+export 'package:fix_my_city_application/core/models/user_report_list_item.dart';
 
 class ReportRepository {
   const ReportRepository();

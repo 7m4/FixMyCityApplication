@@ -12,7 +12,7 @@ import 'package:fix_my_city_application/features/employee/data/employee_reports_
 import 'package:fix_my_city_application/features/employee/logic/controllers/report_action_rules.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/report_action_fields.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/transfer_report_card.dart';
-import 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
+import 'package:fix_my_city_application/core/models/creation_options.dart';
 
 class TransferReportScreen extends StatefulWidget {
   const TransferReportScreen({

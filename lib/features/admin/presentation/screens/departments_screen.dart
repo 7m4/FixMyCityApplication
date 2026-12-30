@@ -6,7 +6,7 @@ import 'package:fix_my_city_application/core/theme/app_radius.dart';
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_application/core/models/admin_models.dart';
 import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
 
 class DepartmentsScreen extends StatefulWidget {

@@ -95,7 +95,7 @@ _options = const CreationOptionsController().load(widget.draft.location!);
 - تسجيل الدخول/إدارة الحساب: `authentication/data/repositories/auth_repository.dart`
 - إنشاء بلاغ وتفاصيل المواطن: `reports/data/repositories/report_repository.dart`
 - بلاغات المؤسسة والحالة والتكرار: `employee/data/organization_report_repository.dart`
-- إدارة الجهات والأنواع والمسؤولين: `admin/data/repositories/admin_repository.dart`
+- إدارة الجهات والأنواع والمسؤولين: `core/repositories/admin_repository.dart`
 - الإشعارات: `notifications/data/repositories/notifications_repository.dart`
 
 ## 5. قواعد Dart المهمة

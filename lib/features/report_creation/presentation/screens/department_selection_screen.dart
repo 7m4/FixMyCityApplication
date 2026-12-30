@@ -6,7 +6,7 @@ import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/app_button.dart';
 import 'package:fix_my_city_application/core/widgets/app_message_state.dart';
-import 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
+import 'package:fix_my_city_application/core/models/creation_options.dart';
 import 'package:fix_my_city_application/features/report_creation/data/models/report_draft.dart';
 import 'package:fix_my_city_application/features/report_creation/logic/controllers/creation_options_controller.dart';
 import 'package:fix_my_city_application/features/report_creation/presentation/widgets/department_option_tile.dart';

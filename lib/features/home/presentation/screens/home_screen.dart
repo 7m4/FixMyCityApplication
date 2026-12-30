@@ -2,7 +2,7 @@
 import 'package:fix_my_city_application/core/widgets/app_card.dart';
 import 'package:fix_my_city_application/core/widgets/section_title.dart';
 import 'package:fix_my_city_application/features/home/presentation/widgets/report_list_item_row.dart';
-import 'package:fix_my_city_application/features/reports/data/models/report_statistics.dart';
+import 'package:fix_my_city_application/core/models/report_statistics.dart';
 import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';

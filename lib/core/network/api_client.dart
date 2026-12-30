@@ -5,15 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fix_my_city_application/core/services/secure_token_storage.dart';
 
-class ApiException implements Exception {
-  final String message;
-  final int? statusCode;
-
-  const ApiException(this.message, [this.statusCode]);
-
-  @override
-  String toString() => message;
-}
+export 'api_exception.dart';
 
 class ApiClient {
   ApiClient._();
