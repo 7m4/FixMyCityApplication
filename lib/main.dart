@@ -1,6 +1,8 @@
 // نقطة دخول التطبيق: إعداد الثيم واللغة وتحديد الشاشة المناسبة عند التشغيل.
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 import 'package:fix_my_city_application/core/network/api_client.dart';
 import 'package:fix_my_city_application/core/services/secure_token_storage.dart';
@@ -11,8 +13,25 @@ import 'package:fix_my_city_application/features/authentication/presentation/scr
 import 'package:fix_my_city_application/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:fix_my_city_application/features/onboarding/presentation/screens/welcome_screen.dart';
 
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  try {
+    await Firebase.initializeApp();
+  } catch (error) {
+    debugPrint('Firebase background initialization failed: $error');
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    await Firebase.initializeApp();
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  } catch (error) {
+    // The app can still run before the Firebase platform configuration is added.
+    debugPrint('Firebase initialization skipped: $error');
+  }
 
   runApp(const FixMyCityApp());
 }
