@@ -8,6 +8,7 @@ import 'package:fix_my_city_application/core/widgets/app_button.dart';
 import 'package:fix_my_city_application/core/models/admin_models.dart';
 import 'package:fix_my_city_application/core/repositories/admin_repository.dart';
 import 'package:fix_my_city_application/features/admin/logic/admin_form_rules.dart';
+import 'package:fix_my_city_application/features/admin/logic/controllers/department_form_controller.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/department_managers_screen.dart';
 
 class DepartmentFormScreen extends StatefulWidget {
@@ -21,6 +22,7 @@ class DepartmentFormScreen extends StatefulWidget {
 
 class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   final _formKey = GlobalKey<FormState>();
+  late final DepartmentFormController _controller;
   late final TextEditingController _name;
   late final TextEditingController _description;
   final _managers = <OrganizationManager>[];
@@ -33,6 +35,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   @override
   void initState() {
     super.initState();
+    _controller = DepartmentFormController(widget.repository);
     final existing = widget.existing;
     _name = TextEditingController(text: existing?.name ?? '');
     _description = TextEditingController(text: existing?.description ?? '');
@@ -75,17 +78,14 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
     }
     setState(() { _saving = true; _error = null; });
     try {
-      final existing = widget.existing;
-      if (existing == null) {
-        await widget.repository.createOrganization(
-          name: _name.text, description: _description.text,
-          regions: _regions.toList()..sort(), issueIds: _issueIds.toList()..sort(),
-          managerIds: _managers.map((manager) => manager.userId).toList(),
-        );
-      } else {
-        await widget.repository.updateOrganization(existing.id, name: _name.text,
-          description: _description.text, regions: _regions.toList()..sort(), issueIds: _issueIds.toList()..sort());
-      }
+      await _controller.save(
+        existing: widget.existing,
+        name: _name.text,
+        description: _description.text,
+        regions: _regions.toList()..sort(),
+        issueIds: _issueIds.toList()..sort(),
+        managerIds: _managers.map((manager) => manager.userId).toList(),
+      );
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
