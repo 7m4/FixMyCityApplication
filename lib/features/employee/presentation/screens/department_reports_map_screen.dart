@@ -183,23 +183,6 @@ class _DepartmentReportsMapScreenState extends State<DepartmentReportsMapScreen>
                       ? null
                       : _visibleReports.first.id;
                 }),
-                selectedColor: AppColors.primary,
-                backgroundColor: AppColors.white,
-                showCheckmark: false,
-                labelStyle: TextStyle(
-                  color: _statusFilter == status
-                      ? AppColors.white
-                      : AppColors.text,
-                  fontSize: AppFontSizes.micro,
-                  fontWeight: FontWeight.w600,
-                ),
-                shape: StadiumBorder(
-                  side: BorderSide(
-                    color: _statusFilter == status
-                        ? AppColors.primary
-                        : AppColors.border,
-                  ),
-                ),
               ),
             ),
         ],
