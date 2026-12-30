@@ -8,6 +8,7 @@ import 'package:fix_my_city_application/core/theme/app_theme.dart';
 import 'package:fix_my_city_application/core/repositories/auth_repository.dart';
 import 'package:fix_my_city_application/features/authentication/presentation/screens/login_screen.dart';
 import 'package:fix_my_city_application/features/authentication/presentation/screens/portal_screen.dart';
+import 'package:fix_my_city_application/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:fix_my_city_application/features/onboarding/presentation/screens/welcome_screen.dart';
 
 Future<void> main() async {
@@ -64,9 +65,7 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   Widget build(BuildContext context) {
-    if (_checking) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
+    if (_checking) return const SplashScreen();
 
     if (_isAuthenticated) return const PortalScreen();
 
@@ -187,5 +186,5 @@ class _ServerConfigurationGateState extends State<ServerConfigurationGate> {
   @override
   Widget build(BuildContext context) => _ready
       ? const AuthGate(loadBaseUrlFirst: false)
-      : const Scaffold(body: Center(child: CircularProgressIndicator()));
+      : const SplashScreen();
 }
