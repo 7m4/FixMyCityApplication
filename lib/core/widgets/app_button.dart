@@ -1,4 +1,4 @@
-// عنصر عرض قابل لإعادة الاستخدام ضمن التطبيق؛ يستقبل مدخلاته عبر Constructor.
+// زر موحد لجميع الشاشات؛ لا تنشئ أزراراً بديلة داخل features.
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
@@ -6,14 +6,14 @@ import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_radius.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 
-/// الزر الموحد للتطبيق: يختار النوع المعَبّأ أو المحدد بالإطار، ويعرض مؤشر التحميل.
-/// زر موحد يعرض حالة التحميل ويمنع النقر المتكرر.
 class AppButton extends StatelessWidget {
   const AppButton({
     required this.label,
     required this.onPressed,
     this.outlined = false,
     this.icon,
+    this.trailing,
+    this.alignLabelStart = false,
     this.height = AppSizes.defaultButtonHeight,
     this.isLoading = false,
     this.backgroundColor,
@@ -26,6 +26,8 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool outlined;
   final IconData? icon;
+  final Widget? trailing;
+  final bool alignLabelStart;
   final double height;
   final bool isLoading;
   final Color? backgroundColor;
@@ -34,8 +36,7 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final busy = isLoading;
-    final child = busy
+    final child = isLoading
         ? const SizedBox(
             width: AppSizes.size24,
             height: AppSizes.size24,
@@ -44,57 +45,70 @@ class AppButton extends StatelessWidget {
               strokeWidth: 2.5,
             ),
           )
-        : Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: AppSizes.size18),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  style:
-                      textStyle ?? const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          );
-    // منع النقر المتكرر أثناء انتظار الطلب.
-    final callback = busy ? null : onPressed;
+        : alignLabelStart
+            ? Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.start,
+                      style: textStyle ??
+                          const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    trailing!,
+                  ],
+                ],
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: AppSizes.size18),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: textStyle ??
+                          const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    trailing!,
+                  ],
+                ],
+              );
+
+    final callback = isLoading ? null : onPressed;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radius ?? AppRadius.md),
+    );
+
     return SizedBox(
       width: double.infinity,
       height: height,
       child: outlined
           ? OutlinedButton(
               onPressed: callback,
-              style: radius == null && backgroundColor == null
-                  ? null
-                  : OutlinedButton.styleFrom(
-                      backgroundColor: backgroundColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          radius ?? AppRadius.md,
-                        ),
-                      ),
-                    ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: backgroundColor,
+                shape: shape,
+              ),
               child: child,
             )
           : ElevatedButton(
               onPressed: callback,
-              style: backgroundColor == null && radius == null
-                  ? null
-                  : ElevatedButton.styleFrom(
-                      backgroundColor: backgroundColor,
-                      disabledBackgroundColor: backgroundColor?.withValues(
-                        alpha: 0.6,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          radius ?? AppRadius.md,
-                        ),
-                      ),
-                    ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: backgroundColor,
+                disabledBackgroundColor:
+                    backgroundColor?.withValues(alpha: 0.6),
+                shape: shape,
+              ),
               child: child,
             ),
     );

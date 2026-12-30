@@ -15,6 +15,7 @@ import 'package:fix_my_city_application/features/employee/presentation/screens/d
 import 'package:fix_my_city_application/features/employee/presentation/screens/report_details_screen.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/transfer_report_screen.dart';
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_application/features/employee/logic/employee_report_mapper.dart';
 
 class EmployeeShell extends StatefulWidget {
   const EmployeeShell({super.key});
@@ -46,33 +47,6 @@ class _EmployeeShellState extends State<EmployeeShell> {
     _loadReports();
   }
 
-  EmployeeReport _fromJson(
-    Map<String, dynamic> row, {
-    List<String> history = const [],
-  }) {
-    final label = shared.reportStatusLabel(row['status']);
-    return EmployeeReport(
-      id: row['id'].toString(),
-      trackingNumber: row['trackingNumber']?.toString(),
-      title: (row['issueTypeName'] ?? 'بلاغ رقم ${row['trackingNumber']}')
-          .toString(),
-      description: (row['description'] ?? '').toString(),
-      location: (row['address'] ?? row['location'])?.toString() ??
-          (row['latitude'] == null ? 'غير متاح' : '${row['latitude']}, ${row['longitude']}'),
-      landmark: row['landmark']?.toString() ?? 'غير متاح',
-      date: (row['createdAt'] ?? '').toString(),
-      category: (row['issueTypeName'] ?? row['issueType'] ?? '').toString(),
-      latitude: double.tryParse(row['latitude']?.toString() ?? ''),
-      longitude: double.tryParse(row['longitude']?.toString() ?? ''),
-      status: label == 'قيد التنفيذ' ? 'قيد العمل' : label,
-      department: row['organizationName'] is String
-          ? row['organizationName'] as String
-          : 'غير محدد',
-      lastUpdated: (row['updatedAt'] ?? '').toString(),
-      actionHistory: List.of(history),
-    );
-  }
-
   Future<void> _loadReports({bool next = false}) async {
     setState(() {
       _loading = true;
@@ -84,7 +58,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
       if (!mounted) return;
       setState(() {
         if (!next) _reports.clear();
-        _reports.addAll(rows.map((row) => _fromJson(row)));
+        _reports.addAll(rows.map((row) => EmployeeReportMapper.fromJson(row)));
         for (final row in rows) {
           final id = int.tryParse('${row['issueType']}');
           final name = row['issueTypeName']?.toString().trim();
@@ -121,7 +95,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
       }
       if (!mounted) return;
       setState(() {
-        _selectedReport = _fromJson(
+        _selectedReport = EmployeeReportMapper.fromJson(
           detail,
           history: history
               .map(

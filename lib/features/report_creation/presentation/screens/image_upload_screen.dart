@@ -5,12 +5,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/theme/app_radius.dart';
-import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/widgets/app_card.dart';
-import 'package:fix_my_city_application/features/report_creation/presentation/widgets/report_step_scaffold.dart';
 import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/features/report_creation/presentation/widgets/report_step_scaffold.dart';
 import 'package:fix_my_city_application/features/report_creation/data/models/report_draft.dart';
 import 'package:fix_my_city_application/features/report_creation/logic/controllers/report_photo_controller.dart';
 import 'package:fix_my_city_application/features/report_creation/presentation/widgets/report_photo_card.dart';
@@ -31,8 +31,8 @@ class ImageUploadScreen extends StatefulWidget {
 
 class _ImageUploadScreenState extends State<ImageUploadScreen> {
   final _picker = ReportPhotoController();
-  // الصورة تبقى في المسودة حتى لو أُزيلت هذه الخطوة من شجرة الواجهات.
   XFile? get _photo => widget.draft.photo;
+
   Future<void> _choosePhoto(ImageSource source) async {
     try {
       final image = await _picker.pick(source);
@@ -84,21 +84,34 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
             onRemove: () => setState(() => widget.draft.photo = null),
           ),
           const SizedBox(height: AppSpacing.md),
-          _photoAction(
+          AppButton(
             label: 'التقاط صورة بالكاميرا',
-            source: ImageSource.camera,
+            onPressed: () => _choosePhoto(ImageSource.camera),
             outlined: true,
-            icon: SvgPicture.asset(
+            height: AppSizes.buttonHeight,
+            backgroundColor: AppColors.surface,
+            alignLabelStart: true,
+            trailing: SvgPicture.asset(
               'assets/figma/report_creation/camera_small.svg',
+            ),
+            textStyle: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: AppFontSizes.bodySmall,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          _photoAction(
+          AppButton(
             label: 'اختيار صورة من المعرض',
-            source: ImageSource.gallery,
-            icon: const Icon(
+            onPressed: () => _choosePhoto(ImageSource.gallery),
+            height: AppSizes.buttonHeight,
+            alignLabelStart: true,
+            trailing: const Icon(
               Icons.photo_library_outlined,
               color: AppColors.white,
+            ),
+            textStyle: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: AppFontSizes.bodySmall,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -136,7 +149,6 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          // التصميم الأصلي لا يحتوي زر متابعة قبل إرفاق الصورة؛ الخادم يحتاجها.
           if (_photo != null)
             AppButton(
               label: 'متابعة',
@@ -151,41 +163,6 @@ class _ImageUploadScreenState extends State<ImageUploadScreen> {
             ),
         ],
       ),
-    );
-  }
-
-  // عناوين الأزرار على اليمين والأيقونة على اليسار كما في Figma.
-  Widget _photoAction({
-    required String label,
-    required ImageSource source,
-    required Widget icon,
-    bool outlined = false,
-  }) {
-    final child = Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: AppFontSizes.bodySmall,
-            ),
-          ),
-        ),
-        icon,
-      ],
-    );
-    return SizedBox(
-      height: AppSizes.buttonHeight,
-      child: outlined
-          ? OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.surface,
-              ),
-              onPressed: () => _choosePhoto(source),
-              child: child,
-            )
-          : ElevatedButton(onPressed: () => _choosePhoto(source), child: child),
     );
   }
 }

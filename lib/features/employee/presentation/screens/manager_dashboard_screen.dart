@@ -5,6 +5,7 @@ import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/portal_header.dart';
+import 'package:fix_my_city_application/core/widgets/app_choice_chip.dart';
 import 'package:fix_my_city_application/core/repositories/auth_repository.dart';
 import 'package:fix_my_city_application/core/models/employee_report.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/dashboard_summary_card.dart';
@@ -150,21 +151,10 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
   Widget _issueChip(String label, bool selected, VoidCallback onTap) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: AppSpacing.gap7),
-      child: ChoiceChip(
+      child: AppChoiceChip(
         label: Text(label),
         selected: selected,
         onSelected: (_) => onTap(),
-        selectedColor: AppColors.primary,
-        backgroundColor: AppColors.white,
-        showCheckmark: false,
-        labelStyle: TextStyle(
-          color: selected ? AppColors.white : AppColors.text,
-          fontSize: AppFontSizes.micro,
-          fontWeight: FontWeight.w600,
-        ),
-        shape: StadiumBorder(
-          side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
-        ),
       ),
     );
   }
@@ -177,25 +167,12 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
           final selected = widget.selectedStatus == filter.$1;
           return Padding(
             padding: const EdgeInsetsDirectional.only(end: 7),
-            child: ChoiceChip(
+            child: AppChoiceChip(
               label: Text(filter.$2),
               selected: selected,
               onSelected: (_) {
                 if (!selected) widget.onStatusSelected(filter.$1);
               },
-              selectedColor: AppColors.primary,
-              backgroundColor: AppColors.white,
-              labelStyle: TextStyle(
-                color: selected ? AppColors.white : AppColors.text,
-                fontSize: AppFontSizes.micro,
-                fontWeight: FontWeight.w600,
-              ),
-              shape: StadiumBorder(
-                side: BorderSide(
-                  color: selected ? AppColors.primary : AppColors.border,
-                ),
-              ),
-              showCheckmark: false,
             ),
           );
         }).toList(),

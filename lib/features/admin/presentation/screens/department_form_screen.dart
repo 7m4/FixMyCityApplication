@@ -5,9 +5,11 @@ import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
 import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/core/widgets/app_filter_chip.dart';
 import 'package:fix_my_city_application/core/models/admin_models.dart';
 import 'package:fix_my_city_application/core/repositories/admin_repository.dart';
 import 'package:fix_my_city_application/features/admin/logic/admin_form_rules.dart';
+import 'package:fix_my_city_application/features/admin/logic/controllers/department_form_controller.dart';
 import 'package:fix_my_city_application/features/admin/presentation/screens/department_managers_screen.dart';
 
 class DepartmentFormScreen extends StatefulWidget {
@@ -21,6 +23,7 @@ class DepartmentFormScreen extends StatefulWidget {
 
 class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   final _formKey = GlobalKey<FormState>();
+  late final DepartmentFormController _controller;
   late final TextEditingController _name;
   late final TextEditingController _description;
   final _managers = <OrganizationManager>[];
@@ -33,6 +36,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   @override
   void initState() {
     super.initState();
+    _controller = DepartmentFormController(widget.repository);
     final existing = widget.existing;
     _name = TextEditingController(text: existing?.name ?? '');
     _description = TextEditingController(text: existing?.description ?? '');
@@ -75,17 +79,14 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
     }
     setState(() { _saving = true; _error = null; });
     try {
-      final existing = widget.existing;
-      if (existing == null) {
-        await widget.repository.createOrganization(
-          name: _name.text, description: _description.text,
-          regions: _regions.toList()..sort(), issueIds: _issueIds.toList()..sort(),
-          managerIds: _managers.map((manager) => manager.userId).toList(),
-        );
-      } else {
-        await widget.repository.updateOrganization(existing.id, name: _name.text,
-          description: _description.text, regions: _regions.toList()..sort(), issueIds: _issueIds.toList()..sort());
-      }
+      await _controller.save(
+        existing: widget.existing,
+        name: _name.text,
+        description: _description.text,
+        regions: _regions.toList()..sort(),
+        issueIds: _issueIds.toList()..sort(),
+        managerIds: _managers.map((manager) => manager.userId).toList(),
+      );
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
@@ -121,7 +122,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
           const Text('المحافظات التي يغطيها القسم', style: TextStyle(fontWeight: FontWeight.bold)),
           Wrap(spacing: AppSpacing.gap7, children: [
             for (final region in regionNames.entries)
-              FilterChip(label: Text(region.value), selected: _regions.contains(region.key),
+              AppFilterChip(label: Text(region.value), selected: _regions.contains(region.key),
                 onSelected: _saving ? null : (selected) => setState(() {
                   if (selected) { _regions.add(region.key); } else { _regions.remove(region.key); }
                 })),
@@ -156,7 +157,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
           if (types.isEmpty) const Text('أضف نوع بلاغ أولاً من شاشة إدارة أنواع البلاغات.')
           else Wrap(spacing: AppSpacing.gap7, children: [
             for (final type in types)
-              FilterChip(label: Text(type.name), selected: _issueIds.contains(type.id),
+              AppFilterChip(label: Text(type.name), selected: _issueIds.contains(type.id),
                 onSelected: _saving ? null : (selected) => setState(() {
                   if (selected) { _issueIds.add(type.id); } else { _issueIds.remove(type.id); }
                 })),
