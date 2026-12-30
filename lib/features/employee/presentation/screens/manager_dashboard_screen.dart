@@ -155,17 +155,6 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
         label: Text(label),
         selected: selected,
         onSelected: (_) => onTap(),
-        selectedColor: AppColors.primary,
-        backgroundColor: AppColors.white,
-        showCheckmark: false,
-        labelStyle: TextStyle(
-          color: selected ? AppColors.white : AppColors.text,
-          fontSize: AppFontSizes.micro,
-          fontWeight: FontWeight.w600,
-        ),
-        shape: StadiumBorder(
-          side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
-        ),
       ),
     );
   }
@@ -184,19 +173,6 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
               onSelected: (_) {
                 if (!selected) widget.onStatusSelected(filter.$1);
               },
-              selectedColor: AppColors.primary,
-              backgroundColor: AppColors.white,
-              labelStyle: TextStyle(
-                color: selected ? AppColors.white : AppColors.text,
-                fontSize: AppFontSizes.micro,
-                fontWeight: FontWeight.w600,
-              ),
-              shape: StadiumBorder(
-                side: BorderSide(
-                  color: selected ? AppColors.primary : AppColors.border,
-                ),
-              ),
-              showCheckmark: false,
             ),
           );
         }).toList(),
