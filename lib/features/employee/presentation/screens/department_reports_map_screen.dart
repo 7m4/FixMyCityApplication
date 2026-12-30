@@ -10,6 +10,7 @@ import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/portal_header.dart';
+import 'package:fix_my_city_application/core/widgets/app_choice_chip.dart';
 import 'package:fix_my_city_application/features/employee/logic/employee_report_queries.dart';
 
 class DepartmentReportsMapScreen extends StatefulWidget {
@@ -173,7 +174,7 @@ class _DepartmentReportsMapScreenState extends State<DepartmentReportsMapScreen>
           for (final status in statuses)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: AppSpacing.gap7),
-              child: ChoiceChip(
+              child: AppChoiceChip(
                 label: Text(status),
                 selected: _statusFilter == status,
                 onSelected: (_) => setState(() {
