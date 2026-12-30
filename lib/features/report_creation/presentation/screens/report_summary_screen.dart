@@ -171,7 +171,7 @@ class ReportSummaryScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           AppButton(
             label: 'إرسال البلاغ',
-            loading: sending,
+            isLoading: sending,
             textStyle: AppTextStyles.reportButton,
             onPressed: sending || !draft.isComplete ? null : onSubmit,
           ),

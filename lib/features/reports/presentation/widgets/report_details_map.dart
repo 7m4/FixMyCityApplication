@@ -35,7 +35,7 @@ class ReportDetailsMap extends StatelessWidget {
           children: [
             TileLayer(
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.example.fix_my_city',
+              userAgentPackageName: 'com.example.fix_my_city_application',
             ),
             MarkerLayer(markers: [
               Marker(point: point, width: AppSizes.size48, height: AppSizes.size48,

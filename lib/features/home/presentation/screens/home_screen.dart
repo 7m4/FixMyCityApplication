@@ -3,14 +3,15 @@ import 'package:fix_my_city_application/core/widgets/app_card.dart';
 import 'package:fix_my_city_application/core/widgets/section_title.dart';
 import 'package:fix_my_city_application/features/home/presentation/widgets/report_list_item_row.dart';
 import 'package:fix_my_city_application/core/models/report_statistics.dart';
+import 'package:fix_my_city_application/core/models/user_report_list_item.dart';
 import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
+import 'package:fix_my_city_application/core/repositories/auth_repository.dart';
+import 'package:fix_my_city_application/core/repositories/report_repository.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -46,14 +47,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void _loadStatistics() {
     setState(() {
       _statistics = ReportRepository().getStatistics();
-    });
-  }
-
-  void _loadRecentReports() {
-    setState(() {
-      _recentReports =
-          widget.loadRecent?.call() ??
-          const ReportRepository().getMyReports(page: 1, size: 3);
     });
   }
 
@@ -105,10 +98,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      snapshot.error?.toString() ?? 'تعذر تحميل أنواع البلاغات',
+                      snapshot.error?.toString() ?? 'تعذر تحميل الإحصائيات',
                     ),
                     TextButton(
-                      onPressed: () => _loadStatistics(),
+                      onPressed: _loadStatistics,
                       child: const Text('إعادة المحاولة'),
                     ),
                   ],
@@ -146,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: AppColors.white,
                               fontWeight: FontWeight(700),
                             ),
-                            "${statisticsData.completedReports + statisticsData.rejectedReports} مُنجز",
+                            "${statisticsData.completedReports} مُنجز",
                           ),
                         ),
                       ),
@@ -184,10 +177,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      snapshot.error?.toString() ?? 'تعذر تحميل أنواع البلاغات',
+                      snapshot.error?.toString() ?? 'تعذر تحميل البلاغات',
                     ),
                     TextButton(
-                      onPressed: () => _loadStatistics(),
+                      onPressed: () => setState(() {
+                        _recentReports =
+                            widget.loadRecent?.call() ??
+                            const ReportRepository().getMyReports(page: 1, size: 3);
+                      }),
                       child: const Text('إعادة المحاولة'),
                     ),
                   ],
@@ -200,10 +197,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.gap22),
                   child: ReportListItemRow(
-                    issueType: "${r.issueTypeId}", // أو r.title حسب اسم الحقل في UserReportListItem
+                    issueType: r.issueTypeId.toString()
                     trackingNumber: r.trackingNumber,
-                    dateTime: r.createdAt.toString(),
-                    status: r.status,
+                    dateTime: r.formattedDate,
+                    status: r.statusLabel,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(

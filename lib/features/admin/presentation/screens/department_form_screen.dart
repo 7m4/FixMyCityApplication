@@ -8,6 +8,7 @@ import 'package:fix_my_city_application/core/widgets/app_button.dart';
 import 'package:fix_my_city_application/core/models/admin_models.dart';
 import 'package:fix_my_city_application/core/repositories/admin_repository.dart';
 import 'package:fix_my_city_application/features/admin/logic/admin_form_rules.dart';
+import 'package:fix_my_city_application/features/admin/presentation/screens/department_managers_screen.dart';
 
 class DepartmentFormScreen extends StatefulWidget {
   const DepartmentFormScreen({super.key, this.existing, this.repository = const AdminRepository()});
@@ -22,7 +23,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _description;
-  final _manager = TextEditingController();
+  final _managers = <OrganizationManager>[];
   late final Set<int> _regions;
   late final Set<int> _issueIds;
   late Future<List<ReportType>> _types;
@@ -44,8 +45,26 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   void dispose() {
     _name.dispose();
     _description.dispose();
-    _manager.dispose();
     super.dispose();
+  }
+
+  Future<void> _selectManagers() async {
+    final selected = await Navigator.push<List<OrganizationManager>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DepartmentManagersScreen(
+          repository: widget.repository,
+          searchUser: widget.repository.searchManager,
+          selectedManagers: List.of(_managers),
+        ),
+      ),
+    );
+    if (!mounted || selected == null) return;
+    setState(() {
+      _managers
+        ..clear()
+        ..addAll(selected);
+    });
   }
 
   Future<void> _save() async {
@@ -61,7 +80,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
         await widget.repository.createOrganization(
           name: _name.text, description: _description.text,
           regions: _regions.toList()..sort(), issueIds: _issueIds.toList()..sort(),
-          managerId: _manager.text.trim().isEmpty ? null : _manager.text.trim(),
+          managerIds: _managers.map((manager) => manager.userId).toList(),
         );
       } else {
         await widget.repository.updateOrganization(existing.id, name: _name.text,
@@ -109,11 +128,28 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
           ]),
           if (widget.existing == null) ...[
             const SizedBox(height: AppSpacing.gap18),
-            TextFormField(controller: _manager, enabled: !_saving, textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(labelText: 'معرّف المستخدم المسؤول (اختياري)', hintText: 'User ID (GUID)'),
-              validator: (value) => (value ?? '').trim().isEmpty || AdminFormRules.isGuid(value!)
-                ? null : 'أدخل معرّف المستخدم الصحيح'),
-            const Text('يمكن تعيين المسؤول لاحقًا. البحث بالرقم الوطني غير متاح حاليًا.'),
+            const Text('مسؤولو المؤسسة', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: AppSpacing.sm),
+            if (_managers.isEmpty)
+              const Text('لم يتم اختيار مسؤولين بعد.')
+            else
+              Wrap(
+                spacing: AppSpacing.gap7,
+                children: [
+                  for (final manager in _managers)
+                    Chip(
+                      label: Text(manager.fullName),
+                      onDeleted: _saving
+                          ? null
+                          : () => setState(() => _managers.remove(manager)),
+                    ),
+                ],
+              ),
+            OutlinedButton.icon(
+              onPressed: _saving ? null : _selectManagers,
+              icon: const Icon(Icons.person_add_alt_1),
+              label: const Text('اختيار المسؤولين'),
+            ),
           ],
           const SizedBox(height: AppSpacing.gap18),
           const Text('أنواع البلاغات التابعة للقسم', style: TextStyle(fontWeight: FontWeight.bold)),

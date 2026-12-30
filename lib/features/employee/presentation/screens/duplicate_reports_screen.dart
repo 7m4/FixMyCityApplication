@@ -1,9 +1,9 @@
 // مراجعة البلاغات المحتمل تكرارها أو المرتبطة، وتحديث العلاقة باستخدام Repository.
 import 'package:material_ui/material_ui.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
-import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart' as shared;
+import 'package:fix_my_city_application/core/models/employee_report.dart';
+import 'package:fix_my_city_application/core/repositories/organization_report_repository.dart';
+import 'package:fix_my_city_application/core/repositories/report_repository.dart' as shared;
 import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart' as citizen;
 import 'package:fix_my_city_application/features/employee/presentation/widgets/duplicate_report_cards.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
@@ -17,7 +17,7 @@ class DuplicateReportsScreen extends StatefulWidget {
     this.repository = const OrganizationReportRepository(),
   });
 
-  final SampleReport report;
+  final EmployeeReport report;
   final OrganizationReportRepository repository;
 
   @override
@@ -52,12 +52,12 @@ class _DuplicateReportsScreenState extends State<DuplicateReportsScreen> {
     return _DuplicateData(details, parent, children, potential);
   }
 
-  SampleReport _candidate(Map<String, dynamic> row) => SampleReport(
+  EmployeeReport _candidate(Map<String, dynamic> row) => EmployeeReport(
     id: row['id'].toString(), trackingNumber: row['trackingNumber']?.toString(),
     title: row['issueTypeName']?.toString() ?? 'بلاغ رقم ${row['trackingNumber']}',
     description: row['description']?.toString() ?? '',
-    location: row['latitude'] == null ? 'افتح التفاصيل لعرض الموقع' : '${row['latitude']}, ${row['longitude']}', area: '', landmark: '',
-    date: row['createdAt']?.toString() ?? '', category: '', mapX: 0, mapY: 0,
+    location: row['latitude'] == null ? 'افتح التفاصيل لعرض الموقع' : '${row['latitude']}, ${row['longitude']}', landmark: row['landmark']?.toString() ?? 'غير متاح',
+    date: row['createdAt']?.toString() ?? '', category: '', latitude: double.tryParse(row['latitude']?.toString() ?? ''), longitude: double.tryParse(row['longitude']?.toString() ?? ''),
     status: shared.reportStatusLabel(row['status']), department: '',
   );
 

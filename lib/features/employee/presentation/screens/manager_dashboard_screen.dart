@@ -5,8 +5,8 @@ import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/portal_header.dart';
-import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/core/repositories/auth_repository.dart';
+import 'package:fix_my_city_application/core/models/employee_report.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/dashboard_summary_card.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/manager_report_card.dart';
 
@@ -17,12 +17,20 @@ class ManagerDashboardScreen extends StatefulWidget {
     this.onReportTap,
     required this.selectedStatus,
     required this.onStatusSelected,
+    this.issueTypes = const {},
+    this.selectedIssue,
+    this.onIssueSelected,
+    this.onRefresh,
   });
 
-  final List<SampleReport> reports;
-  final ValueChanged<SampleReport>? onReportTap;
+  final List<EmployeeReport> reports;
+  final ValueChanged<EmployeeReport>? onReportTap;
   final int? selectedStatus;
   final ValueChanged<int?> onStatusSelected;
+  final Map<int, String> issueTypes;
+  final int? selectedIssue;
+  final ValueChanged<int?>? onIssueSelected;
+  final VoidCallback? onRefresh;
 
   @override
   State<ManagerDashboardScreen> createState() => _ManagerDashboardScreenState();
@@ -55,6 +63,12 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
               const SizedBox(height: AppSpacing.gap22),
               _buildReportsTitle(),
               const SizedBox(height: AppSpacing.between),
+              const Text('نوع المشكلة', style: TextStyle(color: AppColors.text, fontSize: AppFontSizes.caption)),
+              const SizedBox(height: AppSpacing.sm),
+              _buildIssueFilters(),
+              const SizedBox(height: AppSpacing.between),
+              const Text('حالة البلاغ', style: TextStyle(color: AppColors.text, fontSize: AppFontSizes.caption)),
+              const SizedBox(height: AppSpacing.sm),
               _buildFilters(),
               const SizedBox(height: AppSpacing.gap14),
               _buildReportsCount(),
@@ -99,14 +113,57 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
   }
 
   Widget _buildReportsTitle() {
-    return const Align(
-      alignment: Alignment.centerRight,
-      child: Text(
-        'قائمة البلاغات',
-        style: TextStyle(
-          color: AppColors.navy,
-          fontSize: AppFontSizes.title,
-          fontWeight: FontWeight.bold,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        const Text(
+          'قائمة البلاغات',
+          style: TextStyle(
+            color: AppColors.navy,
+            fontSize: AppFontSizes.title,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        IconButton(
+          onPressed: onRefresh,
+          icon: const Icon(Icons.refresh, color: AppColors.navy),
+          tooltip: 'تحديث البلاغات',
+        ),
+      ],
+    );
+  }
+
+  Widget _buildIssueFilters() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          _issueChip('جميع الأنواع', selectedIssue == null, () => onIssueSelected?.call(null)),
+          for (final issue in issueTypes.entries)
+            _issueChip(issue.value, selectedIssue == issue.key,
+                () => onIssueSelected?.call(issue.key)),
+        ],
+      ),
+    );
+  }
+
+  Widget _issueChip(String label, bool selected, VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.gap7),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => onTap(),
+        selectedColor: AppColors.primary,
+        backgroundColor: AppColors.white,
+        showCheckmark: false,
+        labelStyle: TextStyle(
+          color: selected ? AppColors.white : AppColors.text,
+          fontSize: AppFontSizes.micro,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: StadiumBorder(
+          side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
         ),
       ),
     );

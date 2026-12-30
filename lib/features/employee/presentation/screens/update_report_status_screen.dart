@@ -8,8 +8,8 @@ import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/app_button.dart';
 import 'package:fix_my_city_application/core/widgets/portal_header.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
-import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
+import 'package:fix_my_city_application/core/models/employee_report.dart';
+import 'package:fix_my_city_application/core/repositories/organization_report_repository.dart';
 import 'package:fix_my_city_application/features/employee/logic/controllers/report_action_rules.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/report_action_fields.dart';
 import 'package:fix_my_city_application/features/employee/presentation/widgets/update_report_status_card.dart';
@@ -23,7 +23,7 @@ class UpdateReportStatusScreen extends StatefulWidget {
     this.repository = const OrganizationReportRepository(),
   });
 
-  final SampleReport report;
+  final EmployeeReport report;
   final OrganizationReportRepository repository;
   final void Function(String status, String notes, String rejectionReason) onSave;
   final VoidCallback onCancel;

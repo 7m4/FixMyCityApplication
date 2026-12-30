@@ -6,11 +6,12 @@ import 'package:fix_my_city_application/features/home/presentation/screens/profi
 import 'package:fix_my_city_application/features/employee/presentation/screens/duplicate_reports_screen.dart';
 import 'package:fix_my_city_application/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/update_report_status_screen.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
-import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart' as shared;
+import 'package:fix_my_city_application/core/models/employee_report.dart';
+import 'package:fix_my_city_application/core/repositories/organization_report_repository.dart';
+import 'package:fix_my_city_application/core/repositories/report_repository.dart' as shared;
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/manager_dashboard_screen.dart';
+import 'package:fix_my_city_application/features/employee/presentation/screens/department_reports_map_screen.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/report_details_screen.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/transfer_report_screen.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
@@ -25,7 +26,7 @@ class EmployeeShell extends StatefulWidget {
 
 class _EmployeeShellState extends State<EmployeeShell> {
   int _tab = 0;
-  SampleReport? _selectedReport;
+  EmployeeReport? _selectedReport;
   Map<String, dynamic>? _selectedDetails;
   bool _openingTransfer = false;
   int? _potentialCount;
@@ -34,7 +35,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
   final Map<int, String> _knownIssues = {};
 
   final _repository = const OrganizationReportRepository();
-  final List<SampleReport> _reports = [];
+  final List<EmployeeReport> _reports = [];
   bool _loading = true;
   String? _error;
   int _page = 1;
@@ -46,30 +47,28 @@ class _EmployeeShellState extends State<EmployeeShell> {
     _loadReports();
   }
 
-  SampleReport _fromJson(
+  EmployeeReport _fromJson(
     Map<String, dynamic> row, {
     List<String> history = const [],
   }) {
     final label = shared.reportStatusLabel(row['status']);
-    return SampleReport(
+    return EmployeeReport(
       id: row['id'].toString(),
       trackingNumber: row['trackingNumber']?.toString(),
       title: (row['issueTypeName'] ?? 'بلاغ رقم ${row['trackingNumber']}')
           .toString(),
       description: (row['description'] ?? '').toString(),
-      location: row['latitude'] == null
-          ? 'غير متاح'
-          : '${row['latitude']}, ${row['longitude']}',
-      area: 'غير محدد',
-      landmark: 'غير متاح',
+      location: (row['address'] ?? row['location'])?.toString() ??
+          (row['latitude'] == null ? 'غير متاح' : '${row['latitude']}, ${row['longitude']}'),
+      landmark: row['landmark']?.toString() ?? 'غير متاح',
       date: (row['createdAt'] ?? '').toString(),
       category: (row['issueTypeName'] ?? row['issueType'] ?? '').toString(),
-      mapX: 0,
-      mapY: 0,
+      latitude: double.tryParse(row['latitude']?.toString() ?? ''),
+      longitude: double.tryParse(row['longitude']?.toString() ?? ''),
       status: label == 'قيد التنفيذ' ? 'قيد العمل' : label,
       department: row['organizationName'] is String
           ? row['organizationName'] as String
-          : 'المؤسسة الحالية',
+          : 'غير محدد',
       lastUpdated: (row['updatedAt'] ?? '').toString(),
       actionHistory: List.of(history),
     );
@@ -89,7 +88,10 @@ class _EmployeeShellState extends State<EmployeeShell> {
         _reports.addAll(rows.map((row) => _fromJson(row)));
         for (final row in rows) {
           final id = int.tryParse('${row['issueType']}');
-          if (id != null) _knownIssues.putIfAbsent(id, () => 'نوع المشكلة $id');
+          final name = row['issueTypeName']?.toString().trim();
+          if (id != null && name != null && name.isNotEmpty) {
+            _knownIssues[id] = name;
+          }
         }
         _page = page;
         _hasMore = rows.length == 20;
@@ -101,7 +103,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
     }
   }
 
-  Future<void> _openReport(SampleReport report) async {
+  Future<void> _openReport(EmployeeReport report) async {
     setState(() {
       _loading = true;
       _error = null;
@@ -148,12 +150,12 @@ class _EmployeeShellState extends State<EmployeeShell> {
   bool get _hasChildren => (int.tryParse('${_selectedDetails?['linkedReportsCount']}') ?? 0) > 0;
   bool get _canReview => _linked || _hasChildren || _selectedReport?.status == 'جديد';
 
-  Future<void> _refreshAfterChange(SampleReport report) async {
+  Future<void> _refreshAfterChange(EmployeeReport report) async {
     await _loadReports();
     if (mounted) await _openReport(report);
   }
 
-  Future<void> _openStatus(SampleReport report) async {
+  Future<void> _openStatus(EmployeeReport report) async {
     final saved = await Navigator.push<bool>(context, MaterialPageRoute(
       builder: (context) => Scaffold(body: SafeArea(child: UpdateReportStatusScreen(
         report: report, onSave: (_, _, _) => Navigator.pop(context, true),
@@ -165,14 +167,14 @@ class _EmployeeShellState extends State<EmployeeShell> {
     await _refreshAfterChange(report);
   }
 
-  Future<void> _openDuplicates(SampleReport report) async {
+  Future<void> _openDuplicates(EmployeeReport report) async {
     await Navigator.push<void>(context, MaterialPageRoute(
       builder: (_) => DuplicateReportsScreen(report: report),
     ));
     if (mounted) await _refreshAfterChange(report);
   }
 
-  Future<void> _openTransfer(SampleReport report) async {
+  Future<void> _openTransfer(EmployeeReport report) async {
     if (_openingTransfer) return;
     setState(() => _openingTransfer = true);
     try {
@@ -238,19 +240,6 @@ class _EmployeeShellState extends State<EmployeeShell> {
     final pages = [
       Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-            child: Row(children: [
-              Expanded(child: DropdownButtonFormField<int>(
-                initialValue: _issueFilter ?? 0, isExpanded: true,
-                decoration: const InputDecoration(labelText: 'نوع المشكلة'),
-                items: [const DropdownMenuItem<int>(value: 0, child: Text('جميع الأنواع')),
-                  for (final id in (_knownIssues.keys.toList()..sort())) DropdownMenuItem(value: id, child: Text(_knownIssues[id]!))],
-                onChanged: (id) { _issueFilter = id == 0 ? null : id; _loadReports(); },
-              )),
-              IconButton(onPressed: _loading ? null : () => _loadReports(), icon: const Icon(Icons.refresh), tooltip: 'تحديث البلاغات'),
-            ]),
-          ),
           Expanded(
             child: ManagerDashboardScreen(
               reports: _reports,
@@ -259,6 +248,13 @@ class _EmployeeShellState extends State<EmployeeShell> {
                 _statusFilter = status;
                 _loadReports();
               },
+              issueTypes: _knownIssues,
+              selectedIssue: _issueFilter,
+              onIssueSelected: (issue) {
+                _issueFilter = issue;
+                _loadReports();
+              },
+              onRefresh: _loading ? null : () => _loadReports(),
               onReportTap: _openReport,
             ),
           ),
@@ -269,9 +265,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
             ),
         ],
       ),
-      const Center(
-        child: Text('خريطة البلاغات غير متاحة حتى ربط الإحداثيات الفعلية.'),
-      ),
+      DepartmentReportsMapScreen(reports: _reports, onReportTap: _openReport),
       const NotificationsScreen(organizationMode: true),
       const ProfileScreen(),
     ];

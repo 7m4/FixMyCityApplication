@@ -7,7 +7,7 @@ import 'package:fix_my_city_application/core/theme/app_radius.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 
 /// الزر الموحد للتطبيق: يختار النوع المعَبّأ أو المحدد بالإطار، ويعرض مؤشر التحميل.
-/// PrimaryButton وCustomPrimaryButton واجهات قديمة تستدعي هذا العنصر للتوافق.
+/// زر موحد يعرض حالة التحميل ويمنع النقر المتكرر.
 class AppButton extends StatelessWidget {
   const AppButton({
     required this.label,
@@ -16,7 +16,6 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.height = AppSizes.defaultButtonHeight,
     this.isLoading = false,
-    this.loading = false,
     this.backgroundColor,
     this.textStyle,
     this.radius,
@@ -29,15 +28,13 @@ class AppButton extends StatelessWidget {
   final IconData? icon;
   final double height;
   final bool isLoading;
-  final bool loading;
   final Color? backgroundColor;
   final TextStyle? textStyle;
   final double? radius;
 
   @override
   Widget build(BuildContext context) {
-    // الحقلان موجودان للتوافق مع الشاشات القديمة. كلاهما يعني أن الطلب جارٍ.
-    final busy = isLoading || loading;
+    final busy = isLoading;
     final child = busy
         ? const SizedBox(
             width: AppSizes.size24,

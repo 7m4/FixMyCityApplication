@@ -5,25 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fix_my_city_application/core/network/api_client.dart';
 import 'package:fix_my_city_application/core/services/secure_token_storage.dart';
 import 'package:fix_my_city_application/core/theme/app_theme.dart';
-import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
+import 'package:fix_my_city_application/core/repositories/auth_repository.dart';
 import 'package:fix_my_city_application/features/authentication/presentation/screens/login_screen.dart';
 import 'package:fix_my_city_application/features/authentication/presentation/screens/portal_screen.dart';
 import 'package:fix_my_city_application/features/onboarding/presentation/screens/welcome_screen.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 
-@pragma('vm:entry-point')
-Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
-}
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await Firebase.initializeApp();
-
-  FirebaseMessaging.onBackgroundMessage(
-    firebaseMessagingBackgroundHandler,
-  );
 
   runApp(const FixMyCityApp());
 }

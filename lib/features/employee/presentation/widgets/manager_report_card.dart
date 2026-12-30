@@ -6,11 +6,11 @@ import 'package:fix_my_city_application/core/theme/app_radius.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/status_chip.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/core/models/employee_report.dart';
 
 class ManagerReportCard extends StatelessWidget {
   const ManagerReportCard({super.key, required this.report, this.onTap});
-  final SampleReport report;
+  final EmployeeReport report;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {

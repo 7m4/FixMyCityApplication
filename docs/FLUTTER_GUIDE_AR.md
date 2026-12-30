@@ -7,7 +7,7 @@
 - `lib/main.dart`: نقطة دخول التطبيق. يحدد الثيم، اللغة، وعنوان الخادم في بيئة التطوير.
 - `lib/core/theme/`: إعدادات التصميم.
 - `lib/core/widgets/`: عناصر واجهة مشتركة مثل AppButton وAppHeader وAppCard.
-- `lib/core/network/api_client.dart`: إرسال HTTP، إضافة JWT، قراءة الاستجابات، رفع الصور.
+- `lib/core/network/api_client.dart`: إنشاء Dio المشترك وإعداد Interceptors لإضافة JWT وتجديده ومعالجة الأخطاء. استدعاءات HTTP المباشرة موجودة في Repositories. لا توجد دوال وسيطة من نوع get/post/update داخل ApiClient؛ استخدم Dio مباشرة.
 - `lib/features/`: الميزات مقسمة حسب مسؤوليات النظام.
   - `authentication`: الدخول والتسجيل.
   - `home`: بوابة المواطن.
@@ -22,15 +22,16 @@
 
 | المجلد | المسؤولية |
 | --- | --- |
-| data/models | تحويل البيانات إلى Objects مثل DTOs في .NET |
-| data/repositories | استدعاء Endpoints وتحويل نتائج الخادم |
+| data/models | نماذج خاصة بالميزة فقط، مثل ReportDraft |
 | logic | Controllers وقواعد العمل |
 | presentation/screens | بناء الشاشة واستقبال الضغط والإدخال |
 | presentation/widgets | أجزاء صغيرة قابلة لإعادة الاستخدام |
 
-بعض الميزات القديمة تضع Repository في `data/` مباشرة، وبعضها تستدعي Repository دون Controller وسيط. لا تحتاج إلى إنشاء Controller فارغ لكل دالة.
+المستودعات المشتركة موجودة في `lib/core/repositories/`، والنماذج التي تستخدمها أكثر من ميزة في `lib/core/models/`. لا تنشئ Controller فارغاً لكل دالة؛ استخدمه عندما توجد حالة أو خطوات عمل تحتاج إلى فصلها عن الشاشة.
 
-مسار الاستدعاء: **Screen → Controller (إن وجد) → Repository → ApiClient → .NET API**.
+مسار الاستدعاء: **Screen → Controller (إن وجد) → Repository → Dio → Interceptors → .NET API**.
+
+من النماذج المشتركة: `admin_models.dart` و`creation_options.dart` و`user_report_list_item.dart` و`report_statistics.dart` و`employee_report.dart`. تبقى النماذج الخاصة بميزة واحدة داخل مجلد الميزة.
 
 ## 2. ماذا أغير إذا أردت تعديل التصميم؟
 
@@ -55,7 +56,7 @@ Column(
 
 القيم الموجودة نُقلت من التصميم السابق؛ بعض الأبعاد الخاصة أبقيناها بدرجات رقمية واضحة مثل gap18 وsize180 للحفاظ على شكل الشاشات. لا تحول إحداثيات الخرائط أو أرقام صفحات API أو حدود البيانات إلى إعدادات تصميم.
 
-الأزرار القديمة PrimaryButton وCustomPrimaryButton تستدعي AppButton للتوافق. استخدم AppButton في الشاشات الجديدة.
+استخدم AppButton الموحد للأزرار التي تتكرر في أكثر من شاشة، والأزرار الخاصة تبقى داخل الميزة.
 
 ## 3. نموذج إنشاء البلاغ
 
@@ -65,8 +66,8 @@ Column(
 3. `report_creation/presentation/screens/create_report_screen.dart`: الأب ينشئ PageController ومسودة واحدة.
 4. الخطوات: LocationConfirmationScreen → DepartmentSelectionScreen → IssueTypeScreen → ImageUploadScreen → ProblemDescriptionScreen → ReportSummaryScreen.
 5. `report_creation/logic/report_submission.dart`: يستدعي Repository.
-6. `reports/data/repositories/report_repository.dart`: createReport يحول الجهة والنوع إلى IDs ويرسل البيانات إلى ApiClient.
-7. `core/network/api_client.dart`: uploadReport ينفذ طلب multipart.
+6. `core/repositories/report_repository.dart`: createReport يحول الجهة والنوع إلى IDs ويرسل البيانات إلى ApiClient.
+7. Repository ينفذ POST مباشرة عبر Dio باستخدام FormData؛ Interceptor يعيد إنشاء FormData عند الحاجة إلى إعادة الطلب بعد تجديد JWT.
 8. SubmissionSuccessScreen تعرض رقم التتبع.
 
 الـ PageController مسؤول عن التنقل فقط. كل خطوة تستقبل نفس ReportDraft وCallbacks باسم onNext وonBack. عند خروج الخطوة من PageView تُحرر مواردها، أما المسودة فتبقى في الأب، ولذلك لا تضيع الصورة والوصف عند العودة للخلف.
@@ -89,14 +90,14 @@ _options = const CreationOptionsController().load(widget.draft.location!);
 
 الميثود load تستدعي `ReportRepository.getCreationOptions(location)`، والذي يرسل GET إلى `/api/Reports/creation-options` مع Latitude وLongitude في Query String. Repository يحول JSON إلى CreationOptions، وFutureBuilder يعرض loading / error / data.
 
-لربط Endpoint جديد: أضف ميثود في Repository المناسب، حدد المسار وHTTP method والـ parameters، استخدم ApiClient، ثم استدعها من Controller أو State. تجنب كتابة عنوان الخادم أو JWT داخل الشاشة.
+لربط Endpoint جديد: أضف ميثود في Repository المناسب، حدد المسار وHTTP method والـ parameters، استخدم `ApiClient.instance.dio` مباشرة داخل Repository، ثم استدعها من Controller أو State. لا تكتب عنوان الخادم أو JWT داخل الشاشة؛ يتولى Interceptor إضافتهما. الأخطاء الصادرة من API تتحول إلى ApiDioException برسالة واضحة، مع الاحتفاظ بسياق Dio.
 
 أمثلة لمواضع API:
-- تسجيل الدخول/إدارة الحساب: `authentication/data/repositories/auth_repository.dart`
-- إنشاء بلاغ وتفاصيل المواطن: `reports/data/repositories/report_repository.dart`
-- بلاغات المؤسسة والحالة والتكرار: `employee/data/organization_report_repository.dart`
+- تسجيل الدخول/إدارة الحساب: `core/repositories/auth_repository.dart`
+- إنشاء بلاغ وتفاصيل المواطن: `core/repositories/report_repository.dart`
+- بلاغات المؤسسة والحالة والتكرار: `core/repositories/organization_report_repository.dart`
 - إدارة الجهات والأنواع والمسؤولين: `core/repositories/admin_repository.dart`
-- الإشعارات: `notifications/data/repositories/notifications_repository.dart`
+- الإشعارات: `core/repositories/notifications_repository.dart`
 
 ## 5. قواعد Dart المهمة
 
@@ -126,6 +127,16 @@ flutter run
 جرّب إنشاء بلاغ: أدخل وصفاً واختر صورة، ارجع للنوع ثم تقدم وتأكد من بقاء البيانات. غيّر المؤسسة وتأكد من إعادة اختيار النوع. اختبر فشل الاتصال وإعادة المحاولة، ثم نجاح الإرسال ورقم التتبع.
 
 لا تغير أسماء حقول API عند تعديل الواجهة. راجع العقد الفعلي في FixMyCityServer عند إضافة ميزة.
+
+## 7. واجهات المستخدم ومصدر التصميم
+
+مستودع `7m4/test` هو مرجع الشاشات والـ Widgets والتصميم المرئي. انقل منه مكونات الواجهة عند الحاجة، لكن لا تنقل مستودعاته التجريبية أو بيانات `test_data` أو أي بيانات وهمية إلى التطبيق الفعلي. الشاشات الفعلية تبقى متصلة بـ Repositories وبيانات الخادم.
+
+تم توحيد واجهات المسؤول العام وقائمة الأقسام، وإضافة شاشة إدارة مسؤولي المؤسسة. يمكن اختيار عدة مسؤولين عند إنشاء المؤسسة أو إضافتهم وإزالتهم لاحقاً. البحث عن المسؤول يتم بالرقم الوطني، ولا يُدخل المستخدم GUID يدوياً.
+
+بيانات مسؤول المؤسسة تُحوّل إلى `EmployeeReport` في `core/models/employee_report.dart`. خريطة المؤسسة تستخدم latitude وlongitude الفعلية الواردة من الخادم؛ لا تُنشئ مواقع افتراضية أو نقاطاً تجريبية. لا توجد قائمة بلاغات تجريبية ثابتة في التطبيق؛ بطاقات البلاغات والخريطة تستقبل بيانات الخادم.
+
+تمت إزالة تكامل Firebase/FCM غير المستخدم لعدم وجود إعدادات Firebase أو واجهة Push/Device Token في النظام الحالي. تبقى الإشعارات داخل التطبيق عبر `NotificationsRepository`، مع دعم تحديد إشعار كمقروء أو تحديد الكل كمقروء.
 
 ## مراجعة تصميم Figma — إنشاء البلاغ
 

@@ -6,12 +6,12 @@ import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/app_card.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_application/core/models/employee_report.dart';
 import 'package:fix_my_city_application/core/theme/app_radius.dart';
 
 class TransferReportCard extends StatelessWidget {
   const TransferReportCard({super.key, required this.report});
-  final SampleReport report;
+  final EmployeeReport report;
   @override
   Widget build(BuildContext context) {
     return AppCard(

@@ -1,14 +1,19 @@
-import 'dart:io';
-import 'dart:typed_data';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fix_my_city_application/core/services/secure_token_storage.dart';
+import 'api_exception.dart';
 
-export 'api_exception.dart';
 
 class ApiClient {
-  ApiClient._();
+  ApiClient._() : dio = Dio(_options) {
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: _addAccessToken,
+        onResponse: _checkResponse,
+        onError: _handleError,
+      ),
+    );
+  }
 
   static final ApiClient instance = ApiClient._();
 
@@ -23,23 +28,21 @@ class ApiClient {
   static const _config = FlutterSecureStorage();
   static const _urlKey = 'fixmycity_api_url';
 
-  final _storage = const SecureTokenStorage();
-
-  final _dio = Dio(
-    BaseOptions(
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 45),
-      sendTimeout: const Duration(seconds: 90),
-      followRedirects: false,
-    ),
+  static final _options = BaseOptions(
+    baseUrl: defaultBaseUrl,
+    connectTimeout: const Duration(seconds: 15),
+    receiveTimeout: const Duration(seconds: 45),
+    sendTimeout: const Duration(seconds: 90),
+    followRedirects: false,
   );
 
+  final Dio dio;
+  final _storage = const SecureTokenStorage();
   Future<bool>? _refreshInFlight;
-
-  // ==================== Server Configuration ====================
 
   static Future<void> loadBaseUrl() async {
     _baseUrl = await _config.read(key: _urlKey) ?? defaultBaseUrl;
+    instance.dio.options.baseUrl = _baseUrl;
   }
 
   static Future<void> configureBaseUrl(String input) async {
@@ -55,215 +58,194 @@ class ApiClient {
     }
 
     final value = uri.toString().replaceFirst(RegExp(r'/+$'), '');
-
     if (value != _baseUrl) {
       await const SecureTokenStorage().clearTokens();
     }
 
     await _config.write(key: _urlKey, value: value);
     _baseUrl = value;
+    instance.dio.options.baseUrl = value;
   }
 
-  // ==================== HTTP Methods ====================
-
-  Future<Map<String, dynamic>> get(
-    String path, {
-    Map<String, String>? query,
-    bool authenticated = true,
-  }) {
-    return _request('GET', path, query: query, authenticated: authenticated);
-  }
-
-  Future<Map<String, dynamic>> post(
-    String path, {
-    Map<String, dynamic>? body,
-    bool authenticated = true,
-    bool retry = true,
-  }) {
-    return _request(
-      'POST',
-      path,
-      body: body,
-      authenticated: authenticated,
-      retry: retry,
-    );
-  }
-
-  Future<Map<String, dynamic>> put(String path, {Map<String, dynamic>? body}) {
-    return _request('PUT', path, body: body);
-  }
-
-  Future<Map<String, dynamic>> patch(
-    String path, {
-    Map<String, dynamic>? body,
-  }) {
-    return _request('PATCH', path, body: body);
-  }
-
-  Future<Map<String, dynamic>> delete(String path) {
-    return _request('DELETE', path);
-  }
-
-  // ==================== Main Request ====================
-
-  Future<Map<String, dynamic>> _request(
-    String method,
-    String path, {
-    Map<String, String>? query,
-    Object? body,
-    bool authenticated = true,
-    bool retry = true,
-  }) async {
-    final response = await _send(
-      method,
-      path,
-      query: query,
-      createBody: () async => body,
-      authenticated: authenticated,
-      retry: retry,
-    );
-    return _readResponse(response);
-  }
-
-  // جميع الطلبات تمر من هنا.
-  Future<Response<dynamic>> _send(
-    String method,
-    String path, {
-    Map<String, String>? query,
-    Future<Object?> Function()? createBody,
-    bool authenticated = true,
-    bool retry = true,
-    ResponseType responseType = ResponseType.json,
-  }) async {
-    final server = baseUrl;
-    final token = authenticated ? await _storage.readAccessToken() : null;
-
-    if (authenticated && (token == null || token.isEmpty)) {
-      throw const ApiException('يرجى تسجيل الدخول أولاً.', 401);
+  Future<void> _addAccessToken(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    if (options.extra['skipAuth'] == true) {
+      handler.next(options);
+      return;
     }
 
-    try {
-      return await _dio.request(
-        '$server$path',
-        data: await createBody?.call(),
-        queryParameters: query,
-        options: Options(
-          method: method,
-          responseType: responseType,
-          headers: {if (authenticated) 'Authorization': 'Bearer $token'},
+    final token = await _storage.readAccessToken();
+    if (token == null || token.isEmpty) {
+      handler.reject(
+        ApiDioException(
+          requestOptions: options,
+          apiException: const ApiException('يرجى تسجيل الدخول أولاً.', 401),
         ),
       );
-    } on DioException catch (error) {
-      // تجديد التوكن وإعادة الطلب مرة واحدة فقط.
-      if (error.response?.statusCode == 401 &&
-          authenticated &&
-          retry &&
-          server == baseUrl &&
-          await _refreshAfterUnauthorized(token) &&
-          server == baseUrl) {
-        return _send(
-          method,
-          path,
-          query: query,
-          createBody: createBody,
-          authenticated: authenticated,
-          retry: false,
-          responseType: responseType,
-        );
-      }
+      return;
+    }
 
-      if (error.response != null) {
-        _readResponse(error.response!);
-      }
+    options.headers['Authorization'] = 'Bearer $token';
+    handler.next(options);
+  }
 
-      throw ApiException(
-        'تعذر إتمام الطلب. تحقق من الاتصال بالخادم.',
-        error.response?.statusCode,
+  void _checkResponse(
+    Response response,
+    ResponseInterceptorHandler handler,
+  ) {
+    final data = response.data;
+    if (data is Map && data['isSuccessed'] == false) {
+      final error = _apiException(data, response.statusCode);
+      handler.reject(
+        ApiDioException(
+          requestOptions: response.requestOptions,
+          response: response,
+          apiException: error,
+          type: DioExceptionType.badResponse,
+        ),
       );
+      return;
     }
+
+    handler.next(response);
   }
 
-  // ==================== Upload Report ====================
+  Future<void> _handleError(
+    DioException error,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final request = error.requestOptions;
+    final canRefresh = error.response?.statusCode == 401 &&
+        request.extra['skipRefresh'] != true &&
+        request.extra['retried'] != true &&
+        request.extra['skipAuth'] != true;
 
-  Future<Map<String, dynamic>> uploadReport({
-    required int organizationId,
-    required int issueTypeId,
-    required double latitude,
-    required double longitude,
-    required String description,
-    required String imagePath,
-    bool retry = true,
-  }) async {
-    final image = File(imagePath);
+    if (canRefresh) {
+      final failedToken = request.headers['Authorization']
+          ?.toString()
+          .replaceFirst('Bearer ', '');
 
-    if (!await image.exists()) {
-      throw const ApiException('الصورة غير موجودة.');
+      if (await _refreshAfterUnauthorized(failedToken)) {
+        final token = await _storage.readAccessToken();
+        if (token != null && token.isNotEmpty) {
+          request.headers['Authorization'] = 'Bearer $token';
+          request.extra['retried'] = true;
+
+          final retryBody = request.extra['retryBody'];
+          final data = retryBody is Future<FormData> Function()
+              ? await retryBody()
+              : request.data;
+
+          if (data is FormData) {
+            request.headers[Headers.contentTypeHeader] =
+                'multipart/form-data; boundary=${data.boundary}';
+          }
+
+          try {
+            final response = await dio.fetch(request.copyWith(data: data));
+            final body = response.data;
+
+            if (body is Map && body['isSuccessed'] == false) {
+              final exception = _apiException(body, response.statusCode);
+              handler.reject(
+                ApiDioException(
+                  requestOptions: response.requestOptions,
+                  response: response,
+                  apiException: exception,
+                  type: DioExceptionType.badResponse,
+                ),
+              );
+              return;
+            }
+
+            handler.resolve(response);
+            return;
+          } on DioException catch (retryError) {
+            handler.reject(_withApiException(retryError));
+            return;
+          }
+        }
+      }
     }
 
-    if (await image.length() > 5 * 1024 * 1024) {
-      throw const ApiException('حجم الصورة يتجاوز 5 ميغابايت.');
-    }
+    handler.reject(_withApiException(error));
+  }
 
-    final response = await _send(
-      'POST',
-      '/api/Reports/create',
-      retry: retry,
-      createBody: () async => FormData.fromMap({
-        'OrganizationId': organizationId,
-        'IssueTypeId': issueTypeId,
-        'Latitude': latitude,
-        'Longitude': longitude,
-        'Description': description,
-        'Image': await MultipartFile.fromFile(imagePath),
-      }),
+  DioException _withApiException(DioException error) {
+    if (error is ApiDioException) return error;
+
+    final exception = error.error is ApiException
+        ? error.error as ApiException
+        : error.response == null
+            ? const ApiException('تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت.')
+            : _apiException(error.response!.data, error.response!.statusCode);
+
+    return ApiDioException(
+      requestOptions: error.requestOptions,
+      response: error.response,
+      apiException: exception,
+      type: error.type,
     );
-
-    return _readResponse(response);
   }
 
-  // ==================== Download Image ====================
+  ApiException _apiException(dynamic data, int? statusCode) {
+    final messages = <String>[];
 
-  Future<Uint8List> getImage(String path, {bool retry = true}) async {
-    final response = await _send(
-      'GET',
-      path,
-      retry: retry,
-      responseType: ResponseType.bytes,
+    if (data is Map) {
+      final errors = data['errors'];
+
+      if (errors is List) {
+        for (final error in errors) {
+          if (error is Map && error['message'] != null) {
+            messages.add(error['message'].toString());
+          } else if (error != null) {
+            messages.add(error.toString());
+          }
+        }
+      }
+
+      if (errors is Map) {
+        for (final value in errors.values) {
+          if (value is List) {
+            messages.addAll(value.map((item) => item.toString()));
+          } else if (value != null) {
+            messages.add(value.toString());
+          }
+        }
+      }
+
+      final message = data['message'] ?? data['title'];
+      if (messages.isEmpty && message != null) {
+        messages.add(message.toString());
+      }
+    }
+
+    return ApiException(
+      messages.isEmpty
+          ? 'تعذر إتمام الطلب${statusCode == null ? '.' : ' (HTTP $statusCode).'}'
+          : messages.join('\n'),
+      statusCode,
     );
-
-    final contentType = response.headers.value('content-type') ?? '';
-
-    if (response.statusCode != 200 || !contentType.startsWith('image/')) {
-      throw const ApiException('استجابة الصورة غير صالحة.');
-    }
-
-    final bytes = Uint8List.fromList(response.data as List<int>);
-
-    if (bytes.length > 15 * 1024 * 1024) {
-      throw const ApiException('حجم الصورة أكبر من الحد المسموح.');
-    }
-
-    return bytes;
   }
-
-  // ==================== Refresh Token ====================
 
   Future<bool> _refreshAfterUnauthorized(String? failedToken) async {
-    final current = await _storage.readAccessToken();
+    final currentToken = await _storage.readAccessToken();
 
-    if (_refreshInFlight != null) {
-      return _refreshInFlight!;
-    }
-
-    if (current != null && current.isNotEmpty && current != failedToken) {
+    if (currentToken != null &&
+        currentToken.isNotEmpty &&
+        currentToken != failedToken) {
       return true;
     }
 
-    final future = _refreshToken();
-    _refreshInFlight = future;
+    if (_refreshInFlight != null) return _refreshInFlight!;
+
+    final refresh = _refreshToken();
+    _refreshInFlight = refresh;
 
     try {
-      return await future;
+      return await refresh;
     } finally {
       _refreshInFlight = null;
     }
@@ -271,23 +253,19 @@ class ApiClient {
 
   Future<bool> _refreshToken() async {
     final refreshToken = await _storage.readRefreshToken();
-
-    if (refreshToken == null || refreshToken.isEmpty) {
-      return false;
-    }
+    if (refreshToken == null || refreshToken.isEmpty) return false;
 
     final server = baseUrl;
 
     try {
-      final response = await post(
+      final response = await dio.post(
         '/api/Auth/refresh',
-        body: {'refreshToken': refreshToken},
-        authenticated: false,
-        retry: false,
+        data: {'refreshToken': refreshToken},
+        options: Options(extra: {'skipAuth': true, 'skipRefresh': true}),
       );
 
-      final data = response['data'];
-
+      final body = response.data;
+      final data = body is Map ? body['data'] : null;
       if (data is! Map) return false;
 
       final access = data['accessToken']?.toString();
@@ -296,98 +274,22 @@ class ApiClient {
       if (access == null ||
           access.isEmpty ||
           refresh == null ||
-          refresh.isEmpty) {
-        return false;
-      }
-
-      if (server != baseUrl ||
+          refresh.isEmpty ||
+          server != baseUrl ||
           await _storage.readRefreshToken() != refreshToken) {
         return false;
       }
 
-      await _storage.saveRefreshToken(refresh);
       await _storage.saveAccessToken(access);
-
+      await _storage.saveRefreshToken(refresh);
       return true;
     } catch (_) {
       return false;
     }
   }
 
-  // تجديد الجلسة عند بدء التطبيق إذا انتهت صلاحية Access Token.
   Future<bool> refreshSession() async {
     final currentToken = await _storage.readAccessToken();
     return _refreshAfterUnauthorized(currentToken);
-  }
-
-  // ==================== Logout ====================
-
-  Future<void> logout() async {
-    final token = await _storage.readAccessToken();
-    final refresh = await _storage.readRefreshToken();
-
-    if (refresh == null || refresh.isEmpty) return;
-
-    try {
-      await post(
-        '/api/Auth/logout',
-        body: {'refreshToken': refresh},
-        retry: false,
-      );
-    } on ApiException catch (error) {
-      if (error.statusCode != 401 || !await _refreshAfterUnauthorized(token)) {
-        rethrow;
-      }
-
-      final current = await _storage.readRefreshToken();
-
-      if (current != null && current.isNotEmpty) {
-        await post(
-          '/api/Auth/logout',
-          body: {'refreshToken': current},
-          retry: false,
-        );
-      }
-    }
-  }
-
-  // ==================== Response Handling ====================
-
-  Map<String, dynamic> _readResponse(Response response) {
-    final status = response.statusCode ?? 0;
-
-    final data = response.data is Map
-        ? Map<String, dynamic>.from(response.data)
-        : <String, dynamic>{};
-
-    if (status >= 200 && status < 300 && data['isSuccessed'] != false) {
-      return data;
-    }
-
-    final messages = <String>[];
-    final errors = data['errors'];
-
-    if (errors is List) {
-      for (final error in errors) {
-        if (error is Map && error['message'] != null) {
-          messages.add(error['message'].toString());
-        }
-      }
-    }
-
-    if (errors is Map) {
-      for (final value in errors.values) {
-        if (value is List) {
-          messages.addAll(value.whereType<String>());
-        }
-      }
-    }
-
-    throw ApiException(
-      messages.isEmpty
-          ? 'تعذر إتمام الطلب (HTTP $status).'
-          : messages.join('\n'),
-      status,
-    );
   }
 }

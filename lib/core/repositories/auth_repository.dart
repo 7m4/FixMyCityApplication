@@ -1,7 +1,9 @@
 // Repository المصادقة: تسجيل الدخول واستعادة الجلسة وإدارة بيانات الحساب.
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:fix_my_city_application/core/network/api_client.dart';
+import 'package:fix_my_city_application/core/network/api_exception.dart';
 import 'package:fix_my_city_application/core/services/secure_token_storage.dart';
 
 class AuthSession {
@@ -15,18 +17,15 @@ class AuthSession {
   String phoneNumber = '';
   List<String> roles = [];
 
-  bool get canUseEmployee => roles.any((role) {
-    final name = role.toLowerCase();
-    return name == 'orgadmin';
-  });
+  bool get canUseEmployee => roles.any((role) => role.toLowerCase() == 'orgadmin');
 
   bool get canUseAdmin => roles.any((role) {
     final name = role.toLowerCase();
     return name == 'sysadmin' || name == 'systemadmin';
   });
 
-  Future<void> _accept(Map<String, dynamic> response) async {
-    final data = response['data'];
+  Future<void> _accept(dynamic response) async {
+    final data = response is Map ? response['data'] : null;
     if (data is! Map) {
       throw const ApiException('استجابة تسجيل الدخول غير صالحة.');
     }
@@ -93,13 +92,11 @@ class AuthSession {
           ? (profile['roles'] as List).map((item) => item.toString()).toList()
           : [];
 
-      if (_isAccessTokenExpired(access)) {
-        final refreshed = await ApiClient.instance.refreshSession();
-        if (!refreshed) {
-          await _storage.clearTokens();
-          _clearProfile();
-          return false;
-        }
+      if (_isAccessTokenExpired(access) &&
+          !await ApiClient.instance.refreshSession()) {
+        await _storage.clearTokens();
+        _clearProfile();
+        return false;
       }
 
       return true;
@@ -130,12 +127,12 @@ class AuthSession {
   }
 
   Future<void> login(String nationalId, String password) async {
-    final response = await ApiClient.instance.post(
+    final response = await ApiClient.instance.dio.post(
       '/api/Auth/login',
-      body: {'nationalId': nationalId, 'password': password},
-      authenticated: false,
+      data: {'nationalId': nationalId, 'password': password},
+      options: Options(extra: {'skipAuth': true, 'skipRefresh': true}),
     );
-    await _accept(response);
+    await _accept(response.data);
   }
 
   Future<void> register({
@@ -150,10 +147,10 @@ class AuthSession {
   }) async {
     final date =
         '${birthDate.year.toString().padLeft(4, '0')}-${birthDate.month.toString().padLeft(2, '0')}-${birthDate.day.toString().padLeft(2, '0')}';
-    final response = await ApiClient.instance.post(
+
+    final response = await ApiClient.instance.dio.post(
       '/api/Auth/register',
-      authenticated: false,
-      body: {
+      data: {
         'firstName': firstName,
         'middleName': middleName,
         'lastName': lastName,
@@ -163,39 +160,50 @@ class AuthSession {
         'email': email,
         'password': password,
       },
+      options: Options(extra: {'skipAuth': true, 'skipRefresh': true}),
     );
-    await _accept(response);
+    await _accept(response.data);
   }
 
   Future<void> logout() async {
-    try {
-      await ApiClient.instance.logout();
-    } catch (_) {
-      // Always clear the local session, including when offline.
+    final refresh = await _storage.readRefreshToken();
+    if (refresh != null && refresh.isNotEmpty) {
+      try {
+        await ApiClient.instance.dio.post(
+          '/api/Auth/logout',
+          data: {'refreshToken': refresh},
+        );
+      } catch (_) {
+        // امسح الجلسة المحلية حتى عند انقطاع الاتصال.
+      }
     }
+
     await _storage.clearTokens();
     _clearProfile();
   }
 
   Future<void> changeEmail(String value) async {
-    await ApiClient.instance.put('/api/Users/me/email', body: {'email': value});
+    await ApiClient.instance.dio.put(
+      '/api/Users/me/email',
+      data: {'email': value},
+    );
     email = value;
     await _saveProfile();
   }
 
   Future<void> changePhone(String value) async {
-    await ApiClient.instance.put(
+    await ApiClient.instance.dio.put(
       '/api/Users/me/phone',
-      body: {'phoneNumber': value},
+      data: {'phoneNumber': value},
     );
     phoneNumber = value;
     await _saveProfile();
   }
 
   Future<void> changePassword(String current, String next) async {
-    await ApiClient.instance.put(
+    await ApiClient.instance.dio.put(
       '/api/Users/me/password',
-      body: {'currentPassword': current, 'newPassword': next},
+      data: {'currentPassword': current, 'newPassword': next},
     );
   }
 }

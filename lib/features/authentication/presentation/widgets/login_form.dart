@@ -43,7 +43,7 @@ class LoginForm extends StatelessWidget {
       ),
       const SizedBox(height: AppSpacing.lg),
       AppButton(label: 'تسجيل الدخول', onPressed: onLogin,
-        loading: isLoading),
+        isLoading: isLoading),
       const SizedBox(height: AppSpacing.between),
       AppButton(label: 'إنشاء حساب جديد', outlined: true,
         onPressed: isLoading ? null : onRegister),

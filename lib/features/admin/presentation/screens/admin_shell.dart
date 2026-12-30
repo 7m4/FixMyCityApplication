@@ -65,6 +65,52 @@ class _AdminShellState extends State<AdminShell> {
     ));
     if (mounted) await _load();
   }
+  Future<void> _editDepartment(Department department) async {
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DepartmentFormScreen(
+          existing: department,
+          repository: widget.repository,
+        ),
+      ),
+    );
+    if (mounted && saved == true) await _load();
+  }
+
+  Future<void> _toggleDepartmentStatus(Department department) async {
+    final nextStatus = !department.active;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(nextStatus ? 'تفعيل القسم' : 'تعطيل القسم'),
+        content: Text('هل تريد ${nextStatus ? 'تفعيل' : 'تعطيل'} ${department.name}؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('تأكيد'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+
+    try {
+      await widget.repository.setOrganizationStatus(department.id, nextStatus);
+      if (mounted) await _load();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+    }
+  }
+
 
   Future<void> _createType() async {
     await Navigator.push<bool>(context, MaterialPageRoute(
@@ -79,15 +125,25 @@ class _AdminShellState extends State<AdminShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      DashboardScreen(total: null, solved: null, departments: _departments,
+      DashboardScreen(total: null, solved: null, inProgress: null, underReview: null,
+        departmentReports: const {}, departmentSolved: const {}, departments: _departments,
         onAddDepartment: _createDepartment, onAddType: _createType, onOpenTypes: _openTypes,
         onOpenMap: () => setState(() => _tab = 1),
         onOpenDepartments: () => setState(() => _tab = 2)),
       const ReportsMapScreen(reports: [], departments: [], onReportTap: null, available: false),
-      DepartmentsScreen(departments: _departments, onAdd: _createDepartment,
-        onOpen: _loading ? null : _openDepartment, onRefresh: _loading ? null : () => _load(),
-        loading: _loading, error: _error,
-        onLoadMore: !_loading && _error == null && _hasMore && _departments.isNotEmpty ? () => _load(next: true) : null),
+      DepartmentsScreen(
+        departments: _departments,
+        onAdd: _createDepartment,
+        onOpen: _loading ? null : _openDepartment,
+        onEdit: _loading ? null : _editDepartment,
+        onToggleStatus: _loading ? null : _toggleDepartmentStatus,
+        onRefresh: _loading ? null : () => _load(),
+        loading: _loading,
+        error: _error,
+        onLoadMore: !_loading && _error == null && _hasMore && _departments.isNotEmpty
+            ? () => _load(next: true)
+            : null,
+      ),
       const ProfileScreen(),
     ];
     return Scaffold(

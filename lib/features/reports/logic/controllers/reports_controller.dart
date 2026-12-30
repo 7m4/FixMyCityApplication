@@ -1,7 +1,8 @@
 // إدارة قائمة بلاغات المواطن وحالات التحميل والتحديث والتقسيم إلى صفحات.
 import 'package:flutter/foundation.dart';
 
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
+import 'package:fix_my_city_application/core/repositories/report_repository.dart';
+import 'package:fix_my_city_application/core/models/user_report_list_item.dart';
 
 /// Owns pagination, refresh, error and loading state, independently of widgets.
 class ReportsController extends ChangeNotifier {

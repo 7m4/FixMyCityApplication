@@ -1,12 +1,11 @@
 // Repository مدير النظام: إدارة الجهات وأنواع المشاكل والمسؤولين.
 import 'package:fix_my_city_application/core/network/api_client.dart';
+import 'package:fix_my_city_application/core/network/api_exception.dart';
 import 'package:fix_my_city_application/core/models/admin_models.dart';
 
-/// SysAdmin routes return `Result<T>` wrappers; create, status and manager actions
-/// may return 204 with no response body.
 class AdminRepository {
   const AdminRepository();
-  ApiClient get _api => ApiClient.instance;
+
   static const _organizations = '/api/Admin/organizations';
   static const _issues = '/api/Admin/issues';
 
@@ -15,39 +14,36 @@ class AdminRepository {
     int size = 20,
     int? region,
   }) async {
-    final result = await _api.get(
+    final response = await ApiClient.instance.dio.get(
       _organizations,
-      query: {
-        'page': '$page',
-        'size': '$size',
-        if (region != null) 'Regions': '$region',
+      queryParameters: {
+        'page': page,
+        'size': size,
+        if (region != null) 'Regions': region,
       },
     );
-    return _list(result).map(Department.fromRow).toList();
+    return _list(response.data).map(Department.fromRow).toList();
   }
 
-  Future<Department> getOrganization(Department row) async =>
-      Department.fromDetails(
-        row,
-        _object(await _api.get('$_organizations/${row.id}')),
-      );
+  Future<Department> getOrganization(Department row) async {
+    final response = await ApiClient.instance.dio.get('$_organizations/${row.id}');
+    return Department.fromDetails(row, _object(response.data));
+  }
 
   Future<void> createOrganization({
     required String name,
     required String description,
     required List<int> regions,
     required List<int> issueIds,
-    String? managerId,
+    List<String> managerIds = const [],
   }) async {
-    // CreateOrganizationCommand expects Region and a collection of OrganizationIssueType.
-    // The server supplies its generated organization ID and creation timestamp when linking.
-    await _api.post(
+    await ApiClient.instance.dio.post(
       '$_organizations/create',
-      body: {
+      data: {
         'name': name.trim(),
         'description': description.trim(),
         'region': regions,
-        'managerId': managerId,
+        'managerIds': managerIds,
         'issues': [
           for (final id in issueIds)
             {
@@ -68,9 +64,9 @@ class AdminRepository {
     required List<int> regions,
     required List<int> issueIds,
   }) async {
-    await _api.patch(
+    await ApiClient.instance.dio.patch(
       '$_organizations/$id/edit',
-      body: {
+      data: {
         'name': name.trim(),
         'description': description.trim(),
         'regions': regions,
@@ -80,13 +76,19 @@ class AdminRepository {
   }
 
   Future<void> setOrganizationStatus(int id, bool active) async {
-    await _api.patch('$_organizations/$id/status', body: {'isActive': active});
+    await ApiClient.instance.dio.patch(
+      '$_organizations/$id/status',
+      data: {'isActive': active},
+    );
   }
 
-  Future<List<ReportType>> getIssues({int page = 1, int size = 20}) async =>
-      _list(await _api.get(_issues, query: {'page': '$page', 'size': '$size'}))
-          .map(ReportType.fromJson)
-          .toList();
+  Future<List<ReportType>> getIssues({int page = 1, int size = 20}) async {
+    final response = await ApiClient.instance.dio.get(
+      _issues,
+      queryParameters: {'page': page, 'size': size},
+    );
+    return _list(response.data).map(ReportType.fromJson).toList();
+  }
 
   Future<List<ReportType>> getAllIssues() async {
     const size = 100;
@@ -98,13 +100,15 @@ class AdminRepository {
     }
   }
 
-  Future<ReportType> getIssue(int id) async =>
-      ReportType.fromJson(_object(await _api.get('$_issues/$id')));
+  Future<ReportType> getIssue(int id) async {
+    final response = await ApiClient.instance.dio.get('$_issues/$id');
+    return ReportType.fromJson(_object(response.data));
+  }
 
   Future<void> createIssue(String name, String code, String description) async {
-    await _api.post(
+    await ApiClient.instance.dio.post(
       '$_issues/create',
-      body: {
+      data: {
         'name': name.trim(),
         'code': code.trim(),
         'description': description.trim(),
@@ -118,9 +122,9 @@ class AdminRepository {
     String code,
     String description,
   ) async {
-    await _api.patch(
+    await ApiClient.instance.dio.patch(
       '$_issues/$id/edit',
-      body: {
+      data: {
         'name': name.trim(),
         'code': code.trim(),
         'description': description.trim(),
@@ -128,33 +132,63 @@ class AdminRepository {
     );
   }
 
-  Future<OrganizationManager?> getManager(int organizationId) async {
-    final result = await _api.get('$_organizations/$organizationId/manager');
-    if (result['data'] == null) return null;
-    return OrganizationManager.fromJson(_object(result));
+  Future<List<OrganizationManager>> getManagers(int organizationId) async {
+    final response = await ApiClient.instance.dio.get(
+      '$_organizations/$organizationId/manager',
+    );
+    final body = response.data;
+    final data = body is Map ? body['data'] : null;
+    if (data == null) return [];
+    if (data is List) {
+      return data.whereType<Map>().map((item) =>
+        OrganizationManager.fromJson(Map<String, dynamic>.from(item))).toList();
+    }
+    if (data is Map) {
+      final managers = data['managers'];
+      if (managers is List) {
+        return managers.whereType<Map>().map((item) =>
+          OrganizationManager.fromJson(Map<String, dynamic>.from(item))).toList();
+      }
+      return [OrganizationManager.fromJson(Map<String, dynamic>.from(data))];
+    }
+    throw const ApiException('استجابة المسؤولين من الخادم غير صالحة.');
+  }
+
+  Future<OrganizationManager> searchManager(String nationalId) async {
+    final response = await ApiClient.instance.dio.post(
+      '/api/Admin/users/manager/search',
+      data: {'nationalId': nationalId.trim()},
+    );
+    final data = _object(response.data);
+    return OrganizationManager(
+      data['id'].toString(),
+      data['name']?.toString() ?? '',
+      null,
+      null,
+    );
   }
 
   Future<void> addManager(int organizationId, String managerId) async {
-    await _api.post(
+    await ApiClient.instance.dio.post(
       '$_organizations/$organizationId/managers',
-      body: {'managerId': managerId.trim()},
+      data: {'managerId': managerId.trim()},
     );
   }
 
   Future<void> removeManager(int organizationId, String managerId) async {
-    await _api.delete(
+    await ApiClient.instance.dio.delete(
       '$_organizations/$organizationId/managers/${Uri.encodeComponent(managerId)}',
     );
   }
 
-  Map<String, dynamic> _object(Map<String, dynamic> response) {
-    final data = response['data'];
+  Map<String, dynamic> _object(dynamic response) {
+    final data = response is Map ? response['data'] : null;
     if (data is! Map) throw const ApiException('استجابة الخادم غير صالحة.');
     return Map<String, dynamic>.from(data);
   }
 
-  List<Map<String, dynamic>> _list(Map<String, dynamic> response) {
-    final data = response['data'];
+  List<Map<String, dynamic>> _list(dynamic response) {
+    final data = response is Map ? response['data'] : null;
     if (data is! List || data.any((row) => row is! Map)) {
       throw const ApiException('تعذر قراءة القائمة من الخادم.');
     }

@@ -3,15 +3,14 @@ import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/widgets/section_title.dart';
 import 'package:fix_my_city_application/features/notifications/presentation/widgets/notification_row.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:dio/dio.dart';
+import 'package:fix_my_city_application/core/network/api_exception.dart';
 
-import 'package:fix_my_city_application/core/network/api_client.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
-import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
-import 'package:fix_my_city_application/features/notifications/data/repositories/notifications_repository.dart';
+import 'package:fix_my_city_application/core/repositories/notifications_repository.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key, this.organizationMode = false});
@@ -38,6 +37,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _load();
   }
 
+  final _repository = const NotificationsRepository();
+
   Future<void> _load({bool refresh = false}) async {
     if (_loading) return;
     setState(() {
@@ -47,7 +48,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final page = refresh ? 1 : _page;
     try {
       // تستدعي الشاشة Repository؛ تفاصيل URL وJSON موجودة في طبقة data.
-      final items = await const NotificationsRepository().getNotifications(
+      final items = await _repository.getNotifications(
         page: page,
         size: _pageSize,
       );
@@ -74,8 +75,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       if (!mounted) return;
       setState(() {
         _retryRefresh = refresh;
-        _error = error is ApiException
-            ? error.message
+        final cause = error is DioException ? error.error : error;
+        _error = cause is ApiException
+            ? cause.message
             : 'تعذر تحميل الإشعارات.';
       });
     } finally {
@@ -83,9 +85,61 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  Future<void> _markAsRead(Map<String, dynamic> item) async {
+    final id = int.tryParse(item['id']?.toString() ?? '');
+    if (id == null || item['isRead'] == true) return;
+
+    try {
+      await _repository.markAsRead(id);
+      if (!mounted) return;
+      setState(() {
+        item['isRead'] = true;
+        _unreadNotifications.remove(item);
+        _readNotifications.insert(0, item);
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+    }
+  }
+
+  Future<void> _markAllAsRead() async {
+    if (_unreadNotifications.isEmpty) return;
+
+    try {
+      await _repository.markAllAsRead();
+      if (!mounted) return;
+      setState(() {
+        for (final item in _unreadNotifications) {
+          item['isRead'] = true;
+        }
+        _readNotifications.insertAll(0, _unreadNotifications);
+        _unreadNotifications.clear();
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: const AppHeader(title: 'الإشعارات'),
+    appBar: AppHeader(
+      title: 'الإشعارات',
+      actions: [
+        IconButton(
+          tooltip: 'قراءة جميع الإشعارات',
+          onPressed: _unreadNotifications.isEmpty ? null : _markAllAsRead,
+          icon: const Icon(Icons.done_all),
+        ),
+      ],
+    ),
     body: RefreshIndicator(
       onRefresh: () => _load(refresh: true),
       child: ListView(
@@ -117,7 +171,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Text("جديد", style: AppTextStyles.reportHeading),
               SizedBox(width: AppSpacing.gap10),
               Text(
-                "لديك ${_items.length} غير مقروءة",
+                "لديك ${_unreadNotifications.length} غير مقروءة",
                 style: AppTextStyles.fieldHint,
               ),
             ],
@@ -130,6 +184,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 NotificationRow(
                   item: item,
                   organizationMode: widget.organizationMode,
+                  onMarkRead: () => _markAsRead(item),
                 ),
                 SizedBox(height: AppSpacing.gap7),
               ],
@@ -138,10 +193,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             children: [
               Text("مقروءة", style: AppTextStyles.reportHeading),
               SizedBox(width: AppSpacing.gap10),
-              // Text(
-              //   "لديك ${_items.length} غير مقروءة",
-              //   style: AppTextStyles.fieldHint,
-              // ),
             ],
           ),
           SizedBox(height: AppSpacing.gap35),
