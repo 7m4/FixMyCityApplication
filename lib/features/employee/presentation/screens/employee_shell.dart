@@ -14,7 +14,6 @@ import 'package:fix_my_city_application/features/employee/presentation/screens/m
 import 'package:fix_my_city_application/features/employee/presentation/screens/department_reports_map_screen.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/report_details_screen.dart';
 import 'package:fix_my_city_application/features/employee/presentation/screens/transfer_report_screen.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 
 class EmployeeShell extends StatefulWidget {

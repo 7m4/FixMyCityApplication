@@ -17,7 +17,7 @@ class AdminDashboardSummary extends StatelessWidget {
         ? null
         : total == 0
             ? 0.0
-            : (solved / total).clamp(0.0, 1.0).toDouble();
+            : (solved! / total!).clamp(0.0, 1.0).toDouble();
     return Container(
         margin: const EdgeInsets.symmetric(horizontal: AppSpacing.gap18),
         padding: const EdgeInsets.all(AppSpacing.gap22),
