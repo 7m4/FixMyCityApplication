@@ -16,11 +16,6 @@ class DashboardScreen extends StatelessWidget {
   final int? underReview;
 
   final List<Department> departments;
-  final int? inProgress;
-  final int? underReview;
-  final Map<int, int> departmentReports;
-  final Map<int, int> departmentSolved;
-
   final Map<int, int> departmentReports;
   final Map<int, int> departmentSolved;
 

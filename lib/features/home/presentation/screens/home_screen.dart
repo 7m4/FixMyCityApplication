@@ -197,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.gap22),
                   child: ReportListItemRow(
-                    issueType: r.issueTypeId.toString()
+                    issueType: r.issueTypeId.toString(),
                     trackingNumber: r.trackingNumber,
                     dateTime: r.formattedDate,
                     status: r.statusLabel,

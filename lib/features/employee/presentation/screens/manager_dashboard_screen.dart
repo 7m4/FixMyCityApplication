@@ -125,7 +125,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
           ),
         ),
         IconButton(
-          onPressed: onRefresh,
+          onPressed: widget.onRefresh,
           icon: const Icon(Icons.refresh, color: AppColors.navy),
           tooltip: 'تحديث البلاغات',
         ),
@@ -138,10 +138,10 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _issueChip('جميع الأنواع', selectedIssue == null, () => onIssueSelected?.call(null)),
-          for (final issue in issueTypes.entries)
-            _issueChip(issue.value, selectedIssue == issue.key,
-                () => onIssueSelected?.call(issue.key)),
+          _issueChip('جميع الأنواع', widget.selectedIssue == null, () => widget.onIssueSelected?.call(null)),
+          for (final issue in widget.issueTypes.entries)
+            _issueChip(issue.value, widget.selectedIssue == issue.key,
+                () => widget.onIssueSelected?.call(issue.key)),
         ],
       ),
     );
