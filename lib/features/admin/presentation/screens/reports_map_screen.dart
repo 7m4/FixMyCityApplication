@@ -141,71 +141,64 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
 
   Widget _buildSelectedReportCard() {
     final report = _selectedReport!;
+
     return FutureBuilder<Map<String, dynamic>>(
-          future: _selectedDetails,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Padding(
-                padding: EdgeInsets.all(AppSpacing.lg),
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
-            if (snapshot.hasError || !snapshot.hasData) {
-              return Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(snapshot.error?.toString() ?? 'تعذر تحميل تفاصيل البلاغ.'),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('إغلاق'),
-                    ),
-                  ],
-                ),
-              );
-            }
+      future: _selectedDetails,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.all(AppSpacing.md),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-            final data = snapshot.data!;
-            final createdAt = DateTime.tryParse('${data['createdAt'] ?? ''}');
-            final status = int.tryParse('${data['status']}') ?? report.status;
+        if (snapshot.hasError || !snapshot.hasData) {
+          return Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Text(
+              snapshot.error?.toString() ?? 'تعذر تحميل تفاصيل البلاغ.',
+            ),
+          );
+        }
 
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.lg,
-                AppSpacing.md,
-                MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg,
+        final data = snapshot.data!;
+        final createdAt = DateTime.tryParse('${data['createdAt'] ?? ''}');
+        final status = int.tryParse('${data['status']}') ?? report.status;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _DetailRow(
+              label: 'رقم التتبع',
+              value: '${data['trackingNumber'] ?? report.id}',
+            ),
+            _DetailRow(
+              label: 'المؤسسة',
+              value: '${data['organizationName'] ?? '—'}',
+            ),
+            _DetailRow(
+              label: 'نوع البلاغ',
+              value: '${data['issueTypeName'] ?? '—'}',
+            ),
+            _DetailRow(label: 'الحالة', value: _statusLabel(status)),
+            if (createdAt != null)
+              _DetailRow(
+                label: 'تاريخ الإنشاء',
+                value: createdAt.toLocal().toString().split('.').first,
               ),
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('تفاصيل البلاغ', style: AppTextStyles.screenTitle),
-                    const SizedBox(height: AppSpacing.md),
-                    _DetailRow(label: 'رقم التتبع', value: '${data['trackingNumber'] ?? report.id}'),
-                    _DetailRow(label: 'المؤسسة', value: '${data['organizationName'] ?? '—'}'),
-                    _DetailRow(label: 'نوع البلاغ', value: '${data['issueTypeName'] ?? '—'}'),
-                    _DetailRow(label: 'الحالة', value: _statusLabel(status)),
-                    if (createdAt != null)
-                      _DetailRow(label: 'تاريخ الإنشاء', value: createdAt.toLocal().toString().split('.').first),
-                    if ('${data['description'] ?? ''}'.trim().isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      const Text('الوصف', style: TextStyle(fontWeight: FontWeight.bold)),
-                      Text('${data['description']}'),
-                    ],
-                    const SizedBox(height: AppSpacing.md),
-                    OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('إغلاق'),
-                    ),
-                  ],
-                ),
+            if ('${data['description'] ?? ''}'.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              const Text(
+                'الوصف',
+                style: TextStyle(fontWeight: FontWeight.bold),
               ),
-            );
-          },
+              Text('${data['description']}'),
+            ],
+          ],
         );
+      },
+    );
   }
 
   void _showCluster(List<AdminMapReport> reports) {
