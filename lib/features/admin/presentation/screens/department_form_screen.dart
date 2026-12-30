@@ -5,6 +5,7 @@ import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/widgets/app_bar.dart';
 import 'package:fix_my_city_application/core/widgets/app_button.dart';
+import 'package:fix_my_city_application/core/widgets/app_filter_chip.dart';
 import 'package:fix_my_city_application/core/models/admin_models.dart';
 import 'package:fix_my_city_application/core/repositories/admin_repository.dart';
 import 'package:fix_my_city_application/features/admin/logic/admin_form_rules.dart';
@@ -121,7 +122,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
           const Text('المحافظات التي يغطيها القسم', style: TextStyle(fontWeight: FontWeight.bold)),
           Wrap(spacing: AppSpacing.gap7, children: [
             for (final region in regionNames.entries)
-              FilterChip(label: Text(region.value), selected: _regions.contains(region.key),
+              AppFilterChip(label: Text(region.value), selected: _regions.contains(region.key),
                 onSelected: _saving ? null : (selected) => setState(() {
                   if (selected) { _regions.add(region.key); } else { _regions.remove(region.key); }
                 })),
@@ -156,7 +157,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
           if (types.isEmpty) const Text('أضف نوع بلاغ أولاً من شاشة إدارة أنواع البلاغات.')
           else Wrap(spacing: AppSpacing.gap7, children: [
             for (final type in types)
-              FilterChip(label: Text(type.name), selected: _issueIds.contains(type.id),
+              AppFilterChip(label: Text(type.name), selected: _issueIds.contains(type.id),
                 onSelected: _saving ? null : (selected) => setState(() {
                   if (selected) { _issueIds.add(type.id); } else { _issueIds.remove(type.id); }
                 })),
