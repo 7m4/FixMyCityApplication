@@ -1,10 +1,9 @@
-// عنصر عرض قابل لإعادة الاستخدام ضمن التطبيق؛ يستقبل مدخلاته عبر Constructor.
+// عنصر عرض مشترك لحالات الفراغ والخطأ والتحميل.
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 
-/// Reusable empty/error states with an optional retry action.
 class AppMessageState extends StatelessWidget {
   const AppMessageState({
     super.key,
@@ -13,6 +12,10 @@ class AppMessageState extends StatelessWidget {
     required this.description,
     this.actionLabel,
     this.onAction,
+    this.iconColor,
+    this.titleStyle,
+    this.descriptionStyle,
+    this.actionIcon = Icons.refresh,
   });
 
   final IconData icon;
@@ -20,6 +23,10 @@ class AppMessageState extends StatelessWidget {
   final String description;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final Color? iconColor;
+  final TextStyle? titleStyle;
+  final TextStyle? descriptionStyle;
+  final IconData actionIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -30,24 +37,28 @@ class AppMessageState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: theme.colorScheme.primary, size: AppSizes.size58),
+            Icon(
+              icon,
+              color: iconColor ?? theme.colorScheme.primary,
+              size: AppSizes.size58,
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge,
+              style: titleStyle ?? theme.textTheme.titleLarge,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               description,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium,
+              style: descriptionStyle ?? theme.textTheme.bodyMedium,
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.md),
               ElevatedButton.icon(
                 onPressed: onAction,
-                icon: const Icon(Icons.refresh),
+                icon: Icon(actionIcon),
                 label: Text(actionLabel!),
               ),
             ],
@@ -61,6 +72,7 @@ class AppMessageState extends StatelessWidget {
 class AppLoadingState extends StatelessWidget {
   const AppLoadingState({super.key, required this.message});
   final String message;
+
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
